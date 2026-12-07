@@ -22,7 +22,9 @@ const SERVICES = [
 ];
 
 const PACKAGES = [
-  ['pilot', 'Pilot', 'One workflow, automated and tested on real work in two weeks.', 'USD 1,500', 'Fixed price · 2 weeks', 'pilot', 150000, 1,
+  ['starter', 'Starter', 'One simple AI assistant or automation, built and run for you. One price, nothing else to pay us.', 'USD 500 total', 'Build + 3 months of running', 'fixed', 50000, 1,
+    'One AI assistant or automation for a single task (for example WhatsApp questions or invoice entry)\nBuilt on the tools you already use, ready in about a week\nWe host, monitor and fix it for the first 3 months\nA short training session for your team\nAI and messaging usage fees are paid directly by you, at cost'],
+  ['pilot', 'Pilot', 'One workflow, automated and tested on real work in two weeks.', 'USD 1,500', 'Fixed price · 2 weeks', 'pilot', 150000, 0,
     'Discovery workshop with the people who run the process\nOne AI agent or automated workflow, built on your tools\nTesting on real work, with a measured result\nHand-over documentation and a training session\nA recommendation on what to scale next'],
   ['build', 'Build', 'Several connected workflows rolled out across a team or department.', 'From USD 4,000', '4–6 weeks', 'fixed', 400000, 0,
     'Everything in the pilot, for up to 4 workflows\nIntegration with your CRM, accounting or ERP\nRole-based approvals and audit trail\nStaff training in French or English\n30 days of post-launch support'],

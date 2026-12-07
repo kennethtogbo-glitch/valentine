@@ -298,13 +298,13 @@ const FAQ = [
   ['Which AI tools do you use?', 'We choose per job: models from Anthropic (Claude), OpenAI or Google, connected with automation platforms such as Make or n8n. You own the accounts and the workflows we build.'],
   ['What about our data?', 'We sign an NDA and a data processing agreement before we start, use the minimum data needed, and follow the data protection laws of Togo, Ghana and Nigeria.'],
   ['Do you work in French?', 'Yes. We work in French and English, and the assistants we build can answer customers in both.'],
-  ['How do we pay?', 'By bank transfer, card (Stripe) or mobile money. Pilots are invoiced 50% at kickoff and 50% on hand-over.'],
+  ['How do we pay?', 'By bank transfer, card (Stripe) or mobile money. Starter and pilots are invoiced 50% at kickoff and 50% on hand-over.'],
 ];
 
 function pricing(s, packages) {
   return layout(s, {
     title: 'Pricing', path: '/pricing', description: 'Fixed-price AI pilots, builds and monthly support.',
-    body: `${pageHero('Pricing', 'Simple, fixed prices', 'Start small with a two-week pilot. Scale only what has proved its value.')}
+    body: `${pageHero('Pricing', 'Simple, fixed prices', 'Start from USD 500 all-in, or test a bigger workflow with a two-week pilot. Scale only what has proved its value.')}
 <section class="section"><div class="wrap">${packageCards(packages) || '<p class="muted">Pricing is being updated. Book a call for a quote.</p>'}
 <p class="muted small center">Prices exclude VAT where it applies. Billed in USD or local currency (XOF, GHS, NGN).</p></div></section>
 <section class="section section-tint"><div class="wrap split">
