@@ -16,6 +16,7 @@
     "test": "node --no-warnings=ExperimentalWarning --test tests/*.test.js"
   },
   "dependencies": {
-    "express": "^4.22.3"
+    "express": "^4.22.3",
+    "nodemailer": "^6.10.1"
   }
 }

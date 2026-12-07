@@ -1,47 +1,42 @@
 'use strict';
 /**
- * Seeds website content (services, people, insights) and the first admin account.
- * Runs automatically on first start. `npm run seed -- --demo` also adds sample
- * back-office records (inquiries, clients, matters, time, invoices) for a walkthrough.
+ * Seeds website content (services, packages, draft articles) and the first admin account.
+ * Runs automatically on first start. `npm run seed -- --demo` also adds sample back-office
+ * records (prospects, inquiries, clients, engagements, invoices) for a walkthrough.
  *
- * All people and articles below are placeholders: replace them from the back office.
+ * Package prices below are placeholders to be confirmed by the partners in the back office.
  */
 const db = require('./db');
 const config = require('./config');
 const { hashPassword, randomToken } = require('./util');
 
 const SERVICES = [
-  ['corporate-commercial', 'Corporate & Commercial', 'Company formation, M&A, joint ventures, governance and the commercial contracts that keep a business running.',
-    `We advise founders, family businesses, multinationals and investors throughout the life of a company.\n\n## What we do\n\n- Company formation, restructuring and group reorganisations\n- Mergers, acquisitions and disposals, including due diligence\n- Joint ventures and shareholder agreements\n- Board advisory, corporate governance and company secretarial support\n- Commercial contracts: supply, distribution, agency, licensing and outsourcing\n\n## Why clients choose us\n\nWe combine technical depth with commercial judgement — focusing on the issues that move the deal, not the ones that only move the fee.`],
-  ['disputes-arbitration', 'Disputes & Arbitration', 'Strategic advice and robust advocacy in commercial litigation, arbitration and mediation.',
-    `When a dispute arises, early strategy determines cost and outcome. We assess merits candidly and pursue the most efficient route to resolution.\n\n## What we do\n\n- Commercial and contractual disputes\n- Domestic and international arbitration\n- Mediation and negotiated settlement\n- Injunctions and urgent interim relief\n- Enforcement of judgments and awards`],
-  ['banking-finance', 'Banking & Finance', 'Lender- and borrower-side advice on facilities, security, project finance and fintech regulation.',
-    `We act for banks, development finance institutions, funds and borrowers on transactions across the region.\n\n## What we do\n\n- Corporate and syndicated lending\n- Security packages and perfection\n- Project and infrastructure finance\n- Fintech, payments and digital lending regulation\n- Debt restructuring`],
-  ['real-estate-infrastructure', 'Real Estate & Infrastructure', 'Acquisitions, development, leasing and PPPs — from land due diligence to completion.',
-    `Property and infrastructure projects carry long horizons and many stakeholders. We help keep them on track.\n\n## What we do\n\n- Acquisitions, disposals and title due diligence\n- Development and construction contracts\n- Commercial leasing\n- Public–private partnerships\n- Land use, planning and environmental approvals`],
-  ['employment-people', 'Employment & People', 'Contracts, policies, restructuring, disputes and immigration for employers of every size.',
-    `People issues are business issues. We give employers practical, defensible advice.\n\n## What we do\n\n- Employment contracts, handbooks and policies\n- Redundancy and restructuring\n- Workplace investigations and disciplinary matters\n- Employment tribunal claims\n- Work permits and business immigration`],
-  ['tax-regulatory', 'Tax & Regulatory', 'Tax structuring, compliance and disputes, plus licensing and regulatory approvals.',
-    `We help clients understand and manage tax and regulatory exposure before it becomes a problem.\n\n## What we do\n\n- Transaction tax structuring\n- Tax audits, objections and appeals\n- Data protection compliance\n- Sector licensing and regulatory approvals\n- Competition and consumer protection`],
+  ['ai-agents', 'AI agents for customer service', 'WhatsApp, web and email assistants that answer customers in French and English, day and night, and hand over to your team when it matters.',
+    `Most customer questions are the same twenty questions. An AI agent answers them instantly, in the customer's language, on the channels they already use, and passes anything unusual to a person with the full conversation attached.\n\n## What we build\n\n- WhatsApp Business and website chat assistants trained on your prices, products and policies\n- Email triage that drafts replies for your team to approve\n- Appointment booking, order status and payment reminders\n- Hand-over to a person, with a summary, whenever the agent is unsure\n\n## What you get\n\n- Faster replies and fewer missed messages\n- A log of every conversation and what customers ask most\n- An assistant your team can update without code`],
+  ['workflow-automation', 'Workflow automation', 'Connect the tools you already use so data moves by itself: forms to CRM, orders to invoices, spreadsheets to reports.',
+    `If someone in your company copies information from one screen to another every day, that work can usually be automated.\n\n## Typical workflows\n\n- Leads from your website, Facebook and WhatsApp into your CRM, with same-day follow-up\n- Orders turned into invoices and delivery notes\n- Weekly management reports built from spreadsheets and systems\n- Approvals routed to the right person with reminders\n\n## How we build\n\nWe use proven automation platforms such as Make and n8n, connected to AI models where judgement is needed. You own the accounts, and everything is documented so your team can run it.`],
+  ['document-ai', 'Document AI', 'Read, check and file invoices, receipts, IDs, contracts and statements automatically, with a person signing off.',
+    `Paper and PDF documents still drive much of the work in finance, HR and compliance. Document AI extracts what matters and checks it, so your team only reviews the exceptions.\n\n## Use cases\n\n- Supplier invoices and receipts coded and entered into your accounting system\n- KYC files checked against a list of required documents\n- Contracts summarised and key dates added to your calendar\n- Bank and mobile money statements reconciled\n\nEvery output can be routed to a person for approval before anything is posted or sent.`],
+  ['ai-strategy-training', 'AI strategy and training', 'Find where AI pays back in your business, set simple rules for using it safely, and train your team to use it well.',
+    `Before building anything, many leadership teams want a clear view of where AI fits and where it doesn't.\n\n## What we offer\n\n- A one-day AI opportunity workshop with your leadership team\n- A prioritised list of use cases with expected effort and payback\n- A short AI use policy covering data, privacy and approvals\n- Hands-on training for staff in French or English\n\nThe result is a plan you can act on, starting with a two-week pilot on the highest-value workflow.`],
 ];
 
-const TEAM = [
-  ['Partner Name One', 'Managing Partner', 'Leads the firm and its Corporate & Commercial practice, advising boards and investors on transactions across the region.\n\n*Placeholder profile — edit in the back office under Website → People.*'],
-  ['Partner Name Two', 'Partner, Disputes & Arbitration', 'Represents clients in high-value commercial disputes before courts and arbitral tribunals.\n\n*Placeholder profile — edit in the back office under Website → People.*'],
-  ['Partner Name Three', 'Partner, Banking & Finance', 'Advises lenders and borrowers on financing, security and regulatory matters.\n\n*Placeholder profile — edit in the back office under Website → People.*'],
-  ['Partner Name Four', 'Partner, Employment & People', 'Helps employers build fair, compliant workplaces and resolve people disputes.\n\n*Placeholder profile — edit in the back office under Website → People.*'],
+const PACKAGES = [
+  ['pilot', 'Pilot', 'One workflow, automated and tested on real work in two weeks.', 'USD 1,500', 'Fixed price · 2 weeks', 'pilot', 150000, 1,
+    'Discovery workshop with the people who run the process\nOne AI agent or automated workflow, built on your tools\nTesting on real work, with a measured result\nHand-over documentation and a training session\nA recommendation on what to scale next'],
+  ['build', 'Build', 'Several connected workflows rolled out across a team or department.', 'From USD 4,000', '4–6 weeks', 'fixed', 400000, 0,
+    'Everything in the pilot, for up to 4 workflows\nIntegration with your CRM, accounting or ERP\nRole-based approvals and audit trail\nStaff training in French or English\n30 days of post-launch support'],
+  ['run', 'Run', 'We monitor, maintain and improve your AI workflows every month.', 'From USD 600 / month', 'Monthly, cancel any time', 'retainer', 60000, 0,
+    'Monitoring and fixes when tools or providers change\nMonthly improvements and new automations\nUsage and savings report each month\nPriority support on WhatsApp and email'],
 ];
 
 const POSTS = [
-  ['Five questions to ask before signing a shareholder agreement',
-    'A short checklist for founders and investors that prevents most of the disputes we see later.',
-    `Shareholder agreements are easy to sign and expensive to fix. Before you put pen to paper, make sure you can answer these five questions.\n\n## 1. Who decides what?\n\nList the reserved matters that need investor or unanimous approval — and make sure day-to-day decisions are not among them.\n\n## 2. What happens if someone wants out?\n\nPre-emption rights, tag-along and drag-along clauses determine whether an exit is orderly or contentious.\n\n## 3. How is a deadlock broken?\n\nA 50/50 company without a deadlock mechanism is a dispute waiting to happen.\n\n## 4. What if a founder leaves?\n\nGood and bad leaver provisions should be clear, fair and enforceable.\n\n## 5. How will disputes be resolved?\n\nChoose your forum now — arbitration, mediation or courts — while everyone is still on good terms.`, 0],
-  ['Data protection: what growing businesses must do this year',
-    'Registration, consent and breach response — the practical minimum for compliance.',
-    `Regulators across the region are moving from guidance to enforcement. For most businesses, three steps cover the majority of risk.\n\n- **Register** with the data protection regulator where required.\n- **Map** the personal data you hold, why you hold it and who you share it with.\n- **Prepare** a breach response plan before you need one.\n\nIf you are unsure where to start, a short compliance health-check is a good investment.`, 1],
-  ['Arbitration or litigation? Choosing the right forum',
-    'Speed, confidentiality, enforceability and cost: how to weigh the options when drafting a contract.',
-    `The dispute-resolution clause is often the last thing negotiated and the first thing read when a relationship breaks down.\n\n## When arbitration makes sense\n\nCross-border contracts, technical subject matter, and a need for confidentiality all point towards arbitration.\n\n## When courts may be better\n\nWhere urgent injunctive relief or multi-party joinder is likely, national courts can be faster and cheaper.\n\n> The right answer depends on the counterparty, the assets and where you would need to enforce.`, 2],
+  ['Where to start with AI in a small or mid-sized business',
+    'Pick one process that is frequent, rule-based and annoying. Here is how to find it.',
+    `The best first AI project is rarely the most ambitious one. It is the process your team repeats every day, follows roughly the same steps each time, and would happily stop doing.\n\n## Three questions to find it\n\n1. Which task takes the most hours each week across the team?\n2. Which task has clear inputs and outputs, such as a message, a form or an invoice?\n3. Which mistakes cost you money or customers today?\n\nWhere the three answers overlap, you have your pilot.`],
+  ['WhatsApp is your customer service channel. Treat it like one.',
+    'Customers in West Africa already expect answers on WhatsApp. An AI assistant can give them in seconds.',
+    `For many businesses in Lomé, Accra and Lagos, WhatsApp is the main way customers get in touch. Messages arrive at all hours, and many go unanswered.\n\n## What an assistant can do\n\n- Answer price, stock and delivery questions instantly\n- Collect order details and payment confirmations\n- Pass complex requests to a person, with a summary\n\n> Start with the twenty questions customers ask most. That usually covers most of the volume.`],
 ];
 
 function seedContent() {
@@ -49,15 +44,16 @@ function seedContent() {
   const insertService = d.prepare('INSERT INTO services (slug, title, summary, body, sort_order) VALUES (?, ?, ?, ?, ?)');
   SERVICES.forEach(([slug, title, summary, body], i) => insertService.run(slug, title, summary, body, (i + 1) * 10));
 
-  const insertTeam = d.prepare('INSERT INTO team_members (slug, name, position, bio, sort_order) VALUES (?, ?, ?, ?, ?)');
-  TEAM.forEach(([name, position, bio], i) => insertTeam.run(`partner-${i + 1}`, name, position, bio, (i + 1) * 10));
+  const insertPackage = d.prepare(`INSERT INTO packages (slug, name, tagline, price_label, duration_label, billing_type, price_cents, highlighted, features, sort_order)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+  PACKAGES.forEach(([slug, name, tagline, price, duration, billing, cents, hl, features], i) =>
+    insertPackage.run(slug, name, tagline, price, duration, billing, cents, hl, features, (i + 1) * 10));
 
-  const teamIds = d.prepare('SELECT id FROM team_members ORDER BY sort_order').all().map((r) => r.id);
-  const insertPost = d.prepare(`INSERT INTO posts (slug, title, excerpt, body, author_id, status, published_at)
-    VALUES (?, ?, ?, ?, ?, 'published', datetime('now', ?))`);
-  POSTS.forEach(([title, excerpt, body, author], i) => {
-    const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    insertPost.run(slug, title, excerpt, body, teamIds[author] ?? null, `-${(i + 1) * 9} days`);
+  // Articles start as drafts: a partner reviews and publishes them from the back office.
+  const insertPost = d.prepare("INSERT INTO posts (slug, title, excerpt, body, status) VALUES (?, ?, ?, ?, 'draft')");
+  POSTS.forEach(([title, excerpt, body]) => {
+    const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
+    insertPost.run(slug, title, excerpt, body);
   });
 }
 
@@ -79,48 +75,58 @@ function seedDemo() {
   const d = db.get();
   const users = d.prepare('SELECT id FROM users ORDER BY id').all().map((r) => r.id);
   if (users.length < 2) {
-    d.prepare("INSERT INTO users (name, email, password_hash, role) VALUES ('Demo Associate', 'associate@amanipartners.example', ?, 'staff')")
+    d.prepare("INSERT INTO users (name, email, password_hash, role) VALUES ('Demo Consultant', 'consultant@amanipartners.example', ?, 'staff')")
       .run(hashPassword(randomToken(12)));
     users.push(Number(d.prepare('SELECT max(id) AS id FROM users').get().id));
   }
   const [admin, staff] = users;
   const svc = d.prepare('SELECT id FROM services ORDER BY sort_order').all().map((r) => r.id);
-
-  const inq = d.prepare(`INSERT INTO inquiries (name, email, phone, company, service_id, message, source, status, assigned_to, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now', ?))`);
-  inq.run('Grace Example', 'grace@example.com', '+254 711 000 001', 'Example Logistics Ltd', svc[0], 'We are considering a joint venture with a regional partner and need advice on structure.', 'website', 'new', null, '-1 hours');
-  inq.run('Daniel Sample', 'daniel@example.com', null, null, svc[4], 'I need a review of an employment contract before I sign it.', 'website', 'contacted', staff, '-2 days');
-  inq.run('Fatma Placeholder', 'fatma@example.org', '+255 700 000 002', 'Example Foundation', svc[5], 'Seeking help with data-protection registration and policies.', 'referral', 'qualified', admin, '-6 days');
-
-  const client = d.prepare(`INSERT INTO clients (name, kind, contact_name, email, phone, address, status, owner_id) VALUES (?, ?, ?, ?, ?, ?, 'active', ?)`);
-  const c1 = Number(client.run('Example Holdings Plc', 'organization', 'Jane Demo', 'jane@example.com', '+254 722 000 003', 'Example Towers\nNairobi', admin).lastInsertRowid);
-  const c2 = Number(client.run('Sample Microfinance Ltd', 'organization', 'Peter Demo', 'peter@example.net', null, 'Kampala, Uganda', staff).lastInsertRowid);
-
-  const matter = d.prepare(`INSERT INTO matters (reference, title, client_id, service_id, lead_id, billing_type, hourly_rate_cents, opened_on, description)
-    VALUES (?, ?, ?, ?, ?, 'hourly', ?, date('now', ?), ?)`);
+  const pkg = Object.fromEntries(d.prepare('SELECT slug, id FROM packages').all().map((r) => [r.slug, r.id]));
   const year = new Date().getUTCFullYear();
-  const m1 = Number(matter.run(`AP-${year}-0001`, 'Acquisition of regional distributor', c1, svc[0], admin, 30000, '-40 days', 'Buy-side due diligence and SPA negotiation.').lastInsertRowid);
-  const m2 = Number(matter.run(`AP-${year}-0002`, 'Digital lending licence application', c2, svc[2], staff, 22500, '-15 days', 'Regulatory application and policy drafting.').lastInsertRowid);
 
-  const task = d.prepare(`INSERT INTO tasks (title, matter_id, assigned_to, due_on, priority, status) VALUES (?, ?, ?, date('now', ?), ?, ?)`);
-  task.run('Circulate due diligence request list', m1, admin, '-2 days', 'high', 'in_progress');
-  task.run('Draft SPA warranties schedule', m1, staff, '+5 days', 'normal', 'todo');
-  task.run('Prepare licence application cover letter', m2, staff, '+2 days', 'urgent', 'todo');
+  // Outreach list (all fictional, example.* domains)
+  const pr = d.prepare(`INSERT INTO prospects (company, website, domain, sector, country, city, contact_name, contact_title, email, tier, stage, campaign, owner_id, last_contacted_on, next_step_on)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Launch — Dec', ?, ?, ?)`);
+  const today = (n) => { const x = new Date(); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+  [
+    ['Example Logistique SARL', 'example-logistique.example', 'Logistics', 'TG', 'Lomé', 'Afi Example', 'Directrice générale', 'afi@example-logistique.example', 'A', 'call_booked', today(-4), today(2)],
+    ['Sample Agro Ltd', 'sample-agro.example', 'Agribusiness', 'GH', 'Accra', 'Kwame Sample', 'COO', 'kwame@sample-agro.example', 'A', 'replied', today(-3), today(0)],
+    ['Demo Pharmacies', 'demo-pharma.example', 'Retail health', 'TG', 'Lomé', 'Kossi Demo', 'Owner', 'kossi@demo-pharma.example', 'B', 'contacted', today(-2), today(3)],
+    ['Placeholder Microfinance', 'placeholder-mf.example', 'Financial services', 'NG', 'Lagos', 'Ada Placeholder', 'Head of Operations', 'ada@placeholder-mf.example', 'A', 'contacted', today(-1), today(4)],
+    ['Test Hotels Group', 'test-hotels.example', 'Hospitality', 'TG', 'Kpalimé', 'Yawa Test', 'GM', 'yawa@test-hotels.example', 'B', 'queued', null, null],
+    ['Example Imports', 'example-imports.example', 'Trade', 'BJ', 'Cotonou', null, null, null, 'C', 'new', null, null],
+  ].forEach((r) => pr.run(r[0], `https://${r[1]}`, r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], admin, r[10], r[11]));
 
-  const te = d.prepare(`INSERT INTO time_entries (matter_id, user_id, worked_on, minutes, description) VALUES (?, ?, date('now', ?), ?, ?)`);
-  te.run(m1, admin, '-10 days', 120, 'Kick-off meeting with client and deal team');
-  te.run(m1, staff, '-8 days', 240, 'Review of target company records');
-  te.run(m1, admin, '-3 days', 90, 'Negotiation call with seller counsel');
-  te.run(m2, staff, '-4 days', 180, 'Draft credit and data policies');
+  const inq = d.prepare(`INSERT INTO inquiries (name, email, phone, company, service_id, package_id, message, source, status, assigned_to, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now', ?))`);
+  inq.run('Grace Example', 'grace@example.com', '+228 90 00 00 01', 'Example Distribution', svc[0], pkg.pilot, 'We receive about 150 WhatsApp messages a day about prices and stock. Can an assistant handle them?', 'website', 'new', null, '-2 hours');
+  inq.run('Daniel Sample', 'daniel@example.com', null, 'Sample Accounting', svc[2], pkg.pilot, 'We enter supplier invoices by hand into Sage. Looking to automate.', 'outreach', 'contacted', staff, '-2 days');
 
-  const invNo = `INV-${year}-0001`;
-  const inv = Number(d.prepare(`INSERT INTO invoices (number, client_id, matter_id, issued_on, due_on, currency, tax_rate_bp, status)
-    VALUES (?, ?, ?, date('now','-35 days'), date('now','-5 days'), 'USD', 1600, 'sent')`).run(invNo, c1, m1).lastInsertRowid);
-  d.prepare('INSERT INTO invoice_items (invoice_id, description, quantity, unit_price_cents) VALUES (?, ?, ?, ?)').run(inv, 'Initial engagement — fixed fee', 1, 250000);
+  const client = d.prepare(`INSERT INTO clients (name, kind, contact_name, email, phone, country, status, owner_id) VALUES (?, 'organization', ?, ?, ?, ?, 'active', ?)`);
+  const c1 = Number(client.run('Example Holdings SA', 'Jane Demo', 'jane@example.com', '+228 90 00 00 03', 'TG', admin).lastInsertRowid);
+  const c2 = Number(client.run('Sample Retail Ltd', 'Peter Demo', 'peter@example.net', null, 'GH', staff).lastInsertRowid);
 
-  const appt = d.prepare(`INSERT INTO appointments (name, email, service_id, scheduled_at, mode, status, assigned_to) VALUES (?, ?, ?, datetime('now', ?), ?, ?, ?)`);
-  appt.run('Grace Example', 'grace@example.com', svc[0], '+2 days', 'video', 'requested', null);
-  appt.run('Jane Demo', 'jane@example.com', svc[0], '+4 days', 'in_person', 'confirmed', admin);
+  const eng = d.prepare(`INSERT INTO engagements (reference, title, client_id, service_id, package_id, lead_id, billing_type, price_cents, currency, status, opened_on, target_end_on, description)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'USD', ?, date('now', ?), date('now', ?), ?)`);
+  const e1 = Number(eng.run(`AMN-${year}-0001`, 'WhatsApp customer service pilot', c1, svc[0], pkg.pilot, admin, 'pilot', 150000, 'active', '-6 days', '+8 days', 'Assistant answering price and stock questions in French and English; hand-over to the sales desk.').lastInsertRowid);
+  const e2 = Number(eng.run(`AMN-${year}-0002`, 'Invoice processing automation', c2, svc[2], pkg.build, staff, 'fixed', 400000, 'proposal', '-1 days', '+35 days', 'Supplier invoices read and posted to the accounting system with approval.').lastInsertRowid);
+
+  const task = d.prepare(`INSERT INTO tasks (title, engagement_id, assigned_to, due_on, priority, status) VALUES (?, ?, ?, date('now', ?), ?, ?)`);
+  task.run('Collect the 20 most common customer questions', e1, admin, '-1 days', 'high', 'in_progress');
+  task.run('Connect WhatsApp Business number to the assistant', e1, staff, '+2 days', 'normal', 'todo');
+  task.run('Send proposal and DPA for signature', e2, staff, '+1 days', 'urgent', 'todo');
+
+  const te = d.prepare(`INSERT INTO time_entries (engagement_id, user_id, worked_on, minutes, description) VALUES (?, ?, date('now', ?), ?, ?)`);
+  te.run(e1, admin, '-6 days', 180, 'Discovery workshop with sales desk');
+  te.run(e1, staff, '-4 days', 240, 'Assistant build: FAQ and price list');
+
+  const inv = Number(d.prepare(`INSERT INTO invoices (number, client_id, engagement_id, issued_on, due_on, currency, status, payment_method, paid_on)
+    VALUES (?, ?, ?, date('now','-6 days'), date('now','+8 days'), 'USD', 'paid', 'stripe', date('now','-4 days'))`).run(`INV-${year}-0001`, c1, e1).lastInsertRowid);
+  d.prepare('INSERT INTO invoice_items (invoice_id, description, quantity, unit_price_cents) VALUES (?, ?, 1, ?)').run(inv, `AMN-${year}-0001 · Pilot (50% at kickoff)`, 75000);
+
+  const appt = d.prepare(`INSERT INTO appointments (name, email, company, service_id, package_id, scheduled_at, duration_minutes, mode, status, assigned_to) VALUES (?, ?, ?, ?, ?, datetime('now', ?), 30, ?, ?, ?)`);
+  appt.run('Afi Example', 'afi@example-logistique.example', 'Example Logistique SARL', svc[1], pkg.pilot, '+2 days', 'video', 'confirmed', admin);
+  appt.run('Grace Example', 'grace@example.com', 'Example Distribution', svc[0], pkg.pilot, '+3 days', 'phone', 'requested', null);
 
   d.prepare('INSERT INTO subscribers (email, unsubscribe_token) VALUES (?, ?)').run('reader@example.com', randomToken(24));
   console.log('Demo back-office data added.');

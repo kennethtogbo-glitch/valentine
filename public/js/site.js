@@ -1,4 +1,4 @@
-// Amani & Partners — public site behaviour (progressive enhancement; no dependencies)
+// AMANI & Partners — public site behaviour (progressive enhancement; no dependencies)
 (function () {
   'use strict';
 
@@ -66,7 +66,7 @@
     if (form.dataset.kind === 'booking' && data.date && data.time) {
       var when = new Date(data.date + 'T' + data.time + ':00');
       if (isNaN(when)) errors.date = 'Please choose a valid date';
-      else if (when.getDay() === 0 || when.getDay() === 6) errors.date = 'Consultations are held Monday to Friday';
+      else if (when.getDay() === 0 || when.getDay() === 6) errors.date = 'Calls are held Monday to Friday';
       else if (when.getTime() < Date.now() + 3600e3) errors.date = 'Please choose a time at least one hour from now';
       else data.scheduled_at = when.toISOString();
     }
@@ -125,8 +125,8 @@
           h.textContent = isBooking ? 'Request received' : 'Thank you';
           var p = document.createElement('p');
           p.textContent = isBooking
-            ? 'We will confirm your consultation by email within one business day.'
-            : 'Your inquiry has been received. A member of our team will be in touch within one business day.';
+            ? 'We will confirm the time by email within one working day.'
+            : 'Your message has been received. We will reply within two working days.';
           done.appendChild(h); done.appendChild(p);
           form.replaceWith(done);
           done.focus();

@@ -49,12 +49,15 @@ async function login(email, password) {
 }
 
 test('public pages render with security headers', async () => {
-  for (const p of ['/', '/services', '/services/corporate-commercial', '/team', '/insights', '/about', '/contact', '/book', '/privacy', '/sitemap.xml', '/robots.txt']) {
+  for (const p of ['/', '/services', '/services/ai-agents', '/pricing', '/how-we-work', '/insights', '/about', '/contact', '/book', '/privacy', '/sitemap.xml', '/robots.txt']) {
     const r = await req('GET', p);
     assert.equal(r.status, 200, p);
   }
   const home = await req('GET', '/');
-  assert.match(home.data, /Amani &amp; Partners/);
+  assert.match(home.data, /AMANI &amp; Partners/);
+  assert.match((await req('GET', '/pricing')).data, /Pilot/);
+  const pk = await req('GET', '/api/packages');
+  assert.ok(pk.data.rows.length >= 3 && pk.data.rows.some((p) => p.billing_type === 'pilot'));
   assert.match(home.headers.get('content-security-policy'), /default-src 'self'/);
   assert.equal(home.headers.get('x-frame-options'), 'DENY');
   assert.equal((await req('GET', '/services/does-not-exist')).status, 404);
@@ -134,32 +137,32 @@ test('admin API blocks cross-origin and non-JSON writes (CSRF)', async () => {
   assert.equal(res.status, 415);
 });
 
-test('full workflow: inquiry → client + matter → time → invoice', async () => {
+test('full workflow: inquiry → client + engagement → time → invoice', async () => {
   const cookie = await login('staff@test.io', 'staff-password-1');
   const inquiry = db.get().prepare("SELECT id FROM inquiries ORDER BY id LIMIT 1").get();
 
-  let r = await req('POST', `/api/admin/inquiries/${inquiry.id}/convert`, { cookie, body: { open_matter: true, matter_title: 'Contract review' } });
+  let r = await req('POST', `/api/admin/inquiries/${inquiry.id}/convert`, { cookie, body: { open_engagement: true, engagement_title: 'Invoice-processing agent' } });
   assert.equal(r.status, 200, JSON.stringify(r.data));
-  const { client_id, matter_id } = r.data;
-  assert.ok(client_id && matter_id);
+  const { client_id, engagement_id } = r.data;
+  assert.ok(client_id && engagement_id);
   r = await req('POST', `/api/admin/inquiries/${inquiry.id}/convert`, { cookie, body: {} });
   assert.equal(r.status, 409, 'cannot convert twice');
 
-  r = await req('GET', `/api/admin/matters/${matter_id}`, { cookie });
-  assert.match(r.data.reference, /^AP-\d{4}-\d{4}$/);
+  r = await req('GET', `/api/admin/engagements/${engagement_id}`, { cookie });
+  assert.match(r.data.reference, /^AMN-\d{4}-\d{4}$/);
   assert.equal(r.data.client_id, client_id);
 
-  r = await req('PATCH', `/api/admin/matters/${matter_id}`, { cookie, body: { hourly_rate_cents: 20000 } });
+  r = await req('PATCH', `/api/admin/engagements/${engagement_id}`, { cookie, body: { hourly_rate_cents: 20000 } });
   assert.equal(r.status, 200);
 
   for (const minutes of [90, 30]) {
-    r = await req('POST', '/api/admin/time_entries', { cookie, body: { matter_id, minutes, description: 'Drafting' } });
+    r = await req('POST', '/api/admin/time_entries', { cookie, body: { engagement_id, minutes, description: 'Drafting' } });
     assert.equal(r.status, 201, JSON.stringify(r.data));
   }
-  r = await req('POST', '/api/admin/time_entries', { cookie, body: { matter_id, minutes: 0, description: 'x' } });
+  r = await req('POST', '/api/admin/time_entries', { cookie, body: { engagement_id, minutes: 0, description: 'x' } });
   assert.equal(r.status, 400);
 
-  r = await req('POST', `/api/admin/matters/${matter_id}/invoice-time`, { cookie, body: {} });
+  r = await req('POST', `/api/admin/engagements/${engagement_id}/invoice-time`, { cookie, body: {} });
   assert.equal(r.status, 201, JSON.stringify(r.data));
   assert.equal(r.data.lines, 2);
   const invoiceId = r.data.invoice_id;
@@ -170,17 +173,70 @@ test('full workflow: inquiry → client + matter → time → invoice', async ()
   assert.equal(r.data.total_cents, 46400);
   assert.ok(r.data.paid_on);
 
-  r = await req('POST', `/api/admin/matters/${matter_id}/invoice-time`, { cookie, body: {} });
+  r = await req('POST', `/api/admin/engagements/${engagement_id}/invoice-time`, { cookie, body: {} });
   assert.equal(r.status, 400, 'no unbilled time left');
 
   r = await req('GET', `/api/admin/invoices/${invoiceId}/print`, { cookie });
   assert.equal(r.status, 200);
   assert.match(r.data, /Total due/);
 
-  // client with matters cannot be deleted (admin only anyway)
+  // client with engagements cannot be deleted (admin only anyway)
   const admin = await login('admin@test.io', 'admin-password-1');
   r = await req('DELETE', `/api/admin/clients/${client_id}`, { cookie: admin });
   assert.equal(r.status, 409);
+});
+
+test('fixed-price pilot: price invoice in instalments', async () => {
+  const cookie = await login('staff@test.io', 'staff-password-1');
+  const pilot = db.get().prepare("SELECT id FROM packages WHERE billing_type = 'pilot'").get();
+  const client = (await req('POST', '/api/admin/clients', { cookie, body: { name: 'Pilot Co', kind: 'organization' } })).data;
+  let r = await req('POST', '/api/admin/engagements', { cookie, body: { title: 'Pilot', client_id: client.id, billing_type: 'pilot', package_id: pilot.id, price_cents: 150000, opened_on: '2026-12-01' } });
+  assert.equal(r.status, 201, JSON.stringify(r.data));
+  assert.equal(r.data.target_end_on, '2026-12-15', 'pilots run two weeks');
+  const eid = r.data.id;
+  r = await req('POST', `/api/admin/engagements/${eid}/invoice-price`, { cookie, body: { percent: 50 } });
+  assert.equal(r.status, 201, JSON.stringify(r.data));
+  assert.match(r.data.number, /^INV-\d{4}-\d{4}$/);
+  const inv = (await req('GET', `/api/admin/invoices/${r.data.invoice_id}`, { cookie })).data;
+  assert.equal(inv.subtotal_cents, 75000);
+  assert.equal((await req('POST', `/api/admin/engagements/${eid}/invoice-price`, { cookie, body: { percent: 0 } })).status, 400);
+});
+
+test('outreach: import dedupes, bulk updates and converts a prospect', async () => {
+  const cookie = await login('staff@test.io', 'staff-password-1');
+  let r = await req('POST', '/api/admin/prospects/import', { cookie, body: { campaign: 'Test wave', rows: [
+    { company: 'Alpha Logistics', website: 'https://www.alpha-logistics.tg/', email: 'CEO@alpha-logistics.tg', country: 'TG', tier: 'a', __row: 2 },
+    { company: 'Alpha Logistics', email: 'ceo@alpha-logistics.tg', __row: 3 },
+    { company: 'Beta Bank', website: 'betabank.example', __row: 4 },
+    { company: 'Beta Bank (HQ)', website: 'http://betabank.example/contact', __row: 5 },
+    { company: '', email: 'x@y.z', __row: 6 },
+    { company: 'Gamma', email: 'not-an-email', __row: 7 },
+  ] } });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  assert.equal(r.data.created, 2);
+  assert.equal(r.data.duplicates, 2);
+  assert.deepEqual(r.data.invalid.map((x) => x.row), [6, 7]);
+  const alpha = db.get().prepare("SELECT * FROM prospects WHERE company = 'Alpha Logistics'").get();
+  assert.equal(alpha.domain, 'alpha-logistics.tg');
+  assert.equal(alpha.tier, 'A');
+  assert.equal(alpha.campaign, 'Test wave');
+
+  const ids = db.get().prepare("SELECT id FROM prospects WHERE campaign = 'Test wave'").all().map((x) => x.id);
+  r = await req('POST', '/api/admin/prospects/bulk', { cookie, body: { ids, set: { stage: 'contacted' } } });
+  assert.equal(r.status, 200);
+  assert.equal(r.data.updated, 2);
+  assert.ok(db.get().prepare('SELECT last_contacted_on FROM prospects WHERE id = ?').get(alpha.id).last_contacted_on);
+  assert.equal((await req('POST', '/api/admin/prospects/bulk', { cookie, body: { ids, set: { stage: 'nonsense' } } })).status, 400);
+
+  r = await req('POST', `/api/admin/prospects/${alpha.id}/convert`, { cookie, body: { open_engagement: true } });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  assert.ok(r.data.client_id && r.data.engagement_id);
+  assert.equal(db.get().prepare('SELECT stage FROM prospects WHERE id = ?').get(alpha.id).stage, 'won');
+  assert.equal((await req('POST', `/api/admin/prospects/${alpha.id}/convert`, { cookie, body: {} })).status, 409);
+
+  const dash = (await req('GET', '/api/admin/dashboard', { cookie })).data;
+  assert.ok(dash.counts.prospects_total >= 2);
+  assert.ok(dash.outreach.some((x) => x.stage === 'won'));
 });
 
 test('CRUD: validation, filtering, search, notes and CSV export', async () => {
@@ -196,7 +252,7 @@ test('CRUD: validation, filtering, search, notes and CSV export', async () => {
   r = await req('GET', '/api/admin/clients?status=prospect&q=HYPERLINK', { cookie });
   assert.equal(r.data.total, 1);
 
-  r = await req('POST', '/api/admin/tasks', { cookie, body: { title: 'Call', matter_id: 99999 } });
+  r = await req('POST', '/api/admin/tasks', { cookie, body: { title: 'Call', engagement_id: 99999 } });
   assert.equal(r.status, 400, 'unknown references are rejected');
 
   r = await req('POST', '/api/admin/notes', { cookie, body: { entity_type: 'clients', entity_id: id, body: 'Met at conference' } });

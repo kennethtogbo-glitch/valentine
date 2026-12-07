@@ -8,6 +8,14 @@ const db = require('./db');
 const { slugify, randomToken, HttpError } = require('./util');
 
 const ROLES_ALL = ['admin', 'staff'];
+const PROSPECT_STAGES = ['new', 'queued', 'contacted', 'replied', 'call_booked', 'proposal', 'won', 'lost', 'not_interested', 'bounced', 'unsubscribed'];
+
+function domainOf(website, email) {
+  const w = String(website || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split(/[/?#]/)[0];
+  if (w) return w;
+  const e = String(email || '').toLowerCase().split('@')[1];
+  return e || null;
+}
 const ADMIN = ['admin'];
 
 function nextSequence(table, column, prefix) {
@@ -16,6 +24,12 @@ function nextSequence(table, column, prefix) {
   const row = db.get().prepare(`SELECT ${column} AS v FROM ${table} WHERE ${column} LIKE ? ORDER BY ${column} DESC LIMIT 1`).get(like);
   const last = row ? Number(String(row.v).split('-').pop()) || 0 : 0;
   return `${prefix}-${year}-${String(last + 1).padStart(4, '0')}`;
+}
+
+function addDays(isoDate, days) {
+  const d = new Date(isoDate + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
 }
 
 function ensureSlug(data, existing, table, from = 'title') {
@@ -42,31 +56,34 @@ const resources = {
       phone: { type: 'phone', label: 'Phone' },
       company: { type: 'string', max: 160, label: 'Organisation' },
       service_id: { type: 'ref', ref: 'services', label: 'Service' },
+      package_id: { type: 'ref', ref: 'packages', label: 'Package' },
       message: { type: 'text', required: true, max: 5000, label: 'Message' },
-      source: { type: 'enum', values: ['website', 'referral', 'phone', 'email', 'event', 'other'], default: 'website', label: 'Source' },
+      source: { type: 'enum', values: ['website', 'outreach', 'referral', 'linkedin', 'social', 'event', 'other'], default: 'website', label: 'Source' },
       status: { type: 'enum', values: ['new', 'contacted', 'qualified', 'converted', 'closed'], default: 'new', label: 'Status' },
       assigned_to: { type: 'ref', ref: 'users', label: 'Assigned to' },
       client_id: { type: 'ref', ref: 'clients', label: 'Client' },
     },
-    select: `s.title AS service_title, u.name AS assigned_name, c.name AS client_name`,
-    joins: `LEFT JOIN services s ON s.id = t.service_id LEFT JOIN users u ON u.id = t.assigned_to LEFT JOIN clients c ON c.id = t.client_id`,
-    columns: ['name', 'company', 'service_title', 'status', 'assigned_name', 'created_at'],
+    select: `s.title AS service_title, pk.name AS package_name, u.name AS assigned_name, c.name AS client_name`,
+    joins: `LEFT JOIN services s ON s.id = t.service_id LEFT JOIN packages pk ON pk.id = t.package_id LEFT JOIN users u ON u.id = t.assigned_to LEFT JOIN clients c ON c.id = t.client_id`,
+    columns: ['name', 'company', 'service_title', 'package_name', 'status', 'assigned_name', 'created_at'],
     search: ['t.name', 't.email', 't.company', 't.message'],
-    filters: ['status', 'assigned_to', 'service_id', 'source'],
+    filters: ['status', 'assigned_to', 'service_id', 'package_id', 'source'],
     dateField: 'created_at',
     order: 't.created_at DESC',
     display: 'name',
   },
 
   appointments: {
-    label: 'Consultations', singular: 'Consultation', group: 'Pipeline',
+    label: 'Discovery calls', singular: 'Discovery call', group: 'Pipeline',
     fields: {
       name: { type: 'string', required: true, max: 120, label: 'Name' },
       email: { type: 'email', required: true, label: 'Email' },
       phone: { type: 'phone', label: 'Phone' },
+      company: { type: 'string', max: 160, label: 'Company' },
       service_id: { type: 'ref', ref: 'services', label: 'Service' },
+      package_id: { type: 'ref', ref: 'packages', label: 'Package' },
       scheduled_at: { type: 'datetime', required: true, label: 'Date & time' },
-      duration_minutes: { type: 'int', min: 15, max: 480, default: 60, label: 'Duration (min)' },
+      duration_minutes: { type: 'int', min: 15, max: 480, default: 30, label: 'Duration (min)' },
       mode: { type: 'enum', values: ['video', 'phone', 'in_person'], default: 'video', label: 'Mode' },
       notes: { type: 'text', max: 3000, label: 'Notes' },
       status: { type: 'enum', values: ['requested', 'confirmed', 'completed', 'cancelled', 'no_show'], default: 'requested', label: 'Status' },
@@ -75,8 +92,8 @@ const resources = {
     },
     select: `s.title AS service_title, u.name AS assigned_name, c.name AS client_name`,
     joins: `LEFT JOIN services s ON s.id = t.service_id LEFT JOIN users u ON u.id = t.assigned_to LEFT JOIN clients c ON c.id = t.client_id`,
-    columns: ['scheduled_at', 'name', 'service_title', 'mode', 'status', 'assigned_name'],
-    search: ['t.name', 't.email', 't.notes'],
+    columns: ['scheduled_at', 'name', 'company', 'service_title', 'mode', 'status', 'assigned_name'],
+    search: ['t.name', 't.email', 't.company', 't.notes'],
     filters: ['status', 'assigned_to', 'mode', 'service_id'],
     dateField: 'scheduled_at',
     order: 't.scheduled_at ASC',
@@ -84,7 +101,7 @@ const resources = {
   },
 
   clients: {
-    label: 'Clients', singular: 'Client', group: 'Practice',
+    label: 'Clients', singular: 'Client', group: 'Delivery',
     fields: {
       name: { type: 'string', required: true, max: 160, label: 'Name' },
       kind: { type: 'enum', values: ['organization', 'individual'], default: 'organization', label: 'Type' },
@@ -94,75 +111,84 @@ const resources = {
       address: { type: 'text', max: 500, label: 'Address' },
       tax_id: { type: 'string', max: 60, label: 'Tax / registration no.' },
       status: { type: 'enum', values: ['prospect', 'active', 'inactive'], default: 'active', label: 'Status' },
-      owner_id: { type: 'ref', ref: 'users', label: 'Relationship partner' },
+      owner_id: { type: 'ref', ref: 'users', label: 'Account owner' },
+      country: { type: 'enum', values: ['TG', 'GH', 'NG', 'BJ', 'CI', 'SN', 'US', 'FR', 'other'], label: 'Country' },
     },
     select: `u.name AS owner_name,
-      (SELECT COUNT(*) FROM matters m WHERE m.client_id = t.id AND m.status != 'closed') AS open_matters`,
+      (SELECT COUNT(*) FROM engagements m WHERE m.client_id = t.id AND m.status IN ('proposal','active','on_hold')) AS open_engagements`,
     joins: `LEFT JOIN users u ON u.id = t.owner_id`,
-    columns: ['name', 'kind', 'contact_name', 'email', 'status', 'open_matters', 'owner_name'],
+    columns: ['name', 'kind', 'contact_name', 'email', 'status', 'open_engagements', 'owner_name'],
     search: ['t.name', 't.contact_name', 't.email'],
     filters: ['status', 'kind', 'owner_id'],
     order: 't.name COLLATE NOCASE ASC',
     display: 'name',
     deleteGuard: (row) => {
-      const n = db.get().prepare('SELECT (SELECT COUNT(*) FROM matters WHERE client_id = ?) + (SELECT COUNT(*) FROM invoices WHERE client_id = ?) AS n').get(row.id, row.id).n;
-      if (n) throw new HttpError(409, 'This client has matters or invoices. Mark them inactive instead.');
+      const n = db.get().prepare('SELECT (SELECT COUNT(*) FROM engagements WHERE client_id = ?) + (SELECT COUNT(*) FROM invoices WHERE client_id = ?) AS n').get(row.id, row.id).n;
+      if (n) throw new HttpError(409, 'This client has engagements or invoices. Mark them inactive instead.');
     },
   },
 
-  matters: {
-    label: 'Matters', singular: 'Matter', group: 'Practice',
+  engagements: {
+    label: 'Engagements', singular: 'Engagement', group: 'Delivery',
     fields: {
       reference: { type: 'string', max: 40, label: 'Reference (auto if blank)' },
       title: { type: 'string', required: true, max: 200, label: 'Title' },
       client_id: { type: 'ref', ref: 'clients', required: true, label: 'Client' },
-      service_id: { type: 'ref', ref: 'services', label: 'Practice area' },
+      service_id: { type: 'ref', ref: 'services', label: 'Service' },
+      package_id: { type: 'ref', ref: 'packages', label: 'Package' },
       lead_id: { type: 'ref', ref: 'users', label: 'Lead' },
-      description: { type: 'text', max: 5000, label: 'Description' },
-      billing_type: { type: 'enum', values: ['hourly', 'fixed', 'retainer', 'pro_bono'], default: 'hourly', label: 'Billing' },
+      description: { type: 'text', max: 5000, label: 'Scope / workflow to automate' },
+      billing_type: { type: 'enum', values: ['pilot', 'fixed', 'retainer', 'hourly'], default: 'pilot', label: 'Billing' },
+      price_cents: { type: 'money', label: 'Agreed price' },
       hourly_rate_cents: { type: 'money', label: 'Hourly rate' },
-      status: { type: 'enum', values: ['open', 'on_hold', 'closed'], default: 'open', label: 'Status' },
-      opened_on: { type: 'date', label: 'Opened' },
+      currency: { type: 'enum', values: ['USD', 'XOF', 'EUR', 'GHS', 'NGN'], default: 'USD', label: 'Currency' },
+      status: { type: 'enum', values: ['proposal', 'active', 'on_hold', 'completed', 'lost'], default: 'proposal', label: 'Status' },
+      opened_on: { type: 'date', label: 'Start' },
+      target_end_on: { type: 'date', label: 'Target end (pilot: start + 14 days)' },
       closed_on: { type: 'date', label: 'Closed' },
     },
-    select: `c.name AS client_name, s.title AS service_title, u.name AS lead_name,
-      (SELECT COALESCE(SUM(minutes),0) FROM time_entries te WHERE te.matter_id = t.id) AS total_minutes,
-      (SELECT COALESCE(SUM(minutes),0) FROM time_entries te WHERE te.matter_id = t.id AND te.billable = 1 AND te.invoice_id IS NULL) AS unbilled_minutes`,
-    joins: `JOIN clients c ON c.id = t.client_id LEFT JOIN services s ON s.id = t.service_id LEFT JOIN users u ON u.id = t.lead_id`,
-    columns: ['reference', 'title', 'client_name', 'lead_name', 'status', 'unbilled_minutes'],
+    select: `c.name AS client_name, s.title AS service_title, pk.name AS package_name, u.name AS lead_name,
+      CASE WHEN t.status = 'active' AND t.target_end_on < date('now') THEN 1 ELSE 0 END AS is_overdue,
+      (SELECT COALESCE(SUM(CAST(ROUND(ii.quantity * ii.unit_price_cents) AS INTEGER)),0) FROM invoices iv JOIN invoice_items ii ON ii.invoice_id = iv.id WHERE iv.engagement_id = t.id AND iv.status IN ('sent','paid')) AS invoiced_cents,
+      (SELECT COALESCE(SUM(minutes),0) FROM time_entries te WHERE te.engagement_id = t.id) AS total_minutes,
+      (SELECT COALESCE(SUM(minutes),0) FROM time_entries te WHERE te.engagement_id = t.id AND te.billable = 1 AND te.invoice_id IS NULL) AS unbilled_minutes`,
+    joins: `JOIN clients c ON c.id = t.client_id LEFT JOIN services s ON s.id = t.service_id LEFT JOIN packages pk ON pk.id = t.package_id LEFT JOIN users u ON u.id = t.lead_id`,
+    columns: ['reference', 'title', 'client_name', 'billing_type', 'price_cents', 'target_end_on', 'status'],
     search: ['t.reference', 't.title', 'c.name'],
-    filters: ['status', 'client_id', 'lead_id', 'service_id', 'billing_type'],
+    filters: ['status', 'client_id', 'lead_id', 'service_id', 'package_id', 'billing_type'],
     order: 't.opened_on DESC, t.id DESC',
     display: 'title',
     beforeCreate(data) {
-      if (!data.reference) data.reference = nextSequence('matters', 'reference', 'AP');
+      if (!data.reference) data.reference = nextSequence('engagements', 'reference', 'AMN');
       if (!data.opened_on) data.opened_on = new Date().toISOString().slice(0, 10);
+      if (!data.target_end_on && data.billing_type === 'pilot') data.target_end_on = addDays(data.opened_on, 14);
     },
     beforeUpdate(data, existing) {
       if (data.reference === null) delete data.reference;
-      if (data.status === 'closed' && existing.status !== 'closed' && !data.closed_on && !existing.closed_on) {
+      const closing = ['completed', 'lost'];
+      if (closing.includes(data.status) && !closing.includes(existing.status) && !data.closed_on && !existing.closed_on) {
         data.closed_on = new Date().toISOString().slice(0, 10);
       }
     },
   },
 
   tasks: {
-    label: 'Tasks', singular: 'Task', group: 'Practice',
+    label: 'Tasks', singular: 'Task', group: 'Delivery',
     fields: {
       title: { type: 'string', required: true, max: 200, label: 'Title' },
       details: { type: 'text', max: 5000, label: 'Details' },
-      matter_id: { type: 'ref', ref: 'matters', label: 'Matter' },
+      engagement_id: { type: 'ref', ref: 'engagements', label: 'Engagement' },
       assigned_to: { type: 'ref', ref: 'users', label: 'Assignee' },
       due_on: { type: 'date', label: 'Due' },
       priority: { type: 'enum', values: ['low', 'normal', 'high', 'urgent'], default: 'normal', label: 'Priority' },
       status: { type: 'enum', values: ['todo', 'in_progress', 'done'], default: 'todo', label: 'Status' },
     },
-    select: `m.reference AS matter_reference, m.title AS matter_title, u.name AS assigned_name,
+    select: `m.reference AS engagement_reference, m.title AS engagement_title, u.name AS assigned_name,
       CASE WHEN t.status != 'done' AND t.due_on < date('now') THEN 1 ELSE 0 END AS is_overdue`,
-    joins: `LEFT JOIN matters m ON m.id = t.matter_id LEFT JOIN users u ON u.id = t.assigned_to`,
-    columns: ['title', 'matter_reference', 'assigned_name', 'priority', 'due_on', 'status'],
+    joins: `LEFT JOIN engagements m ON m.id = t.engagement_id LEFT JOIN users u ON u.id = t.assigned_to`,
+    columns: ['title', 'engagement_reference', 'assigned_name', 'priority', 'due_on', 'status'],
     search: ['t.title', 't.details'],
-    filters: ['status', 'assigned_to', 'matter_id', 'priority'],
+    filters: ['status', 'assigned_to', 'engagement_id', 'priority'],
     dateField: 'due_on',
     order: "CASE t.status WHEN 'done' THEN 1 ELSE 0 END, t.due_on IS NULL, t.due_on ASC",
     display: 'title',
@@ -171,7 +197,7 @@ const resources = {
   time_entries: {
     label: 'Time', singular: 'Time entry', group: 'Billing',
     fields: {
-      matter_id: { type: 'ref', ref: 'matters', required: true, label: 'Matter' },
+      engagement_id: { type: 'ref', ref: 'engagements', required: true, label: 'Engagement' },
       user_id: { type: 'ref', ref: 'users', label: 'Timekeeper' },
       worked_on: { type: 'date', label: 'Date' },
       minutes: { type: 'int', required: true, min: 1, max: 1440, label: 'Minutes' },
@@ -179,11 +205,11 @@ const resources = {
       billable: { type: 'bool', default: 1, label: 'Billable' },
       invoice_id: { type: 'ref', ref: 'invoices', label: 'Invoice' },
     },
-    select: `m.reference AS matter_reference, u.name AS user_name, i.number AS invoice_number`,
-    joins: `JOIN matters m ON m.id = t.matter_id LEFT JOIN users u ON u.id = t.user_id LEFT JOIN invoices i ON i.id = t.invoice_id`,
-    columns: ['worked_on', 'matter_reference', 'user_name', 'minutes', 'description', 'billable', 'invoice_number'],
+    select: `m.reference AS engagement_reference, u.name AS user_name, i.number AS invoice_number`,
+    joins: `JOIN engagements m ON m.id = t.engagement_id LEFT JOIN users u ON u.id = t.user_id LEFT JOIN invoices i ON i.id = t.invoice_id`,
+    columns: ['worked_on', 'engagement_reference', 'user_name', 'minutes', 'description', 'billable', 'invoice_number'],
     search: ['t.description', 'm.reference'],
-    filters: ['matter_id', 'user_id', 'billable', 'invoice_id'],
+    filters: ['engagement_id', 'user_id', 'billable', 'invoice_id'],
     dateField: 'worked_on',
     order: 't.worked_on DESC, t.id DESC',
     display: 'description',
@@ -198,21 +224,24 @@ const resources = {
     fields: {
       number: { type: 'string', max: 40, label: 'Number (auto if blank)' },
       client_id: { type: 'ref', ref: 'clients', required: true, label: 'Client' },
-      matter_id: { type: 'ref', ref: 'matters', label: 'Matter' },
+      engagement_id: { type: 'ref', ref: 'engagements', label: 'Engagement' },
       issued_on: { type: 'date', label: 'Issued' },
       due_on: { type: 'date', label: 'Due' },
-      currency: { type: 'enum', values: ['USD', 'KES', 'EUR', 'GBP', 'TZS', 'UGX', 'RWF', 'ZAR'], default: 'USD', label: 'Currency' },
-      tax_rate_bp: { type: 'int', min: 0, max: 10000, default: 0, label: 'Tax rate (basis points, 1600 = 16%)' },
+      currency: { type: 'enum', values: ['USD', 'XOF', 'EUR', 'GHS', 'NGN'], default: 'USD', label: 'Currency' },
+      tax_rate_bp: { type: 'int', min: 0, max: 10000, default: 0, label: 'Tax rate (basis points, 1800 = 18%)' },
       status: { type: 'enum', values: ['draft', 'sent', 'paid', 'void'], default: 'draft', label: 'Status' },
+      payment_link: { type: 'url', label: 'Payment link (e.g. Stripe Payment Link)' },
+      payment_method: { type: 'enum', values: ['stripe', 'mobile_money', 'bank_transfer', 'paystack', 'other'], label: 'Paid via' },
+      payment_reference: { type: 'string', max: 120, label: 'Payment reference' },
       paid_on: { type: 'date', label: 'Paid on' },
       notes: { type: 'text', max: 3000, label: 'Notes / payment instructions' },
     },
-    select: `c.name AS client_name, m.reference AS matter_reference, ${INVOICE_TOTALS},
+    select: `c.name AS client_name, m.reference AS engagement_reference, ${INVOICE_TOTALS},
       CASE WHEN t.status = 'sent' AND t.due_on < date('now') THEN 1 ELSE 0 END AS is_overdue`,
-    joins: `JOIN clients c ON c.id = t.client_id LEFT JOIN matters m ON m.id = t.matter_id`,
+    joins: `JOIN clients c ON c.id = t.client_id LEFT JOIN engagements m ON m.id = t.engagement_id`,
     columns: ['number', 'client_name', 'issued_on', 'due_on', 'total_cents', 'status'],
     search: ['t.number', 'c.name'],
-    filters: ['status', 'client_id', 'matter_id', 'currency'],
+    filters: ['status', 'client_id', 'engagement_id', 'currency', 'payment_method'],
     dateField: 'issued_on',
     order: 't.issued_on DESC, t.id DESC',
     display: 'number',
@@ -224,11 +253,7 @@ const resources = {
     beforeCreate(data) {
       if (!data.number) data.number = nextSequence('invoices', 'number', 'INV');
       if (!data.issued_on) data.issued_on = new Date().toISOString().slice(0, 10);
-      if (!data.due_on) {
-        const d = new Date(data.issued_on + 'T00:00:00Z');
-        d.setUTCDate(d.getUTCDate() + 30);
-        data.due_on = d.toISOString().slice(0, 10);
-      }
+      if (!data.due_on) data.due_on = addDays(data.issued_on, 14);
       if (data.status === 'paid' && !data.paid_on) data.paid_on = new Date().toISOString().slice(0, 10);
     },
     beforeUpdate(data, existing) {
@@ -255,6 +280,70 @@ const resources = {
     filters: ['invoice_id'],
     order: 't.id ASC',
     display: 'description',
+  },
+
+  prospects: {
+    label: 'Outreach list', singular: 'Prospect', group: 'Pipeline',
+    fields: {
+      company: { type: 'string', required: true, max: 200, label: 'Company' },
+      website: { type: 'string', max: 300, label: 'Website' },
+      sector: { type: 'string', max: 100, label: 'Sector' },
+      country: { type: 'string', max: 60, label: 'Country' },
+      city: { type: 'string', max: 100, label: 'City' },
+      employees: { type: 'string', max: 40, label: 'Employees' },
+      contact_name: { type: 'string', max: 160, label: 'Contact name' },
+      contact_title: { type: 'string', max: 160, label: 'Contact title' },
+      email: { type: 'email', label: 'Email' },
+      phone: { type: 'string', max: 40, label: 'Phone' },
+      linkedin_url: { type: 'string', max: 300, label: 'LinkedIn URL' },
+      tier: { type: 'enum', values: ['A', 'B', 'C'], default: 'B', label: 'Tier (A = best fit)' },
+      stage: { type: 'enum', values: PROSPECT_STAGES, default: 'new', label: 'Stage' },
+      campaign: { type: 'string', max: 120, label: 'Campaign' },
+      owner_id: { type: 'ref', ref: 'users', label: 'Owner' },
+      last_contacted_on: { type: 'date', label: 'Last contacted' },
+      next_step_on: { type: 'date', label: 'Next step due' },
+      client_id: { type: 'ref', ref: 'clients', label: 'Client (once won)' },
+    },
+    select: `u.name AS owner_name`,
+    joins: `LEFT JOIN users u ON u.id = t.owner_id`,
+    columns: ['company', 'contact_name', 'sector', 'country', 'tier', 'stage', 'campaign', 'next_step_on'],
+    search: ['t.company', 't.contact_name', 't.email', 't.domain', 't.sector'],
+    filters: ['stage', 'tier', 'country', 'sector', 'campaign', 'owner_id'],
+    dateField: 'next_step_on',
+    order: "t.tier ASC, t.company COLLATE NOCASE ASC",
+    display: 'company',
+    beforeCreate(data) { data.domain = domainOf(data.website, data.email); },
+    beforeUpdate(data, existing) {
+      if ('website' in data || 'email' in data) data.domain = domainOf(data.website ?? existing.website, data.email ?? existing.email);
+      if (data.stage === 'contacted' && existing.stage !== 'contacted' && !data.last_contacted_on) data.last_contacted_on = new Date().toISOString().slice(0, 10);
+    },
+  },
+
+  packages: {
+    label: 'Packages', singular: 'Package', group: 'Website',
+    fields: {
+      name: { type: 'string', required: true, max: 80, label: 'Name' },
+      slug: { type: 'slug', label: 'URL slug (auto if blank)' },
+      tagline: { type: 'string', max: 200, label: 'One-line description' },
+      price_label: { type: 'string', max: 80, label: 'Price shown on site (e.g. "From USD 1,500")' },
+      duration_label: { type: 'string', max: 80, label: 'Duration shown on site' },
+      features: { type: 'text', max: 3000, label: 'What is included (one per line)' },
+      billing_type: { type: 'enum', values: ['pilot', 'fixed', 'retainer', 'hourly'], default: 'fixed', label: 'Billing' },
+      price_cents: { type: 'money', label: 'Default price (for engagements)' },
+      currency: { type: 'enum', values: ['USD', 'XOF', 'EUR', 'GHS', 'NGN'], default: 'USD', label: 'Currency' },
+      highlighted: { type: 'bool', default: 0, label: 'Highlight on pricing' },
+      sort_order: { type: 'int', min: 0, max: 9999, default: 0, label: 'Sort order' },
+      published: { type: 'bool', default: 1, label: 'Published' },
+    },
+    select: '', joins: '',
+    columns: ['name', 'price_label', 'duration_label', 'billing_type', 'published'],
+    search: ['t.name', 't.tagline'],
+    filters: ['published', 'billing_type'],
+    order: 't.sort_order ASC, t.name ASC',
+    display: 'name',
+    writeRoles: ADMIN,
+    beforeCreate(data) { ensureSlug(data, null, 'packages', 'name'); },
+    beforeUpdate(data, existing) { if (data.slug === null) delete data.slug; ensureSlug(data, existing, 'packages', 'name'); },
   },
 
   services: {
@@ -395,10 +484,11 @@ for (const [name, r] of Object.entries(resources)) {
 const LOOKUPS = {
   users: "SELECT id, name AS label FROM users WHERE active = 1 ORDER BY name",
   services: 'SELECT id, title AS label FROM services ORDER BY sort_order, title',
+  packages: 'SELECT id, name AS label FROM packages ORDER BY sort_order, name',
   clients: "SELECT id, name AS label FROM clients ORDER BY name COLLATE NOCASE",
-  matters: "SELECT id, reference || ' — ' || title AS label FROM matters ORDER BY opened_on DESC, id DESC",
+  engagements: "SELECT id, reference || ' — ' || title AS label FROM engagements ORDER BY opened_on DESC, id DESC",
   team_members: 'SELECT id, name AS label FROM team_members ORDER BY sort_order, name',
   invoices: 'SELECT id, number AS label FROM invoices ORDER BY id DESC',
 };
 
-module.exports = { resources, LOOKUPS, nextSequence };
+module.exports = { resources, LOOKUPS, nextSequence, domainOf, addDays, PROSPECT_STAGES };

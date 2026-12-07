@@ -3,20 +3,24 @@ const db = require('./db');
 
 /** Editable firm details shown across the public site. */
 const DEFAULTS = {
-  firm_name: 'Amani & Partners',
-  tagline: 'Counsel you can trust. Results you can measure.',
-  intro: 'Amani & Partners is an independent advisory firm helping businesses, institutions and families navigate legal, regulatory and commercial decisions with clarity and confidence.',
-  email: 'hello@amanipartners.example',
-  phone: '+254 700 000 000',
-  address: 'Amani House, 4th Floor\nWaiyaki Way, Westlands\nNairobi, Kenya',
-  office_hours: 'Monday – Friday, 8:30 – 17:30 EAT',
-  booking_timezone: 'Africa/Nairobi',
+  firm_name: 'AMANI & Partners',
+  tagline: 'Clear counsel. Patient capital.',
+  headline: 'AI agents and automated workflows for African businesses.',
+  intro: 'AMANI & Partners designs, builds and runs AI agents and automated workflows for companies across West Africa. We start with one costly, repetitive process, prove the result in a fixed-price two-week pilot, then scale what works.',
+  email: 'hello@amanipartners.com',
+  phone: '[+228 __ __ __ __]',
+  whatsapp: '',
+  address: 'Lomé, Togo',
+  office_hours: 'Monday – Friday, 8:00 – 18:00 GMT',
+  // A Cal.com (or Calendly) booking link; when set, the booking page embeds it.
+  booking_url: '',
   default_currency: 'USD',
+  linkedin_url: 'https://www.linkedin.com/company/amani-partners',
+  instagram_url: 'https://www.instagram.com/amanipartners',
+  facebook_url: 'https://www.facebook.com/amanipartners',
   // One per line: value|label  (shown on the home page hero; leave blank to hide)
-  hero_stats: '20+|Years advising clients\n12|Jurisdictions covered\n94%|Client retention',
-  linkedin_url: '',
-  twitter_url: '',
-  about: 'Founded on the principle of *amani* — peace of mind — our partners combine deep technical expertise with practical commercial judgement. We work as an extension of our clients\' teams, giving straight answers and owning outcomes.\n\nOur clients range from founders and family businesses to multinationals, development finance institutions and public bodies operating across East Africa and beyond.',
+  hero_stats: '2 weeks|From kickoff to a working pilot\nFixed price|Agreed before we start\nFR · EN|We work in both languages',
+  about: 'AMANI & Partners is a boutique advisory firm based in Lomé, Togo. Our first practice helps companies put AI to work: we find the processes where agents and automation pay back fastest, build them on proven tools, and train your team to run them.\n\nWe work in French and English with businesses in Togo, Ghana, Nigeria and across West Africa, and we price every engagement up front.',
 };
 
 const KEYS = Object.keys(DEFAULTS);

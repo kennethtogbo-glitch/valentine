@@ -5,6 +5,7 @@ const config = require('../config');
 const settings = require('../settings');
 const views = require('../views');
 const mailer = require('../mailer');
+const hubspot = require('../hubspot');
 const { validate } = require('../validate');
 const { rateLimit } = require('../security');
 const { HttpError, randomToken, escapeHtml, formatDate } = require('../util');
@@ -17,9 +18,18 @@ const one = (sql, ...p) => plain(db.get().prepare(sql).get(...p));
 const formLimiter = rateLimit({ windowMs: 60 * 60_000, max: 10, message: 'Too many submissions from your network. Please email us instead.' });
 router.formLimiter = formLimiter;
 
+/** Site settings plus flags that decide which optional sections appear in the navigation. */
+function site() {
+  const s = settings.getAll();
+  s._hasTeam = Boolean(one('SELECT 1 AS x FROM team_members WHERE published = 1 LIMIT 1'));
+  s._hasPosts = Boolean(one("SELECT 1 AS x FROM posts WHERE status = 'published' AND published_at <= datetime('now') LIMIT 1"));
+  return s;
+}
+
 const wrap = (fn) => (req, res, next) => { try { fn(req, res, next); } catch (err) { next(err); } };
 
 const publishedServices = () => all('SELECT id, slug, title, summary FROM services WHERE published = 1 ORDER BY sort_order, title');
+const publishedPackages = () => all('SELECT * FROM packages WHERE published = 1 ORDER BY sort_order, name');
 const publishedTeam = () => all('SELECT id, slug, name, position, photo_url FROM team_members WHERE published = 1 ORDER BY sort_order, name');
 const POST_SELECT = `SELECT p.id, p.slug, p.title, p.excerpt, p.published_at, a.name AS author_name, a.slug AS author_slug
   FROM posts p LEFT JOIN team_members a ON a.id = p.author_id
@@ -32,27 +42,30 @@ function send(res, html, status = 200) {
 /* --------------------------------------------------------------- pages */
 
 router.get('/', wrap((req, res) => {
-  send(res, views.home(settings.getAll(), {
+  send(res, views.home(site(), {
     services: publishedServices(),
-    team: publishedTeam(),
+    packages: publishedPackages(),
     posts: all(`${POST_SELECT} ORDER BY p.published_at DESC LIMIT 3`),
   }));
 }));
 
-router.get('/services', wrap((req, res) => send(res, views.servicesIndex(settings.getAll(), publishedServices()))));
+router.get('/services', wrap((req, res) => send(res, views.servicesIndex(site(), publishedServices()))));
 
 router.get('/services/:slug', wrap((req, res, next) => {
   const sv = one('SELECT * FROM services WHERE slug = ? AND published = 1', req.params.slug);
   if (!sv) return next();
-  send(res, views.serviceDetail(settings.getAll(), sv, publishedServices().filter((x) => x.id !== sv.id)));
+  send(res, views.serviceDetail(site(), sv, publishedServices().filter((x) => x.id !== sv.id)));
 }));
 
-router.get('/team', wrap((req, res) => send(res, views.teamIndex(settings.getAll(), publishedTeam()))));
+router.get('/pricing', wrap((req, res) => send(res, views.pricing(site(), publishedPackages()))));
+router.get('/how-we-work', wrap((req, res) => send(res, views.howWeWork(site()))));
+
+router.get('/team', wrap((req, res) => send(res, views.teamIndex(site(), publishedTeam()))));
 
 router.get('/team/:slug', wrap((req, res, next) => {
   const p = one('SELECT * FROM team_members WHERE slug = ? AND published = 1', req.params.slug);
   if (!p) return next();
-  send(res, views.teamDetail(settings.getAll(), p, all(`${POST_SELECT} AND p.author_id = ? ORDER BY p.published_at DESC LIMIT 5`, p.id)));
+  send(res, views.teamDetail(site(), p, all(`${POST_SELECT} AND p.author_id = ? ORDER BY p.published_at DESC LIMIT 5`, p.id)));
 }));
 
 router.get('/insights', wrap((req, res) => {
@@ -61,25 +74,25 @@ router.get('/insights', wrap((req, res) => {
   const pages = Math.max(1, Math.ceil(total / perPage));
   const page = Math.min(Math.max(Number(req.query.page) || 1, 1), pages);
   const posts = all(`${POST_SELECT} ORDER BY p.published_at DESC LIMIT ? OFFSET ?`, perPage, (page - 1) * perPage);
-  send(res, views.insightsIndex(settings.getAll(), posts, { page, pages }));
+  send(res, views.insightsIndex(site(), posts, { page, pages }));
 }));
 
 router.get('/insights/:slug', wrap((req, res, next) => {
   const p = one(`SELECT p.*, a.name AS author_name, a.slug AS author_slug FROM posts p LEFT JOIN team_members a ON a.id = p.author_id
     WHERE p.slug = ? AND p.status = 'published' AND p.published_at <= datetime('now')`, req.params.slug);
   if (!p) return next();
-  send(res, views.insightDetail(settings.getAll(), p));
+  send(res, views.insightDetail(site(), p));
 }));
 
-router.get('/about', wrap((req, res) => send(res, views.about(settings.getAll(), publishedTeam()))));
-router.get('/contact', wrap((req, res) => send(res, views.contact(settings.getAll(), publishedServices(), req.query.service))));
-router.get('/book', wrap((req, res) => send(res, views.book(settings.getAll(), publishedServices(), req.query.service))));
-router.get('/privacy', wrap((req, res) => send(res, views.privacy(settings.getAll()))));
+router.get('/about', wrap((req, res) => send(res, views.about(site()))));
+router.get('/contact', wrap((req, res) => send(res, views.contact(site(), publishedServices(), publishedPackages(), req.query))));
+router.get('/book', wrap((req, res) => send(res, views.book(site(), publishedServices(), publishedPackages(), req.query))));
+router.get('/privacy', wrap((req, res) => send(res, views.privacy(site()))));
 
 router.get('/unsubscribe', wrap((req, res) => {
   const token = String(req.query.token || '');
   const sub = token && one('SELECT * FROM subscribers WHERE unsubscribe_token = ?', token);
-  const s = settings.getAll();
+  const s = site();
   if (!sub) {
     const m = views.message(s, { title: 'Link not recognised', text: 'This unsubscribe link is invalid or has expired.', status: 404 });
     return send(res, m.html, m.status);
@@ -93,7 +106,7 @@ router.get('/robots.txt', (req, res) => {
 });
 
 router.get('/sitemap.xml', wrap((req, res) => {
-  const urls = ['/', '/services', '/team', '/insights', '/about', '/contact', '/book', '/privacy']
+  const urls = ['/', '/services', '/pricing', '/how-we-work', '/insights', '/about', '/contact', '/book', '/privacy']
     .map((p) => ({ loc: p }))
     .concat(all('SELECT slug, updated_at FROM services WHERE published = 1').map((r) => ({ loc: `/services/${r.slug}`, lastmod: r.updated_at })))
     .concat(all('SELECT slug, updated_at FROM team_members WHERE published = 1').map((r) => ({ loc: `/team/${r.slug}`, lastmod: r.updated_at })))
@@ -109,6 +122,7 @@ ${urls.map((u) => `  <url><loc>${escapeHtml(config.siteUrl + u.loc)}</loc>${u.la
 const api = express.Router();
 
 api.get('/services', wrap((req, res) => res.json({ rows: publishedServices() })));
+api.get('/packages', wrap((req, res) => res.json({ rows: publishedPackages() })));
 api.get('/team', wrap((req, res) => res.json({ rows: publishedTeam() })));
 api.get('/posts', wrap((req, res) => res.json({ rows: all(`${POST_SELECT} ORDER BY p.published_at DESC LIMIT 50`) })));
 api.get('/health', (req, res) => {
@@ -131,6 +145,10 @@ function validServiceId(id) {
   return id && one('SELECT id, title FROM services WHERE id = ? AND published = 1', id);
 }
 
+function validPackageId(id) {
+  return id && one('SELECT id, name FROM packages WHERE id = ? AND published = 1', id);
+}
+
 api.post('/inquiries', formLimiter, wrap((req, res) => {
   if (isBot(req.body)) return res.status(201).json({ ok: true });
   const { data, errors, ok } = validate({
@@ -139,19 +157,22 @@ api.post('/inquiries', formLimiter, wrap((req, res) => {
     phone: { type: 'phone', label: 'Phone' },
     company: { type: 'string', max: 160, label: 'Organisation' },
     service_id: { type: 'ref', label: 'Area of interest' },
+    package_id: { type: 'ref', label: 'Package' },
     message: { type: 'text', required: true, min: 10, max: 5000, label: 'Message' },
   }, req.body);
   if (!ok) throw new HttpError(400, 'Please check the highlighted fields', errors);
   requireConsent(req.body);
   const service = validServiceId(data.service_id);
-  const r = db.get().prepare(`INSERT INTO inquiries (name, email, phone, company, service_id, message, source)
-    VALUES (?, ?, ?, ?, ?, ?, 'website')`).run(data.name, data.email, data.phone ?? null, data.company ?? null, service ? service.id : null, data.message);
+  const pkg = validPackageId(data.package_id);
+  const r = db.get().prepare(`INSERT INTO inquiries (name, email, phone, company, service_id, package_id, message, source)
+    VALUES (?, ?, ?, ?, ?, ?, ?, 'website')`).run(data.name, data.email, data.phone ?? null, data.company ?? null, service ? service.id : null, pkg ? pkg.id : null, data.message);
   const id = Number(r.lastInsertRowid);
-  const s = settings.getAll();
+  const s = site();
   mailer.queue(config.notifyEmail, `New inquiry #${id}: ${data.name}${data.company ? ` (${data.company})` : ''}`,
-    `${data.name} <${data.email}>${data.phone ? `\nPhone: ${data.phone}` : ''}\nService: ${service ? service.title : 'Not specified'}\n\n${data.message}\n\nReview: ${config.siteUrl}/admin/#/inquiries/${id}`);
-  mailer.queue(data.email, `We've received your inquiry — ${s.firm_name}`,
-    `Dear ${data.name},\n\nThank you for contacting ${s.firm_name}. A member of our team will respond within one business day.\n\nKind regards,\n${s.firm_name}\n${s.phone}`);
+    `${data.name} <${data.email}>${data.phone ? `\nPhone: ${data.phone}` : ''}\nService: ${service ? service.title : 'Not specified'}\nPackage: ${pkg ? pkg.name : 'Not specified'}\n\n${data.message}\n\nReview: ${config.siteUrl}/admin/#/inquiries/${id}`);
+  hubspot.syncContact({ email: data.email, name: data.name, phone: data.phone, company: data.company, source: 'Website inquiry' });
+  mailer.queue(data.email, `We've received your message — ${s.firm_name}`,
+    `Dear ${data.name},\n\nThank you for contacting ${s.firm_name}. We will reply within two working days.\n\nIf you would rather talk now, book a 30-minute discovery call: ${s.booking_url || config.siteUrl + '/book'}\n\nKind regards,\n${s.firm_name}\n${s.phone}`);
   res.status(201).json({ ok: true, id });
 }));
 
@@ -161,7 +182,9 @@ api.post('/appointments', formLimiter, wrap((req, res) => {
     name: { type: 'string', required: true, max: 120, label: 'Name' },
     email: { type: 'email', required: true, label: 'Email' },
     phone: { type: 'phone', label: 'Phone' },
+    company: { type: 'string', max: 160, label: 'Company' },
     service_id: { type: 'ref', label: 'Topic' },
+    package_id: { type: 'ref', label: 'Package' },
     scheduled_at: { type: 'datetime', required: true, label: 'Preferred date and time' },
     mode: { type: 'enum', values: ['video', 'phone', 'in_person'], default: 'video', label: 'Format' },
     notes: { type: 'text', max: 3000, label: 'Notes' },
@@ -173,15 +196,17 @@ api.post('/appointments', formLimiter, wrap((req, res) => {
   if (when.getTime() < now + 60 * 60_000) throw new HttpError(400, 'Please choose a time at least one hour from now', { scheduled_at: 'Too soon' });
   if (when.getTime() > now + 180 * 86400_000) throw new HttpError(400, 'Please choose a date within the next six months', { scheduled_at: 'Too far ahead' });
   const service = validServiceId(data.service_id);
-  const r = db.get().prepare(`INSERT INTO appointments (name, email, phone, service_id, scheduled_at, mode, notes)
-    VALUES (?, ?, ?, ?, ?, ?, ?)`).run(data.name, data.email, data.phone ?? null, service ? service.id : null, data.scheduled_at, data.mode, data.notes ?? null);
+  const pkg = validPackageId(data.package_id);
+  const r = db.get().prepare(`INSERT INTO appointments (name, email, phone, company, service_id, package_id, scheduled_at, duration_minutes, mode, notes)
+    VALUES (?, ?, ?, ?, ?, ?, ?, 30, ?, ?)`).run(data.name, data.email, data.phone ?? null, data.company ?? null, service ? service.id : null, pkg ? pkg.id : null, data.scheduled_at, data.mode, data.notes ?? null);
+  hubspot.syncContact({ email: data.email, name: data.name, phone: data.phone, company: data.company, source: 'Discovery call request' });
   const id = Number(r.lastInsertRowid);
-  const s = settings.getAll();
+  const s = site();
   const whenText = `${formatDate(data.scheduled_at, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })} UTC`;
-  mailer.queue(config.notifyEmail, `Consultation request #${id}: ${data.name}`,
-    `${data.name} <${data.email}> requested a ${data.mode.replace('_', ' ')} consultation on ${whenText}.\nTopic: ${service ? service.title : 'Not specified'}\n\n${data.notes || ''}\n\nConfirm: ${config.siteUrl}/admin/#/appointments/${id}`);
-  mailer.queue(data.email, `Consultation request received — ${s.firm_name}`,
-    `Dear ${data.name},\n\nThank you for requesting a consultation on ${whenText}. We will confirm the appointment by email within one business day.\n\nKind regards,\n${s.firm_name}`);
+  mailer.queue(config.notifyEmail, `Discovery call request #${id}: ${data.name}${data.company ? ` (${data.company})` : ''}`,
+    `${data.name} <${data.email}> requested a ${data.mode.replace('_', ' ')} discovery call on ${whenText}.\nTopic: ${service ? service.title : 'Not specified'}\n\n${data.notes || ''}\n\nConfirm: ${config.siteUrl}/admin/#/appointments/${id}`);
+  mailer.queue(data.email, `Discovery call request received — ${s.firm_name}`,
+    `Dear ${data.name},\n\nThank you for requesting a discovery call on ${whenText}. We will confirm the time by email within one working day.\n\nKind regards,\n${s.firm_name}`);
   res.status(201).json({ ok: true, id });
 }));
 

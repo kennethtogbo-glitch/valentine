@@ -1,10 +1,11 @@
-// Amani & Partners — back office single-page app (vanilla JS, schema-driven from /api/admin/meta)
+// AMANI & Partners — back office single-page app (vanilla JS, schema-driven from /api/admin/meta)
 (function () {
   'use strict';
 
   var S = { meta: null, lookups: {}, user: null, currency: 'USD', counts: {} };
-  var GROUPS = ['Pipeline', 'Practice', 'Billing', 'Website', 'System'];
-  var LOOKUP_RESOURCES = ['clients', 'matters', 'services', 'team_members', 'invoices'];
+  var GROUPS = ['Pipeline', 'Delivery', 'Billing', 'Website', 'System'];
+  var LOOKUP_RESOURCES = ['clients', 'engagements', 'services', 'packages', 'team_members', 'invoices'];
+  var GOAL_PAYING_CLIENTS = 3; // launch plan: first 3 paying clients by day 30
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
 
   /* ----------------------------------------------------------- DOM helper */
@@ -81,12 +82,12 @@
   function label(res, key) {
     var f = S.meta.resources[res] && S.meta.resources[res].fields[key];
     if (f && f.label) return f.label.replace(/ \(.*\)$/, '');
-    var map = { service_title: 'Service', assigned_name: 'Assigned', client_name: 'Client', owner_name: 'Partner', lead_name: 'Lead',
-      matter_reference: 'Matter', user_name: 'User', invoice_number: 'Invoice', author_name: 'Author', total_cents: 'Total',
-      amount_cents: 'Amount', unbilled_minutes: 'Unbilled', open_matters: 'Open matters', created_at: 'Received', entity_type: 'Entity', entity_id: 'ID' };
+    var map = { service_title: 'Service', assigned_name: 'Assigned', client_name: 'Client', owner_name: 'Owner', lead_name: 'Lead', package_name: 'Package', price_cents: 'Price', next_step_on: 'Next step', target_end_on: 'Target end',
+      engagement_reference: 'Engagement', user_name: 'User', invoice_number: 'Invoice', author_name: 'Author', total_cents: 'Total',
+      amount_cents: 'Amount', unbilled_minutes: 'Unbilled', open_engagements: 'Open engagements', created_at: 'Received', entity_type: 'Entity', entity_id: 'ID' };
     return map[key] || humanize(key);
   }
-  var BADGE_KEYS = ['status', 'priority', 'mode', 'kind', 'billing_type', 'source', 'role'];
+  var BADGE_KEYS = ['status', 'stage', 'tier', 'priority', 'mode', 'kind', 'billing_type', 'source', 'role'];
   function badge(v) { return h('span', { class: 'badge ' + v }, String(v).replace(/_/g, ' ')); }
   function cell(key, row) {
     var v = row[key];
@@ -99,7 +100,7 @@
     if (['published', 'billable', 'active'].indexOf(key) >= 0) return v ? 'Yes' : 'No';
     return v === null || v === undefined ? '' : String(v);
   }
-  function isNumCol(key) { return /_cents$|minutes$|^quantity$|^open_matters$/.test(key); }
+  function isNumCol(key) { return /_cents$|minutes$|^quantity$|^open_engagements$/.test(key); }
 
   /* ------------------------------------------------------------- UI bits */
   var toastTimer;
@@ -203,7 +204,7 @@
         text, count ? h('span', { class: 'nav-count' }, String(count)) : null);
     };
     append(nav, link('dashboard', 'Dashboard'));
-    var counts = { inquiries: S.counts.new_inquiries, appointments: S.counts.consultations_to_confirm };
+    var counts = { inquiries: S.counts.new_inquiries, appointments: S.counts.consultations_to_confirm, prospects: S.counts.followups_due };
     GROUPS.forEach(function (g) {
       var items = Object.keys(S.meta.resources).filter(function (k) { var r = S.meta.resources[k]; return r.group === g && !r.hidden; });
       if (!items.length) return;
@@ -256,15 +257,31 @@
         return h('a', { class: 'card kpi' + (alert ? ' alert' : ''), href: href }, h('div', { class: 'label' }, lbl), h('div', { class: 'value' }, String(val)), sub ? h('div', { class: 'sub' }, sub) : null);
       };
       var outstanding = d.invoiceTotals.filter(function (x) { return x.status === 'sent'; });
+      // Launch goal: first paying clients
+      var goalPct = Math.min(100, Math.round((c.paying_clients / GOAL_PAYING_CLIENTS) * 100));
+      var goalFill = h('div', { class: 'goal-fill' }); goalFill.style.width = goalPct + '%';
+      append(v, h('section', { class: 'card goal' }, h('div', null, h('div', { class: 'label' }, 'Launch goal: first ' + GOAL_PAYING_CLIENTS + ' paying clients'),
+        h('div', { class: 'value' }, c.paying_clients + ' of ' + GOAL_PAYING_CLIENTS)), h('div', { class: 'goal-track' }, goalFill)));
+
       append(v, h('div', { class: 'grid kpis' },
+        kpi('Prospects contacted', c.contacted_7d, '#/prospects?stage=contacted', 'last 7 days · ' + c.prospects_total + ' on the list'),
+        kpi('Follow-ups due', c.followups_due, '#/prospects?to=' + new Date(Date.now() + 864e5).toISOString().slice(0, 10), 'next step today or overdue', c.followups_due > 0),
         kpi('New inquiries', c.new_inquiries, '#/inquiries?status=new', c.inquiries_30d + ' in the last 30 days', c.new_inquiries > 0),
-        kpi('Upcoming consultations', c.upcoming_consultations, '#/appointments?status=requested,confirmed', c.consultations_to_confirm + ' awaiting confirmation'),
-        kpi('Open matters', c.open_matters, '#/matters?status=open', c.active_clients + ' active clients'),
+        kpi('Discovery calls', c.upcoming_consultations, '#/appointments?status=requested,confirmed', c.consultations_to_confirm + ' awaiting confirmation'),
+        kpi('Engagements', c.active_engagements + ' active', '#/engagements?status=active', c.proposals + ' proposals out'),
         kpi('My open tasks', c.my_open_tasks, '#/tasks?assigned_to=' + S.user.id + '&status=todo,in_progress', c.overdue_tasks + ' overdue firm-wide', c.overdue_tasks > 0),
-        kpi('Unbilled time', fmtHours(c.unbilled_minutes), '#/time_entries?billable=1&invoice_id=none', 'You: ' + fmtHours(c.my_minutes_7d) + ' this week'),
         kpi('Outstanding', outstanding.length ? outstanding.map(function (x) { return fmtMoney(x.total_cents, x.currency); }).join(' · ') : fmtMoney(0),
           '#/invoices?status=sent', outstanding.reduce(function (n, x) { return n + x.overdue; }, 0) + ' overdue', outstanding.some(function (x) { return x.overdue > 0; }))
       ));
+
+      // Outreach funnel
+      var oStages = ['new', 'queued', 'contacted', 'replied', 'call_booked', 'proposal', 'won'];
+      var byStage = {}; d.outreach.forEach(function (p) { byStage[p.stage] = p.count; });
+      var maxO = Math.max.apply(null, oStages.map(function (s) { return byStage[s] || 0; }).concat([1]));
+      var outreach = h('div', { class: 'funnel' }, oStages.map(function (s) {
+        var fill = h('div', { class: 'funnel-fill' }); fill.style.width = ((byStage[s] || 0) / maxO * 100) + '%';
+        return h('a', { class: 'funnel-row', href: '#/prospects?stage=' + s }, badge(s), h('div', { class: 'funnel-track' }, fill), h('strong', null, String(byStage[s] || 0)));
+      }));
 
       // Pipeline funnel
       var stages = ['new', 'contacted', 'qualified', 'converted', 'closed'];
@@ -291,7 +308,9 @@
       };
 
       append(v, h('div', { class: 'grid two' },
-        h('section', { class: 'card' }, h('h2', null, 'Upcoming consultations'),
+        h('section', { class: 'card' }, h('h2', null, 'Outreach'), outreach,
+          h('p', { class: 'small' }, h('a', { href: '#/prospects' }, 'Open the outreach list →'))),
+        h('section', { class: 'card' }, h('h2', null, 'Upcoming discovery calls'),
           list(d.upcoming, 'Nothing scheduled.', function (a) {
             return h('li', null, h('div', null, h('a', { href: '#/appointments/' + a.id }, a.name), h('div', { class: 'small muted' }, fmtDateTime(a.scheduled_at) + (a.service_title ? ' · ' + a.service_title : ''))), badge(a.status));
           })),
@@ -302,7 +321,7 @@
         h('section', { class: 'card' }, h('h2', null, 'My tasks'),
           list(d.myTasks, 'You are all caught up.', function (t) {
             var overdue = t.due_on && t.due_on < new Date().toISOString().slice(0, 10);
-            return h('li', null, h('div', null, h('a', { href: '#/tasks/' + t.id }, t.title), h('div', { class: 'small muted' }, (t.matter_reference || 'No matter') + (t.due_on ? ' · due ' + fmtDate(t.due_on) : ''))), badge(overdue ? 'overdue' : t.priority));
+            return h('li', null, h('div', null, h('a', { href: '#/tasks/' + t.id }, t.title), h('div', { class: 'small muted' }, (t.engagement_reference || 'No engagement') + (t.due_on ? ' · due ' + fmtDate(t.due_on) : ''))), badge(overdue ? 'overdue' : t.priority));
           })),
         h('section', { class: 'card' }, h('h2', null, 'Inquiry pipeline'), funnel),
         h('section', { class: 'card' }, h('h2', null, 'Inquiries per month'), bars)
@@ -327,6 +346,7 @@
 
     var exportQs = new URLSearchParams(query); exportQs.delete('page');
     append(v, h('div', { class: 'page-head' }, h('h1', null, meta.label), h('div', { class: 'actions' },
+      res === 'prospects' && meta.canWrite ? h('button', { class: 'btn', type: 'button', onclick: importProspects }, 'Import CSV') : null,
       h('a', { class: 'btn', href: '/api/admin/' + res + '/export.csv?' + exportQs.toString() }, 'Export CSV'),
       meta.canWrite && res !== 'audit_log' ? h('a', { class: 'btn primary', href: '#/' + res + '/new' }, 'New ' + meta.singular.toLowerCase()) : null)));
 
@@ -340,7 +360,12 @@
       if (spec.type === 'enum') opts = spec.values.map(function (x) { return [x, x.replace(/_/g, ' ')]; });
       else if (spec.type === 'ref') opts = (S.lookups[spec.ref] || []).map(function (x) { return [String(x.id), x.label]; });
       else if (spec.type === 'bool') opts = [['1', 'Yes'], ['0', 'No']];
-      else return;
+      else {
+        var txt = h('input', { value: query[f] || '', placeholder: 'Any', size: 10 });
+        txt.addEventListener('change', function () { setQuery(f, txt.value.trim()); });
+        append(toolbar, h('label', null, label(res, f), txt));
+        return;
+      }
       if (spec.type === 'ref' && f === 'assigned_to') opts.unshift(['none', 'Unassigned']);
       var sel = h('select', { onchange: function () { setQuery(f, sel.value); } }, h('option', { value: '' }, 'All'),
         opts.map(function (o) { return h('option', { value: o[0] }, o[1]); }));
@@ -365,7 +390,9 @@
     api('GET', '/' + res + '?' + qs.toString()).then(function (data) {
       clear(tableWrap);
       if (!data.rows.length) { append(tableWrap, h('div', { class: 'empty' }, 'No ' + meta.label.toLowerCase() + ' found.')); return; }
-      append(tableWrap, dataTable(res, meta.columns, data.rows, function (row) { go('#/' + res + '/' + row.id); }));
+      var selected = res === 'prospects' && meta.canWrite ? new Set() : null;
+      if (selected) append(v.querySelector('.toolbar'), bulkBar(selected, data.rows));
+      append(tableWrap, dataTable(res, meta.columns, data.rows, function (row) { go('#/' + res + '/' + row.id); }, selected));
       append(pager, h('span', null, data.total + ' record' + (data.total === 1 ? '' : 's')), h('span', { class: 'actions' },
         h('button', { class: 'btn small', disabled: page <= 1, onclick: function () { setQuery('page', page - 1); } }, '← Prev'),
         h('span', null, ' Page ' + data.page + ' of ' + data.pages + ' '),
@@ -373,18 +400,155 @@
     }).catch(function (err) { clear(tableWrap); append(tableWrap, h('div', { class: 'empty' }, err.message)); });
   }
 
-  function dataTable(res, columns, rows, onClick) {
+  function dataTable(res, columns, rows, onClick, selected) {
+    var boxes = [];
+    var all = selected ? h('input', { type: 'checkbox', 'aria-label': 'Select all on this page', onchange: function () {
+      boxes.forEach(function (b) { b.checked = all.checked; b.dispatchEvent(new Event('change')); });
+    } }) : null;
     return h('table', { class: 'data' },
-      h('thead', null, h('tr', null, columns.map(function (c) { return h('th', { class: isNumCol(c) ? 'num' : null, scope: 'col' }, label(res, c)); }))),
+      h('thead', null, h('tr', null, selected ? h('th', { class: 'sel' }, all) : null, columns.map(function (c) { return h('th', { class: isNumCol(c) ? 'num' : null, scope: 'col' }, label(res, c)); }))),
       h('tbody', null, rows.map(function (row) {
-        var tr = h('tr', { class: onClick ? 'clickable' : null }, columns.map(function (c, i) {
+        var box = null;
+        if (selected) {
+          box = h('input', { type: 'checkbox', 'aria-label': 'Select ' + (row.company || row.id) });
+          box.addEventListener('change', function () { if (box.checked) selected.add(row.id); else selected.delete(row.id); selected.onchange && selected.onchange(); });
+          boxes.push(box);
+        }
+        var tr = h('tr', { class: onClick ? 'clickable' : null }, selected ? h('td', { class: 'sel' }, box) : null, columns.map(function (c, i) {
           var content = cell(c, row);
           if (i === 0 && onClick) content = h('a', { href: '#/' + res + '/' + row.id }, content || '(untitled)');
           return h('td', { class: isNumCol(c) ? 'num' : (c === 'description' || c === 'message' || c === 'subject' ? 'truncate' : /_(on|at)$/.test(c) ? 'nowrap' : null) }, content);
         }));
-        if (onClick) tr.addEventListener('click', function (ev) { if (ev.target.tagName !== 'A' && ev.target.tagName !== 'BUTTON') onClick(row); });
+        if (onClick) tr.addEventListener('click', function (ev) { if (['A', 'BUTTON', 'INPUT'].indexOf(ev.target.tagName) < 0 && !ev.target.classList.contains('sel')) onClick(row); });
         return tr;
       })));
+  }
+
+  /* ------------------------------------------------------ outreach tools */
+  function bulkBar(selected) {
+    var count = h('span', { class: 'small muted' }, '0 selected');
+    var stage = h('select', { 'aria-label': 'Move to stage' }, h('option', { value: '' }, 'Move to stage…'),
+      S.meta.resources.prospects.fields.stage.values.map(function (x) { return h('option', { value: x }, x.replace(/_/g, ' ')); }));
+    var campaign = h('input', { placeholder: 'Set campaign…', size: 14, 'aria-label': 'Set campaign' });
+    var apply = h('button', { class: 'btn small primary', type: 'button', disabled: true, onclick: function () {
+      var set = {};
+      if (stage.value) set.stage = stage.value;
+      if (campaign.value.trim()) set.campaign = campaign.value.trim();
+      if (!Object.keys(set).length) return toast('Choose a stage or campaign first', true);
+      api('POST', '/prospects/bulk', { ids: Array.from(selected), set: set }).then(function (r) { toast(r.updated + ' prospects updated'); refreshCounts(); route(); }).catch(fail);
+    } }, 'Apply');
+    selected.onchange = function () { count.textContent = selected.size + ' selected'; apply.disabled = selected.size === 0; };
+    return h('div', { class: 'bulk' }, count, stage, campaign, apply);
+  }
+
+  // Minimal RFC 4180 CSV parser (quotes, escaped quotes, commas/semicolons, CRLF).
+  function parseCsv(text) {
+    text = text.replace(/^\uFEFF/, '');
+    var firstLine = text.split(/\r?\n/)[0] || '';
+    var delim = (firstLine.match(/;/g) || []).length > (firstLine.match(/,/g) || []).length ? ';' : ',';
+    var rows = [], row = [], field = '', q = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (q) {
+        if (ch === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else q = false; }
+        else field += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === delim) { row.push(field); field = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text[i + 1] === '\n') i++;
+        row.push(field); field = ''; if (row.some(function (c) { return c.trim() !== ''; })) rows.push(row); row = [];
+      } else field += ch;
+    }
+    row.push(field); if (row.some(function (c) { return c.trim() !== ''; })) rows.push(row);
+    return rows;
+  }
+
+  // Header names we recognise for each prospect field (English and French).
+  var HEADER_ALIASES = {
+    company: ['company', 'company name', 'organisation', 'organization', 'entreprise', 'société', 'societe', 'raison sociale', 'name'],
+    website: ['website', 'site', 'site web', 'url', 'domain', 'domaine', 'web'],
+    sector: ['sector', 'industry', 'secteur', "secteur d'activité", 'activité'],
+    country: ['country', 'pays'],
+    city: ['city', 'ville', 'town'],
+    employees: ['employees', 'size', 'company size', 'effectif', 'employés'],
+    contact_name: ['contact', 'contact name', 'full name', 'nom', 'nom complet', 'person'],
+    contact_title: ['title', 'job title', 'position', 'role', 'poste', 'fonction'],
+    email: ['email', 'e-mail', 'mail', 'email address', 'courriel'],
+    phone: ['phone', 'telephone', 'téléphone', 'tel', 'mobile', 'whatsapp'],
+    linkedin_url: ['linkedin', 'linkedin url', 'linkedin profile'],
+    tier: ['tier', 'priority', 'priorité', 'segment'],
+  };
+
+  function importProspects() {
+    var file = h('input', { type: 'file', accept: '.csv,text/csv' });
+    var campaign = h('input', { placeholder: 'e.g. Launch — Lomé retail' });
+    var preview = h('div', { class: 'small muted' }, 'Choose a CSV file. The first row must contain column names.');
+    var parsed = null;
+    file.addEventListener('change', function () {
+      var f = file.files[0]; if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        var rows = parseCsv(String(reader.result));
+        if (rows.length < 2) { preview.textContent = 'No data rows found.'; parsed = null; return; }
+        var headers = rows[0].map(function (x) { return x.trim().toLowerCase(); });
+        var map = {};
+        Object.keys(HEADER_ALIASES).forEach(function (k) {
+          var idx = headers.findIndex(function (hd) { return HEADER_ALIASES[k].indexOf(hd) >= 0 || hd === k; });
+          if (idx >= 0) map[k] = idx;
+        });
+        if (map.company === undefined) { preview.textContent = 'Could not find a "company" column. Found: ' + rows[0].join(', '); parsed = null; return; }
+        parsed = rows.slice(1).map(function (r, i) {
+          var o = { __row: i + 2 };
+          Object.keys(map).forEach(function (k) { o[k] = (r[map[k]] || '').trim(); });
+          return o;
+        });
+        preview.textContent = parsed.length + ' rows ready. Matched columns: ' + Object.keys(map).join(', ') + '.';
+      };
+      reader.readAsText(f);
+    });
+    formDialog('Import outreach list', [
+      { name: 'file', label: 'CSV file', input: file },
+      { name: 'campaign', label: 'Campaign (optional)', input: campaign },
+      { name: 'preview', label: ' ', input: preview },
+    ], 'Import', function () {
+      if (!parsed) return Promise.reject(new Error('Choose a valid CSV file first'));
+      var total = { created: 0, duplicates: 0, invalid: [] };
+      var batches = []; for (var i = 0; i < parsed.length; i += 500) batches.push(parsed.slice(i, i + 500));
+      return batches.reduce(function (p, batch, n) {
+        return p.then(function () {
+          preview.textContent = 'Importing batch ' + (n + 1) + ' of ' + batches.length + '…';
+          return api('POST', '/prospects/import', { rows: batch, campaign: campaign.value }).then(function (r) {
+            total.created += r.created; total.duplicates += r.duplicates; total.invalid = total.invalid.concat(r.invalid);
+          });
+        });
+      }, Promise.resolve()).then(function () {
+        toast(total.created + ' imported, ' + total.duplicates + ' duplicates skipped' + (total.invalid.length ? ', ' + total.invalid.length + ' invalid (first: row ' + total.invalid[0].row + ', ' + total.invalid[0].error + ')' : ''), total.invalid.length > 0);
+        refreshCounts(); route();
+      });
+    });
+  }
+
+  function convertProspect(rec) {
+    var pkgSel = h('select', { name: 'package_id' }, h('option', { value: '' }, '— None —'), (S.lookups.packages || []).map(function (p) { return h('option', { value: String(p.id) }, p.label); }));
+    formDialog('Convert to client', [
+      { name: 'open_engagement', label: 'Open an engagement now', type: 'checkbox', input: h('input', { type: 'checkbox', checked: true }) },
+      { name: 'package_id', label: 'Package', input: pkgSel },
+      { name: 'engagement_title', label: 'Engagement title', value: rec.company + ' — AI pilot' },
+    ], 'Convert', function (i) {
+      return api('POST', '/prospects/' + rec.id + '/convert', { open_engagement: i.open_engagement.checked, package_id: i.package_id.value ? Number(i.package_id.value) : null, engagement_title: i.engagement_title.value })
+        .then(function (r) { toast('Converted'); return loadLookups().then(function () { refreshCounts(); go(r.engagement_id ? '#/engagements/' + r.engagement_id : '#/clients/' + r.client_id); }); });
+    });
+  }
+
+  function invoicePrice(e) {
+    var pct = h('select', { name: 'percent' }, h('option', { value: '50' }, '50% (kickoff / hand-over)'), h('option', { value: '100' }, '100%'));
+    if (e.billing_type !== 'pilot') pct.value = '100';
+    formDialog('Invoice ' + e.reference, [
+      { name: 'percent', label: 'Amount', input: pct },
+    ], 'Create draft invoice', function (i) {
+      return api('POST', '/engagements/' + e.id + '/invoice-price', { percent: Number(i.percent.value), label: Number(i.percent.value) === 50 ? 'instalment' : undefined })
+        .then(function (r) { toast('Draft ' + r.number + ' created'); loadLookups(); go('#/invoices/' + r.invoice_id); });
+    });
   }
 
   /* --------------------------------------------------------- edit / detail */
@@ -485,7 +649,7 @@
     api('GET', '/' + res + '/' + id).then(function (rec) {
       clear(v);
       var title = rec[meta.display] || (meta.singular + ' #' + rec.id);
-      if (res === 'matters') title = rec.reference + ' — ' + rec.title;
+      if (res === 'engagements') title = rec.reference + ' — ' + rec.title;
       crumbs([[meta.label, '#/' + res], [String(title)]]);
       var head = h('div', { class: 'page-head' }, h('h1', null, String(title), ' ', rec.status ? badge(rec.is_overdue ? 'overdue' : rec.status) : null), h('div', { class: 'actions' }, extraActions(res, rec)));
       var main = h('div', { class: 'side-stack' }, buildForm(res, rec, {}, function () { editView(res, id, query); }));
@@ -498,6 +662,12 @@
         rec.updated_at ? [h('dt', null, 'Updated'), h('dd', null, fmtDateTime(rec.updated_at))] : null,
         res === 'audit_log' && rec.details ? [h('dt', null, 'Details'), h('dd', null, h('code', null, rec.details))] : null)));
     }).catch(function (err) { clear(v); append(v, h('div', { class: 'card empty' }, err.message)); });
+  }
+
+  function setStage(rec, stage) {
+    var body = { stage: stage };
+    if (stage === 'contacted') { var d = new Date(Date.now() + 3 * 864e5); body.next_step_on = d.toISOString().slice(0, 10); }
+    return api('PATCH', '/prospects/' + rec.id, body).then(function () { toast('Moved to ' + stage.replace('_', ' ')); refreshCounts(); route(); }).catch(fail);
   }
 
   function setStatus(res, rec, status, msg) {
@@ -517,16 +687,31 @@
       if (rec.status === 'confirmed') out.push(h('button', { class: 'btn primary', type: 'button', onclick: function () { setStatus(res, rec, 'completed', 'Marked as completed'); } }, 'Mark completed'));
       if (['requested', 'confirmed'].indexOf(rec.status) >= 0) out.push(h('button', { class: 'btn', type: 'button', onclick: function () { setStatus(res, rec, 'cancelled', 'Cancelled'); } }, 'Cancel'));
     }
+    if (res === 'prospects') {
+      if (rec.email) out.push(h('a', { class: 'btn', href: 'mailto:' + rec.email }, 'Email'));
+      if (rec.linkedin_url && /^https?:/.test(rec.linkedin_url)) out.push(h('a', { class: 'btn', href: rec.linkedin_url, target: '_blank', rel: 'noopener' }, 'LinkedIn ↗'));
+      ['contacted', 'replied', 'call_booked'].forEach(function (st) {
+        if (rec.stage !== st && !rec.client_id) out.push(h('button', { class: 'btn', type: 'button', onclick: function () { setStage(rec, st); } }, 'Mark ' + st.replace('_', ' ')));
+      });
+      if (rec.client_id) out.push(h('a', { class: 'btn', href: '#/clients/' + rec.client_id }, 'Open client'));
+      else out.push(h('button', { class: 'btn primary', type: 'button', onclick: function () { convertProspect(rec); } }, 'Won: convert to client'));
+    }
     if (res === 'clients') {
-      out.push(h('a', { class: 'btn', href: '#/matters/new?client_id=' + rec.id }, 'New matter'));
+      out.push(h('a', { class: 'btn', href: '#/engagements/new?client_id=' + rec.id }, 'New engagement'));
       out.push(h('a', { class: 'btn', href: '#/invoices/new?client_id=' + rec.id }, 'New invoice'));
     }
-    if (res === 'matters') {
+    if (res === 'engagements') {
       out.push(h('button', { class: 'btn', type: 'button', onclick: function () { logTime(rec); } }, 'Log time'));
-      out.push(h('a', { class: 'btn', href: '#/tasks/new?matter_id=' + rec.id }, 'New task'));
+      out.push(h('a', { class: 'btn', href: '#/tasks/new?engagement_id=' + rec.id }, 'New task'));
+      if (rec.status === 'proposal') out.push(h('button', { class: 'btn primary', type: 'button', onclick: function () { setStatus(res, rec, 'active', 'Engagement started'); } }, 'Start'));
+      if (rec.status === 'active') out.push(h('button', { class: 'btn', type: 'button', onclick: function () { setStatus(res, rec, 'completed', 'Engagement completed'); } }, 'Mark completed'));
+      if (rec.price_cents) out.push(h('button', { class: 'btn primary', type: 'button', onclick: function () { invoicePrice(rec); } }, 'Invoice'));
       if (rec.unbilled_minutes > 0) out.push(h('button', { class: 'btn primary', type: 'button', onclick: function () { invoiceTime(rec); } }, 'Invoice unbilled time (' + fmtHours(rec.unbilled_minutes) + ')'));
     }
     if (res === 'invoices') {
+      if (rec.payment_link && rec.status !== 'paid') out.push(h('button', { class: 'btn', type: 'button', onclick: function () {
+        navigator.clipboard.writeText(rec.payment_link).then(function () { toast('Payment link copied'); }, function () { toast(rec.payment_link); });
+      } }, 'Copy payment link'));
       out.push(h('a', { class: 'btn', href: '/api/admin/invoices/' + rec.id + '/print', target: '_blank', rel: 'noopener' }, 'Print / PDF'));
       if (rec.status === 'draft') out.push(h('button', { class: 'btn primary', type: 'button', onclick: function () { setStatus(res, rec, 'sent', 'Marked as sent'); } }, 'Mark sent'));
       if (rec.status === 'sent') out.push(h('button', { class: 'btn primary', type: 'button', onclick: function () { setStatus(res, rec, 'paid', 'Marked as paid'); } }, 'Mark paid'));
@@ -553,18 +738,21 @@
 
   function extraPanels(res, rec, main, side) {
     if (res === 'clients') {
-      append(main, relatedPanel('Matters', 'matters', { client_id: rec.id }, ['reference', 'title', 'lead_name', 'status'], '#/matters/new?client_id=' + rec.id));
+      append(main, relatedPanel('Engagements', 'engagements', { client_id: rec.id }, ['reference', 'title', 'price_cents', 'status'], '#/engagements/new?client_id=' + rec.id));
       append(main, relatedPanel('Invoices', 'invoices', { client_id: rec.id }, ['number', 'issued_on', 'total_cents', 'status'], '#/invoices/new?client_id=' + rec.id));
     }
-    if (res === 'matters') {
+    if (res === 'engagements') {
       append(side, h('section', { class: 'card' }, h('h2', null, 'Summary'), h('dl', { class: 'kv' },
         h('dt', null, 'Client'), h('dd', null, h('a', { href: '#/clients/' + rec.client_id }, rec.client_name)),
+        rec.price_cents ? [h('dt', null, 'Agreed price'), h('dd', null, fmtMoney(rec.price_cents, rec.currency))] : null,
+        h('dt', null, 'Invoiced'), h('dd', null, fmtMoney(rec.invoiced_cents, rec.currency)),
+        rec.target_end_on ? [h('dt', null, 'Target end'), h('dd', null, fmtDate(rec.target_end_on))] : null,
         h('dt', null, 'Total time'), h('dd', null, fmtHours(rec.total_minutes)),
         h('dt', null, 'Unbilled'), h('dd', null, fmtHours(rec.unbilled_minutes)),
         rec.hourly_rate_cents ? [h('dt', null, 'Unbilled value'), h('dd', null, fmtMoney(Math.round(rec.unbilled_minutes / 60 * rec.hourly_rate_cents)))] : null)));
-      append(main, relatedPanel('Tasks', 'tasks', { matter_id: rec.id }, ['title', 'assigned_name', 'priority', 'due_on', 'status'], '#/tasks/new?matter_id=' + rec.id));
-      append(main, relatedPanel('Time entries', 'time_entries', { matter_id: rec.id }, ['worked_on', 'user_name', 'minutes', 'description', 'invoice_number'], '#/time_entries/new?matter_id=' + rec.id));
-      append(main, relatedPanel('Invoices', 'invoices', { matter_id: rec.id }, ['number', 'issued_on', 'total_cents', 'status'], null));
+      append(main, relatedPanel('Tasks', 'tasks', { engagement_id: rec.id }, ['title', 'assigned_name', 'priority', 'due_on', 'status'], '#/tasks/new?engagement_id=' + rec.id));
+      append(main, relatedPanel('Time entries', 'time_entries', { engagement_id: rec.id }, ['worked_on', 'user_name', 'minutes', 'description', 'invoice_number'], '#/time_entries/new?engagement_id=' + rec.id));
+      append(main, relatedPanel('Invoices', 'invoices', { engagement_id: rec.id }, ['number', 'issued_on', 'total_cents', 'status'], null));
     }
     if (res === 'invoices') append(main, invoiceLines(rec));
     if (res === 'inquiries' && rec.email) {
@@ -641,38 +829,38 @@
   }
 
   function convertInquiry(rec) {
-    var open = h('input', { type: 'checkbox', name: 'open_matter', checked: true });
-    var title = h('input', { name: 'matter_title', value: (rec.company || rec.name) + (rec.service_title ? ' — ' + rec.service_title : ' — new engagement') });
+    var open = h('input', { type: 'checkbox', name: 'open_engagement', checked: true });
+    var title = h('input', { name: 'engagement_title', value: (rec.company || rec.name) + (rec.package_name ? ' — ' + rec.package_name : ' — AI pilot') });
     var clientSel = h('select', { name: 'client_id' }, h('option', { value: '' }, 'Create a new client from this inquiry'),
       (S.lookups.clients || []).map(function (c) { return h('option', { value: String(c.id) }, 'Link to: ' + c.label); }));
     formDialog('Convert to client', [
       { name: 'client_id', label: 'Client', input: clientSel },
-      { name: 'open_matter', label: 'Open a matter now', type: 'checkbox', input: open },
-      { name: 'matter_title', label: 'Matter title', input: title },
+      { name: 'open_engagement', label: 'Open an engagement now', type: 'checkbox', input: open },
+      { name: 'engagement_title', label: 'Engagement title', input: title },
     ], 'Convert', function (i) {
-      return api('POST', '/inquiries/' + rec.id + '/convert', { client_id: i.client_id.value ? Number(i.client_id.value) : null, open_matter: i.open_matter.checked, matter_title: i.matter_title.value })
-        .then(function (r) { toast('Converted'); return loadLookups().then(function () { refreshCounts(); go(r.matter_id ? '#/matters/' + r.matter_id : '#/clients/' + r.client_id); }); });
+      return api('POST', '/inquiries/' + rec.id + '/convert', { client_id: i.client_id.value ? Number(i.client_id.value) : null, open_engagement: i.open_engagement.checked, engagement_title: i.engagement_title.value })
+        .then(function (r) { toast('Converted'); return loadLookups().then(function () { refreshCounts(); go(r.engagement_id ? '#/engagements/' + r.engagement_id : '#/clients/' + r.client_id); }); });
     });
   }
 
-  function logTime(matter) {
-    formDialog('Log time — ' + matter.reference, [
+  function logTime(engagement) {
+    formDialog('Log time — ' + engagement.reference, [
       { name: 'worked_on', label: 'Date', type: 'date', value: new Date().toISOString().slice(0, 10), required: true },
       { name: 'hours', label: 'Hours', type: 'number', step: '0.1', min: '0.1', value: '1', required: true },
       { name: 'description', label: 'Description', required: true },
-      { name: 'billable', label: 'Billable', type: 'checkbox', input: h('input', { type: 'checkbox', checked: matter.billing_type !== 'pro_bono' }) },
+      { name: 'billable', label: 'Billable', type: 'checkbox', input: h('input', { type: 'checkbox', checked: engagement.billing_type !== 'pro_bono' }) },
     ], 'Log time', function (i) {
-      return api('POST', '/time_entries', { matter_id: matter.id, worked_on: i.worked_on.value, minutes: Math.round(Number(i.hours.value) * 60), description: i.description.value, billable: i.billable.checked })
+      return api('POST', '/time_entries', { engagement_id: engagement.id, worked_on: i.worked_on.value, minutes: Math.round(Number(i.hours.value) * 60), description: i.description.value, billable: i.billable.checked })
         .then(function () { toast('Time logged'); route(); });
     });
   }
 
-  function invoiceTime(matter) {
+  function invoiceTime(engagement) {
     formDialog('Invoice unbilled time', [
-      { name: 'rate', label: 'Hourly rate', type: 'number', step: '0.01', min: '0', value: matter.hourly_rate_cents ? (matter.hourly_rate_cents / 100).toFixed(2) : '', required: true },
+      { name: 'rate', label: 'Hourly rate', type: 'number', step: '0.01', min: '0', value: engagement.hourly_rate_cents ? (engagement.hourly_rate_cents / 100).toFixed(2) : '', required: true },
       { name: 'currency', label: 'Currency', input: h('select', { name: 'currency' }, S.meta.resources.invoices.fields.currency.values.map(function (c) { return h('option', { value: c, selected: c === S.currency }, c); })) },
     ], 'Create draft invoice', function (i) {
-      return api('POST', '/matters/' + matter.id + '/invoice-time', { hourly_rate_cents: Math.round(Number(i.rate.value) * 100), currency: i.currency.value })
+      return api('POST', '/engagements/' + engagement.id + '/invoice-time', { hourly_rate_cents: Math.round(Number(i.rate.value) * 100), currency: i.currency.value })
         .then(function (r) { toast('Draft ' + r.number + ' created with ' + r.lines + ' lines'); loadLookups(); go('#/invoices/' + r.invoice_id); });
     });
   }
@@ -713,9 +901,11 @@
 
   /* ------------------------------------------------------------- settings */
   var SETTINGS_FIELDS = [
-    ['firm_name', 'Firm name'], ['tagline', 'Tagline'], ['intro', 'Introduction (home & about)', 'text'], ['about', 'About page (Markdown)', 'text'],
-    ['hero_stats', 'Home page figures (one per line: value|label)', 'text'], ['email', 'Public email'], ['phone', 'Phone'], ['address', 'Address', 'text'],
-    ['office_hours', 'Office hours'], ['default_currency', 'Default currency'], ['linkedin_url', 'LinkedIn URL'], ['twitter_url', 'X / Twitter URL'],
+    ['firm_name', 'Firm name'], ['tagline', 'Tagline'], ['headline', 'Home page headline'], ['intro', 'Introduction (home page)', 'text'],
+    ['about', 'About page (Markdown)', 'text'], ['hero_stats', 'Home page figures (one per line: value|label)', 'text'],
+    ['booking_url', 'Cal.com or Calendly booking link (embedded on /book)'], ['email', 'Public email'], ['phone', 'Phone'], ['whatsapp', 'WhatsApp number'],
+    ['address', 'Address', 'text'], ['office_hours', 'Office hours'], ['default_currency', 'Default currency (USD, XOF, GHS, NGN, EUR)'],
+    ['linkedin_url', 'LinkedIn URL'], ['instagram_url', 'Instagram URL'], ['facebook_url', 'Facebook URL'],
   ];
   function settingsView() {
     crumbs([['Site settings']]);

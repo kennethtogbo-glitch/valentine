@@ -3,14 +3,11 @@
 const config = require('./config');
 const { escapeHtml: e, markdown, formatDate } = require('./util');
 
-const NAV = [
-  ['/', 'Home'],
-  ['/services', 'Services'],
-  ['/team', 'People'],
-  ['/insights', 'Insights'],
-  ['/about', 'About'],
-  ['/contact', 'Contact'],
-];
+/* The AMANI mark: two converging chevrons forming an A. */
+function mark(cls = 'mark', label) {
+  return `<svg class="${cls}" viewBox="0 0 100 100" ${label ? `role="img" aria-label="${e(label)}"` : 'aria-hidden="true"'}>
+    <path class="o" pathLength="1" d="M12 90 L50 10 L88 90"/><path class="i" pathLength="1" d="M33 90 L50 54 L67 90"/></svg>`;
+}
 
 function initials(name) {
   return String(name || '').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('');
@@ -20,28 +17,49 @@ function multiline(s) {
   return e(s).replace(/\n/g, '<br>');
 }
 
+function telHref(phone) {
+  const digits = String(phone || '').replace(/[^\d+]/g, '');
+  return digits.length >= 8 ? `tel:${digits}` : null;
+}
+
+function navItems(s) {
+  return [
+    ['/services', 'Services'],
+    ['/pricing', 'Pricing'],
+    ['/how-we-work', 'How we work'],
+    s._hasPosts && ['/insights', 'Insights'],
+    s._hasTeam && ['/team', 'Team'],
+    ['/about', 'About'],
+    ['/contact', 'Contact'],
+  ].filter(Boolean);
+}
+
 function layout(s, { title, description, path = '/', body, ogType = 'website' }) {
-  const pageTitle = title ? `${title} · ${s.firm_name}` : `${s.firm_name} — ${s.tagline}`;
-  const desc = description || s.intro;
+  const pageTitle = title ? `${title} | ${s.firm_name}` : `${s.firm_name} | AI agents and workflow automation`;
+  const desc = String(description || s.intro).slice(0, 300);
   const year = new Date().getUTCFullYear();
+  const tel = telHref(s.phone);
   const social = [
-    s.linkedin_url && `<a href="${e(s.linkedin_url)}" rel="noopener" target="_blank">LinkedIn</a>`,
-    s.twitter_url && `<a href="${e(s.twitter_url)}" rel="noopener" target="_blank">X / Twitter</a>`,
-  ].filter(Boolean).join(' · ');
+    s.linkedin_url && ['LinkedIn', s.linkedin_url],
+    s.instagram_url && ['Instagram', s.instagram_url],
+    s.facebook_url && ['Facebook', s.facebook_url],
+  ].filter(Boolean).map(([n, u]) => `<a href="${e(u)}" rel="noopener" target="_blank">${n}</a>`).join(' · ');
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${e(pageTitle)}</title>
-<meta name="description" content="${e(String(desc).slice(0, 300))}">
+<meta name="description" content="${e(desc)}">
 <link rel="canonical" href="${e(config.siteUrl + path)}">
 <meta property="og:title" content="${e(pageTitle)}">
-<meta property="og:description" content="${e(String(desc).slice(0, 300))}">
+<meta property="og:description" content="${e(desc)}">
 <meta property="og:type" content="${ogType}">
 <meta property="og:url" content="${e(config.siteUrl + path)}">
-<meta name="theme-color" content="#0f2e2a">
+<meta property="og:site_name" content="${e(s.firm_name)}">
+<meta name="theme-color" content="#141C33">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/site.css">
 <script src="/js/site.js" defer></script>
 </head>
@@ -49,19 +67,16 @@ function layout(s, { title, description, path = '/', body, ogType = 'website' })
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="/" aria-label="${e(s.firm_name)} home">
-      <span class="brand-mark" aria-hidden="true">A</span>
-      <span class="brand-name">${e(s.firm_name)}</span>
+    <a class="brand" href="/" aria-label="${e(s.firm_name)}, home">
+      ${mark('brand-mark')}
+      <span class="word"><b>AMANI</b><span>&amp; Partners</span></span>
     </a>
     <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav"><span class="sr-only">Menu</span><span aria-hidden="true"></span></button>
     <nav id="site-nav" class="site-nav" aria-label="Main">
       <ul>
-        ${NAV.map(([href, label]) => {
-          const active = href === '/' ? path === '/' : path.startsWith(href);
-          return `<li><a href="${href}"${active ? ' aria-current="page"' : ''}>${label}</a></li>`;
-        }).join('')}
+        ${navItems(s).map(([href, label]) => `<li><a href="${href}"${path.startsWith(href) ? ' aria-current="page"' : ''}>${label}</a></li>`).join('')}
       </ul>
-      <a class="btn btn-small" href="/book">Book a consultation</a>
+      <a class="btn btn-small" href="/book">Book a discovery call</a>
     </nav>
   </div>
 </header>
@@ -71,27 +86,28 @@ ${body}
 <footer class="site-footer">
   <div class="wrap footer-grid">
     <div>
-      <p class="footer-brand">${e(s.firm_name)}</p>
-      <p>${e(s.tagline)}</p>
+      <p class="footer-brand">${mark('footer-mark')} ${e(s.firm_name)}</p>
+      <p class="footer-tag">${e(s.tagline)}</p>
       ${social ? `<p>${social}</p>` : ''}
     </div>
     <div>
-      <h2>Visit</h2>
+      <h2>Office</h2>
       <address>${multiline(s.address)}</address>
       <p>${e(s.office_hours)}</p>
     </div>
     <div>
       <h2>Contact</h2>
-      <p><a href="mailto:${e(s.email)}">${e(s.email)}</a><br><a href="tel:${e(s.phone.replace(/[^\d+]/g, ''))}">${e(s.phone)}</a></p>
-      <p><a href="/contact">Send an inquiry →</a></p>
+      <p><a href="mailto:${e(s.email)}">${e(s.email)}</a><br>${tel ? `<a href="${e(tel)}">${e(s.phone)}</a>` : e(s.phone)}</p>
+      <p><a href="/contact">Send a message →</a></p>
     </div>
     <div>
-      <h2>Insights by email</h2>
+      <h2>Practical AI, by email</h2>
+      <p class="footer-small">One short note a month on what is working with AI in African businesses.</p>
       <form class="subscribe-form" data-endpoint="/api/subscribe" novalidate>
         <label for="sub-email" class="sr-only">Email address</label>
         <div class="inline-field">
           <input id="sub-email" name="email" type="email" placeholder="you@company.com" required autocomplete="email">
-          <button class="btn btn-small" type="submit">Subscribe</button>
+          <button class="btn btn-small btn-light" type="submit">Subscribe</button>
         </div>
         <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <p class="form-status" role="status" aria-live="polite"></p>
@@ -99,8 +115,8 @@ ${body}
     </div>
   </div>
   <div class="wrap footer-bottom">
-    <p>© ${year} ${e(s.firm_name)}. All rights reserved.</p>
-    <p><a href="/privacy">Privacy</a> · <a href="/admin/">Staff sign-in</a></p>
+    <p>© ${year} ${e(s.firm_name)}, ${e(String(s.address).split('\n').pop())}</p>
+    <p><a href="/privacy">Privacy</a> · <a href="/admin/">Team sign-in</a></p>
   </div>
 </footer>
 </body>
@@ -131,20 +147,56 @@ function serviceCards(services) {
     </li>`).join('')}</ul>`;
 }
 
+function packageCards(packages) {
+  if (!packages.length) return '';
+  return `<ul class="price-grid">${packages.map((p) => `
+    <li class="price-card${p.highlighted ? ' featured' : ''}">
+      ${p.highlighted ? '<p class="badge">Start here</p>' : ''}
+      <h3>${e(p.name)}</h3>
+      <p class="price">${e(p.price_label)}</p>
+      ${p.duration_label ? `<p class="duration">${e(p.duration_label)}</p>` : ''}
+      <p class="muted">${e(p.tagline)}</p>
+      <ul class="ticks">${String(p.features || '').split('\n').map((f) => f.trim()).filter(Boolean).map((f) => `<li>${e(f)}</li>`).join('')}</ul>
+      <a class="btn${p.highlighted ? '' : ' btn-ghost'} btn-block" href="/book?package=${p.id}">${p.billing_type === 'pilot' ? 'Start with a pilot' : `Talk to us about ${e(p.name)}`}</a>
+    </li>`).join('')}</ul>`;
+}
+
+const PILOT_STEPS = [
+  ['Days 1–2', 'Discover', 'We map one workflow with the people who run it today, agree the success measure and get access to the tools and data involved.'],
+  ['Days 3–9', 'Build', 'We build the agent or automation on proven tools, connected to your email, WhatsApp, spreadsheets, CRM or accounting software.'],
+  ['Days 10–12', 'Test', 'Your team uses it on real work. We measure time saved and error rates against the baseline and fix what gets in the way.'],
+  ['Days 13–14', 'Decide', 'You get the working workflow, documentation and results. Keep it as is, scale it to more teams, or stop: your choice.'],
+];
+
+function pilotSteps(compact) {
+  return `<ol class="steps${compact ? '' : ' steps-wide'}">${PILOT_STEPS.map(([when, what, text]) => `
+    <li><p class="when">${when}</p><h3>${what}</h3><p>${text}</p></li>`).join('')}</ol>`;
+}
+
+const USE_CASES = [
+  ['Customer service', 'A WhatsApp and web assistant that answers common questions in French and English, books appointments and hands over to a person when needed.'],
+  ['Sales follow-up', 'Leads from forms, calls and social media captured in your CRM, qualified, and followed up automatically the same day.'],
+  ['Finance operations', 'Invoices and receipts read, coded and entered into your accounting system; payment reminders sent on schedule.'],
+  ['Documents and compliance', 'Contracts, KYC files and reports drafted, checked against a checklist, and filed, with a person signing off.'],
+  ['Reporting', 'Weekly management reports built from your spreadsheets and systems and delivered to your inbox, with the numbers explained.'],
+  ['Internal knowledge', 'An assistant that answers staff questions from your own policies, price lists and procedures.'],
+];
+
+function useCases() {
+  return `<ul class="usecases">${USE_CASES.map(([t, d]) => `<li><strong>${e(t)}</strong><span>${e(d)}</span></li>`).join('')}</ul>`;
+}
+
 function personCard(p) {
   return `<li class="person">
     ${p.photo_url
-      ? `<img class="avatar" src="${e(p.photo_url)}" alt="" loading="lazy" width="96" height="96">`
+      ? `<img class="avatar" src="${e(p.photo_url)}" alt="" loading="lazy" width="72" height="72">`
       : `<span class="avatar avatar-initials" aria-hidden="true">${e(initials(p.name))}</span>`}
-    <div>
-      <h3><a href="/team/${e(p.slug)}">${e(p.name)}</a></h3>
-      <p class="muted">${e(p.position)}</p>
-    </div>
+    <div><h3><a href="/team/${e(p.slug)}">${e(p.name)}</a></h3><p class="muted">${e(p.position)}</p></div>
   </li>`;
 }
 
 function postCards(posts) {
-  if (!posts.length) return '<p class="muted">New insights are on the way.</p>';
+  if (!posts.length) return '<p class="muted">New articles are on the way.</p>';
   return `<ul class="post-list">${posts.map((p) => `
     <li class="post-item">
       <p class="post-meta"><time datetime="${e(p.published_at)}">${e(formatDate(p.published_at))}</time>${p.author_name ? ` · ${e(p.author_name)}` : ''}</p>
@@ -155,67 +207,73 @@ function postCards(posts) {
 
 function ctaBand() {
   return `<section class="cta-band"><div class="wrap cta-inner">
-    <div><h2>Let's talk about what's next.</h2><p>A 45-minute initial consultation, with a partner, at no obligation.</p></div>
-    <div class="cta-actions"><a class="btn btn-light" href="/book">Book a consultation</a><a class="btn btn-ghost-light" href="/contact">Send an inquiry</a></div>
+    ${mark('cta-pattern')}
+    <div><h2>Which process costs you the most time?</h2><p>Tell us in a 30-minute discovery call. You leave with a clear view of what AI can and can't do for it, and a fixed price for a pilot.</p></div>
+    <div class="cta-actions"><a class="btn btn-light" href="/book">Book a discovery call</a><a class="btn btn-ghost-light" href="/contact">Send a message</a></div>
   </div></section>`;
 }
 
-function serviceOptions(services, selected) {
-  return `<option value="">Not sure yet</option>` + services.map((sv) =>
-    `<option value="${sv.id}"${String(selected) === String(sv.id) ? ' selected' : ''}>${e(sv.title)}</option>`).join('');
+function options(rows, selected, labelKey, empty) {
+  return `<option value="">${e(empty)}</option>` + rows.map((r) =>
+    `<option value="${r.id}"${String(selected) === String(r.id) ? ' selected' : ''}>${e(r[labelKey])}</option>`).join('');
 }
 
 /* ---------------------------------------------------------------- pages */
 
-function home(s, { services, team, posts }) {
+function home(s, { services, packages, posts }) {
   return layout(s, {
     path: '/',
     body: `
 <section class="hero"><div class="wrap hero-inner">
   <div class="hero-copy">
-    <p class="eyebrow">Legal &amp; advisory · East Africa and beyond</p>
-    <h1>${e(s.tagline)}</h1>
+    <p class="eyebrow">AI consulting · Lomé, Togo · West Africa</p>
+    <h1>${e(s.headline)}</h1>
     <p class="lede">${e(s.intro)}</p>
-    <div class="hero-actions"><a class="btn" href="/book">Book a consultation</a><a class="btn btn-ghost" href="/services">Explore our services</a></div>
+    <div class="hero-actions"><a class="btn" href="/book">Book a discovery call</a><a class="btn btn-ghost" href="/pricing">See pricing</a></div>
   </div>
-  ${heroStats(s.hero_stats)}
-</div></section>
+  ${mark('bigmark', 'The AMANI mark: two converging lines forming an A')}
+</div>
+<div class="wrap">${heroStats(s.hero_stats)}</div>
+</section>
 
 <section class="section"><div class="wrap">
-  <div class="section-head"><p class="eyebrow">What we do</p><h2>Practical expertise, from first question to final outcome.</h2></div>
+  <div class="section-head"><p class="eyebrow">What we do</p><h2>We put AI to work on the jobs that slow your team down.</h2></div>
   ${serviceCards(services)}
 </div></section>
 
-<section class="section section-tint"><div class="wrap split">
-  <div>
-    <p class="eyebrow">How we work</p>
-    <h2>Partner-led. Plain-spoken. Accountable.</h2>
-  </div>
-  <ol class="steps">
-    <li><h3>Listen</h3><p>We start with your objectives, constraints and appetite for risk — not with a template.</p></li>
-    <li><h3>Advise</h3><p>Clear options, clear trade-offs and a recommendation you can act on, priced up front.</p></li>
-    <li><h3>Deliver</h3><p>A named partner owns your matter end-to-end, with regular, jargon-free updates.</p></li>
-  </ol>
+<section class="section section-tint"><div class="wrap">
+  <div class="section-head"><p class="eyebrow">The two-week pilot</p><h2>Proof before commitment.</h2>
+  <p class="lede">Every client starts with one workflow and a fixed price. In two weeks you see real results on real work, then decide.</p></div>
+  ${pilotSteps(false)}
 </div></section>
 
-${team.length ? `<section class="section"><div class="wrap">
-  <div class="section-head row"><div><p class="eyebrow">Our people</p><h2>Meet the partners</h2></div><a href="/team">All people →</a></div>
-  <ul class="people-grid">${team.slice(0, 4).map(personCard).join('')}</ul>
+<section class="section"><div class="wrap split">
+  <div><p class="eyebrow">Where it pays back</p><h2>Typical first workflows</h2>
+  <p class="muted">Examples of what clients usually automate first. We'll recommend the best place to start in your discovery call.</p></div>
+  ${useCases()}
+</div></section>
+
+${packages.length ? `<section class="section section-tint"><div class="wrap">
+  <div class="section-head row"><div><p class="eyebrow">Pricing</p><h2>Clear packages, agreed up front</h2></div><a href="/pricing">Full pricing →</a></div>
+  ${packageCards(packages)}
 </div></section>` : ''}
 
-<section class="section section-tint"><div class="wrap">
-  <div class="section-head row"><div><p class="eyebrow">Insights</p><h2>Latest thinking</h2></div><a href="/insights">All insights →</a></div>
+${posts.length ? `<section class="section"><div class="wrap">
+  <div class="section-head row"><div><p class="eyebrow">Insights</p><h2>Latest notes</h2></div><a href="/insights">All insights →</a></div>
   ${postCards(posts)}
-</div></section>
+</div></section>` : ''}
 ${ctaBand()}`,
   });
 }
 
 function servicesIndex(s, services) {
   return layout(s, {
-    title: 'Services', path: '/services', description: `The practice areas of ${s.firm_name}.`,
-    body: `${pageHero('Services', 'How we can help', 'Each practice is led by a partner with deep sector experience and supported by a multidisciplinary team.')}
-<section class="section"><div class="wrap">${serviceCards(services)}</div></section>${ctaBand()}`,
+    title: 'Services', path: '/services', description: 'AI agents, workflow automation, document AI and AI training for African businesses.',
+    body: `${pageHero('Services', 'What we build', 'Practical AI that runs inside the tools your team already uses: WhatsApp, email, spreadsheets, your CRM and your accounting system.')}
+<section class="section"><div class="wrap">${serviceCards(services)}</div></section>
+<section class="section section-tint"><div class="wrap split">
+  <div><p class="eyebrow">Examples</p><h2>Typical first workflows</h2></div>${useCases()}
+</div></section>${ctaBand()}`,
   });
 }
 
@@ -226,19 +284,57 @@ function serviceDetail(s, sv, others) {
 <section class="section"><div class="wrap split-wide">
   <article class="prose">${markdown(sv.body)}</article>
   <aside class="aside">
-    <div class="aside-card"><h2>Discuss your matter</h2><p>Speak to a partner in our ${e(sv.title)} practice.</p>
-      <a class="btn btn-block" href="/book?service=${sv.id}">Book a consultation</a>
-      <a class="btn btn-ghost btn-block" href="/contact?service=${sv.id}">Send an inquiry</a></div>
+    <div class="aside-card"><h2>Start with a pilot</h2><p>Two weeks, one workflow, a fixed price agreed before we start.</p>
+      <a class="btn btn-block" href="/book?service=${sv.id}">Book a discovery call</a>
+      <a class="btn btn-ghost btn-block" href="/contact?service=${sv.id}">Send a message</a></div>
     ${others.length ? `<div class="aside-card"><h2>Other services</h2><ul class="link-list">${others.map((o) => `<li><a href="/services/${e(o.slug)}">${e(o.title)}</a></li>`).join('')}</ul></div>` : ''}
   </aside>
 </div></section>`,
   });
 }
 
+const FAQ = [
+  ['What do we need to have in place?', 'A process someone does by hand every week, the person who does it, and access to the tools involved. No data science team is needed.'],
+  ['Which AI tools do you use?', 'We choose per job: models from Anthropic (Claude), OpenAI or Google, connected with automation platforms such as Make or n8n. You own the accounts and the workflows we build.'],
+  ['What about our data?', 'We sign an NDA and a data processing agreement before we start, use the minimum data needed, and follow the data protection laws of Togo, Ghana and Nigeria.'],
+  ['Do you work in French?', 'Yes. We work in French and English, and the assistants we build can answer customers in both.'],
+  ['How do we pay?', 'By bank transfer, card (Stripe) or mobile money. Pilots are invoiced 50% at kickoff and 50% on hand-over.'],
+];
+
+function pricing(s, packages) {
+  return layout(s, {
+    title: 'Pricing', path: '/pricing', description: 'Fixed-price AI pilots, builds and monthly support.',
+    body: `${pageHero('Pricing', 'Simple, fixed prices', 'Start small with a two-week pilot. Scale only what has proved its value.')}
+<section class="section"><div class="wrap">${packageCards(packages) || '<p class="muted">Pricing is being updated. Book a call for a quote.</p>'}
+<p class="muted small center">Prices exclude VAT where it applies. Billed in USD or local currency (XOF, GHS, NGN).</p></div></section>
+<section class="section section-tint"><div class="wrap split">
+  <div><p class="eyebrow">Questions</p><h2>Before you ask</h2></div>
+  <dl class="faq">${FAQ.map(([q, a]) => `<div><dt>${e(q)}</dt><dd>${e(a)}</dd></div>`).join('')}</dl>
+</div></section>${ctaBand()}`,
+  });
+}
+
+function howWeWork(s) {
+  return layout(s, {
+    title: 'How we work', path: '/how-we-work', description: 'How a two-week AI pilot works, from discovery to hand-over.',
+    body: `${pageHero('How we work', 'From one workflow to a working pilot in two weeks', 'A short, structured engagement with a clear measure of success, agreed before we start.')}
+<section class="section"><div class="wrap">${pilotSteps(false)}</div></section>
+<section class="section section-tint"><div class="wrap split">
+  <div><p class="eyebrow">Principles</p><h2>What you can expect from us</h2></div>
+  <ul class="usecases">
+    <li><strong>A fixed price</strong><span>Agreed in writing before work starts. No hourly surprises.</span></li>
+    <li><strong>A measured result</strong><span>We agree the baseline and the target on day one and report against them on day fourteen.</span></li>
+    <li><strong>You stay in control</strong><span>A person approves anything that matters. You own the accounts, the data and the workflows.</span></li>
+    <li><strong>Built to be run by your team</strong><span>Documentation and training are part of every hand-over, in French or English.</span></li>
+  </ul>
+</div></section>${ctaBand()}`,
+  });
+}
+
 function teamIndex(s, team) {
   return layout(s, {
-    title: 'People', path: '/team', description: `The partners and advisers of ${s.firm_name}.`,
-    body: `${pageHero('People', 'The team behind the advice', 'Experienced, approachable and invested in your success.')}
+    title: 'Team', path: '/team', description: `The team at ${s.firm_name}.`,
+    body: `${pageHero('Team', 'The people you will work with', null)}
 <section class="section"><div class="wrap"><ul class="people-grid">${team.map(personCard).join('')}</ul></div></section>${ctaBand()}`,
   });
 }
@@ -247,14 +343,14 @@ function teamDetail(s, p, posts) {
   return layout(s, {
     title: p.name, path: `/team/${p.slug}`, description: `${p.name}, ${p.position} at ${s.firm_name}.`,
     body: `<section class="page-hero"><div class="wrap profile-head">
-      ${p.photo_url ? `<img class="avatar avatar-lg" src="${e(p.photo_url)}" alt="" width="160" height="160">` : `<span class="avatar avatar-lg avatar-initials" aria-hidden="true">${e(initials(p.name))}</span>`}
-      <div><p class="eyebrow">People</p><h1>${e(p.name)}</h1><p class="lede">${e(p.position)}</p>
+      ${p.photo_url ? `<img class="avatar avatar-lg" src="${e(p.photo_url)}" alt="" width="140" height="140">` : `<span class="avatar avatar-lg avatar-initials" aria-hidden="true">${e(initials(p.name))}</span>`}
+      <div><p class="eyebrow">Team</p><h1>${e(p.name)}</h1><p class="lede">${e(p.position)}</p>
       ${p.email ? `<p><a href="mailto:${e(p.email)}">${e(p.email)}</a></p>` : ''}</div>
     </div></section>
 <section class="section"><div class="wrap split-wide">
   <article class="prose">${markdown(p.bio)}</article>
   <aside class="aside">${posts.length ? `<div class="aside-card"><h2>Recent insights</h2><ul class="link-list">${posts.map((x) => `<li><a href="/insights/${e(x.slug)}">${e(x.title)}</a></li>`).join('')}</ul></div>` : ''}
-    <div class="aside-card"><h2>Work with ${e(p.name.split(' ')[0])}</h2><a class="btn btn-block" href="/book">Book a consultation</a></div></aside>
+    <div class="aside-card"><h2>Work with ${e(p.name.split(' ')[0])}</h2><a class="btn btn-block" href="/book">Book a discovery call</a></div></aside>
 </div></section>`,
   });
 }
@@ -265,8 +361,8 @@ function insightsIndex(s, posts, { page, pages }) {
     <span>Page ${page} of ${pages}</span>
     ${page < pages ? `<a href="/insights?page=${page + 1}">Older →</a>` : '<span></span>'}</nav>` : '';
   return layout(s, {
-    title: 'Insights', path: '/insights', description: `Briefings and commentary from ${s.firm_name}.`,
-    body: `${pageHero('Insights', 'Briefings & commentary', 'Short, practical analysis of the legal, regulatory and market developments that matter to our clients.')}
+    title: 'Insights', path: '/insights', description: `Notes on practical AI from ${s.firm_name}.`,
+    body: `${pageHero('Insights', 'Practical AI, explained', 'Short notes on what works when African businesses put AI to work.')}
 <section class="section"><div class="wrap narrow">${postCards(posts)}${pager}</div></section>`,
   });
 }
@@ -278,99 +374,101 @@ function insightDetail(s, p) {
 <section class="page-hero"><div class="wrap narrow">
   <p class="eyebrow"><a href="/insights">Insights</a></p>
   <h1>${e(p.title)}</h1>
-  <p class="post-meta"><time datetime="${e(p.published_at)}">${e(formatDate(p.published_at))}</time>${p.author_name ? ` · <a href="/team/${e(p.author_slug)}">${e(p.author_name)}</a>` : ''}</p>
+  <p class="post-meta"><time datetime="${e(p.published_at)}">${e(formatDate(p.published_at))}</time>${p.author_name ? ` · ${p.author_slug ? `<a href="/team/${e(p.author_slug)}">${e(p.author_name)}</a>` : e(p.author_name)}` : ''}</p>
 </div></section>
 <section class="section"><div class="wrap narrow prose">
   ${p.excerpt ? `<p class="lede">${e(p.excerpt)}</p>` : ''}
   ${markdown(p.body)}
   <hr>
-  <p class="muted">This article is for general information only and is not legal advice. For advice on your situation, <a href="/contact">contact us</a>.</p>
+  <p class="muted">Want to try this in your business? <a href="/book">Book a discovery call</a>.</p>
 </div></section></article>`,
   });
 }
 
-function about(s, team) {
+function about(s) {
   return layout(s, {
     title: 'About', path: '/about',
-    body: `${pageHero('About us', `About ${s.firm_name}`, s.intro)}
+    body: `${pageHero('About', `About ${s.firm_name}`, s.tagline)}
 <section class="section"><div class="wrap split-wide">
-  <article class="prose">${markdown(s.about)}
-    <h2>Our values</h2>
-    <ul>
-      <li><strong>Integrity</strong> — candid advice, even when it isn't what you hoped to hear.</li>
-      <li><strong>Excellence</strong> — rigorous, well-reasoned work, delivered on time.</li>
-      <li><strong>Partnership</strong> — we measure success by our clients' outcomes.</li>
-      <li><strong>Community</strong> — a standing pro bono commitment to access to justice.</li>
-    </ul>
-  </article>
+  <article class="prose">${markdown(s.about)}</article>
   <aside class="aside"><div class="aside-card"><h2>At a glance</h2>
-    <dl class="facts"><dt>Partners</dt><dd>${team.length || '—'}</dd><dt>Head office</dt><dd>${e(String(s.address).split('\n').pop())}</dd><dt>Hours</dt><dd>${e(s.office_hours)}</dd></dl>
+    <dl class="facts"><dt>Based in</dt><dd>${e(String(s.address).split('\n').pop())}</dd><dt>Markets</dt><dd>Togo, Ghana, Nigeria and West Africa</dd><dt>Languages</dt><dd>French, English</dd><dt>Hours</dt><dd>${e(s.office_hours)}</dd></dl>
   </div></aside>
 </div></section>${ctaBand()}`,
   });
 }
 
-function contact(s, services, selected) {
+function contact(s, services, packages, q) {
   return layout(s, {
     title: 'Contact', path: '/contact',
-    body: `${pageHero('Contact', 'Tell us how we can help', 'We reply to every inquiry within one business day. Everything you share is treated in confidence.')}
+    body: `${pageHero('Contact', 'Tell us about the work you want to automate', 'We reply within two working days. Prefer to talk? Book a 30-minute discovery call instead.')}
 <section class="section"><div class="wrap split-wide">
   <form class="form card" data-endpoint="/api/inquiries" novalidate>
     <div class="grid-2">
-      <div class="field"><label for="c-name">Full name *</label><input id="c-name" name="name" required maxlength="120" autocomplete="name"></div>
-      <div class="field"><label for="c-email">Email *</label><input id="c-email" name="email" type="email" required autocomplete="email"></div>
-      <div class="field"><label for="c-phone">Phone</label><input id="c-phone" name="phone" type="tel" autocomplete="tel"></div>
-      <div class="field"><label for="c-company">Organisation</label><input id="c-company" name="company" maxlength="160" autocomplete="organization"></div>
+      <div class="field"><label for="c-name">Your name *</label><input id="c-name" name="name" required maxlength="120" autocomplete="name"></div>
+      <div class="field"><label for="c-email">Work email *</label><input id="c-email" name="email" type="email" required autocomplete="email"></div>
+      <div class="field"><label for="c-company">Company</label><input id="c-company" name="company" maxlength="160" autocomplete="organization"></div>
+      <div class="field"><label for="c-phone">Phone / WhatsApp</label><input id="c-phone" name="phone" type="tel" autocomplete="tel"></div>
+      <div class="field"><label for="c-service">What you're interested in</label><select id="c-service" name="service_id">${options(services, q.service, 'title', 'Not sure yet')}</select></div>
+      <div class="field"><label for="c-package">Package</label><select id="c-package" name="package_id">${options(packages, q.package, 'name', 'Not sure yet')}</select></div>
     </div>
-    <div class="field"><label for="c-service">Area of interest</label><select id="c-service" name="service_id">${serviceOptions(services, selected)}</select></div>
-    <div class="field"><label for="c-message">How can we help? *</label><textarea id="c-message" name="message" rows="6" required maxlength="5000"></textarea>
-      <p class="hint">Please don't include highly sensitive details until we've confirmed there is no conflict of interest.</p></div>
-    <div class="field checkbox"><input id="c-consent" name="consent" type="checkbox" required><label for="c-consent">I agree to ${e(s.firm_name)} processing my details to respond to this inquiry, as described in the <a href="/privacy">privacy notice</a>. *</label></div>
+    <div class="field"><label for="c-message">Which process would you like to improve? *</label><textarea id="c-message" name="message" rows="6" required maxlength="5000" placeholder="For example: we answer 200 WhatsApp messages a day by hand, mostly about prices and delivery times."></textarea></div>
+    <div class="field checkbox"><input id="c-consent" name="consent" type="checkbox" required><label for="c-consent">I agree to ${e(s.firm_name)} using my details to reply to this message, as described in the <a href="/privacy">privacy notice</a>. *</label></div>
     <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <button class="btn" type="submit">Send inquiry</button>
+    <button class="btn" type="submit">Send message</button>
     <p class="form-status" role="status" aria-live="polite"></p>
   </form>
   <aside class="aside">
-    <div class="aside-card"><h2>Office</h2><address>${multiline(s.address)}</address><p>${e(s.office_hours)}</p></div>
-    <div class="aside-card"><h2>Direct</h2><p><a href="mailto:${e(s.email)}">${e(s.email)}</a><br><a href="tel:${e(s.phone.replace(/[^\d+]/g, ''))}">${e(s.phone)}</a></p></div>
+    <div class="aside-card"><h2>Book directly</h2><p>A 30-minute call with a partner, straight into our calendar.</p><a class="btn btn-block" href="/book">Book a discovery call</a></div>
+    <div class="aside-card"><h2>Reach us</h2><p><a href="mailto:${e(s.email)}">${e(s.email)}</a><br>${telHref(s.phone) ? `<a href="${e(telHref(s.phone))}">${e(s.phone)}</a>` : e(s.phone)}</p>
+      <address>${multiline(s.address)}</address></div>
   </aside>
 </div></section>`,
   });
 }
 
-function book(s, services, selected) {
-  return layout(s, {
-    title: 'Book a consultation', path: '/book',
-    body: `${pageHero('Consultations', 'Book an initial consultation', 'Choose a time that suits you. We will confirm by email within one business day.')}
-<section class="section"><div class="wrap split-wide">
-  <form class="form card" data-endpoint="/api/appointments" data-kind="booking" novalidate>
+function bookingForm(s, services, packages, q) {
+  return `<form class="form card" data-endpoint="/api/appointments" data-kind="booking" novalidate>
     <div class="grid-2">
-      <div class="field"><label for="b-name">Full name *</label><input id="b-name" name="name" required maxlength="120" autocomplete="name"></div>
-      <div class="field"><label for="b-email">Email *</label><input id="b-email" name="email" type="email" required autocomplete="email"></div>
-      <div class="field"><label for="b-phone">Phone</label><input id="b-phone" name="phone" type="tel" autocomplete="tel"></div>
-      <div class="field"><label for="b-service">Topic</label><select id="b-service" name="service_id">${serviceOptions(services, selected)}</select></div>
+      <div class="field"><label for="b-name">Your name *</label><input id="b-name" name="name" required maxlength="120" autocomplete="name"></div>
+      <div class="field"><label for="b-email">Work email *</label><input id="b-email" name="email" type="email" required autocomplete="email"></div>
+      <div class="field"><label for="b-company">Company</label><input id="b-company" name="company" maxlength="160" autocomplete="organization"></div>
+      <div class="field"><label for="b-phone">Phone / WhatsApp</label><input id="b-phone" name="phone" type="tel" autocomplete="tel"></div>
+      <div class="field"><label for="b-service">Topic</label><select id="b-service" name="service_id">${options(services, q.service, 'title', 'Not sure yet')}</select></div>
+      <div class="field"><label for="b-package">Package</label><select id="b-package" name="package_id">${options(packages, q.package, 'name', 'Not sure yet')}</select></div>
       <div class="field"><label for="b-date">Preferred date *</label><input id="b-date" name="date" type="date" required></div>
       <div class="field"><label for="b-time">Preferred time *</label><select id="b-time" name="time" required>
-        ${['09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00'].map((t) => `<option>${t}</option>`).join('')}
-      </select><p class="hint">Times are in your local time zone.</p></div>
+        ${['09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00'].map((t) => `<option>${t}</option>`).join('')}
+      </select><p class="hint">In your local time zone.</p></div>
     </div>
     <fieldset class="field"><legend>Format</legend>
       <div class="radio-row">
         <label><input type="radio" name="mode" value="video" checked> Video call</label>
-        <label><input type="radio" name="mode" value="phone"> Phone</label>
-        <label><input type="radio" name="mode" value="in_person"> In person</label>
+        <label><input type="radio" name="mode" value="phone"> Phone / WhatsApp</label>
+        <label><input type="radio" name="mode" value="in_person"> In person (Lomé)</label>
       </div></fieldset>
-    <div class="field"><label for="b-notes">Anything we should know beforehand?</label><textarea id="b-notes" name="notes" rows="4" maxlength="3000"></textarea></div>
+    <div class="field"><label for="b-notes">Which process would you like to discuss?</label><textarea id="b-notes" name="notes" rows="4" maxlength="3000"></textarea></div>
     <div class="field checkbox"><input id="b-consent" name="consent" type="checkbox" required><label for="b-consent">I agree to the <a href="/privacy">privacy notice</a>. *</label></div>
-    <input type="hidden" name="scheduled_at">
     <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <button class="btn" type="submit">Request consultation</button>
+    <button class="btn" type="submit">Request a call</button>
     <p class="form-status" role="status" aria-live="polite"></p>
-  </form>
-  <aside class="aside"><div class="aside-card"><h2>What to expect</h2>
-    <ol class="steps steps-compact"><li><p>We run a quick conflict check and confirm your slot.</p></li>
-    <li><p>You meet a partner for up to 45 minutes.</p></li>
-    <li><p>You receive a written summary and, if helpful, a fixed-fee proposal.</p></li></ol>
+  </form>`;
+}
+
+function book(s, services, packages, q) {
+  const embed = /^https:\/\/(cal\.com|app\.cal\.com|calendly\.com)\//.test(s.booking_url || '');
+  return layout(s, {
+    title: 'Book a discovery call', path: '/book',
+    body: `${pageHero('Discovery call', 'Book a 30-minute discovery call', 'Tell us about one process you would like to improve. You leave with a clear recommendation and, if it fits, a fixed price for a pilot.')}
+<section class="section"><div class="wrap split-wide">
+  <div>
+    ${embed ? `<div class="cal"><iframe src="${e(s.booking_url)}" title="Book a discovery call with ${e(s.firm_name)}" loading="lazy"></iframe></div>
+    <details class="alt-form"><summary>Can't see a time that suits you? Request one instead.</summary>${bookingForm(s, services, packages, q)}</details>` : bookingForm(s, services, packages, q)}
+  </div>
+  <aside class="aside"><div class="aside-card"><h2>In the call</h2>
+    <ol class="steps steps-compact"><li><p>You describe the process and what it costs you today.</p></li>
+    <li><p>We tell you honestly whether AI is the right fix, and what it would take.</p></li>
+    <li><p>If it fits, we send a fixed-price pilot proposal within two working days.</p></li></ol>
   </div></aside>
 </div></section>`,
   });
@@ -381,19 +479,21 @@ function privacy(s) {
     title: 'Privacy notice', path: '/privacy',
     body: `${pageHero('Legal', 'Privacy notice', null)}
 <section class="section"><div class="wrap narrow prose">
-<p>${e(s.firm_name)} ("we") is committed to protecting your personal data. This notice explains what we collect through this website and why.</p>
+<p>${e(s.firm_name)} ("we") protects your personal data in line with Togo's personal data protection law and, where they apply, the data protection laws of Ghana and Nigeria. This notice explains what we collect through this website and why.</p>
 <h2>What we collect</h2>
-<ul><li>Details you submit in our inquiry and consultation forms (name, contact details, organisation and your message).</li>
-<li>Your email address if you subscribe to our insights.</li>
-<li>Basic technical logs (IP address, browser) needed to operate and secure the site.</li></ul>
+<ul><li>The details you send in our contact and booking forms: name, contact details, company and your message.</li>
+<li>Your email address if you subscribe to our newsletter.</li>
+<li>Basic technical logs (IP address, browser) needed to run and secure the site.</li></ul>
 <h2>How we use it</h2>
-<p>To respond to your inquiry, schedule consultations, run conflict checks, send insights you have asked for, and meet our legal and regulatory obligations. We do not sell your data.</p>
-<h2>Retention</h2>
-<p>Inquiries that do not become engagements are deleted after 24 months. Client records are kept for the period required by professional regulations.</p>
+<p>To reply to you, arrange calls, prepare proposals, send the newsletter you asked for, and meet our legal obligations. We do not sell your data.</p>
+<h2>Business contacts</h2>
+<p>We may contact business decision-makers whose work contact details are publicly available, about services relevant to their role. Every such email says how to opt out, and we stop immediately when asked.</p>
+<h2>How long we keep it</h2>
+<p>Enquiries that don't lead to work are deleted after 24 months. Client records are kept as long as accounting and tax rules require.</p>
 <h2>Your rights</h2>
-<p>You can ask to access, correct or delete your data, or object to its processing, by emailing <a href="mailto:${e(s.email)}">${e(s.email)}</a>. Every insights email contains an unsubscribe link.</p>
+<p>You can ask to see, correct or delete your data, or object to how we use it, by emailing <a href="mailto:${e(s.email)}">${e(s.email)}</a>. Every newsletter has an unsubscribe link.</p>
 <h2>Cookies</h2>
-<p>The public site uses no tracking or advertising cookies. A strictly necessary session cookie is used only when staff sign in.</p>
+<p>The public site uses no tracking or advertising cookies. A strictly necessary session cookie is used only when our team signs in.</p>
 </div></section>`,
   });
 }
@@ -410,6 +510,6 @@ function message(s, { title, text, status = 200 }) {
 }
 
 module.exports = {
-  home, servicesIndex, serviceDetail, teamIndex, teamDetail, insightsIndex, insightDetail,
+  home, servicesIndex, serviceDetail, pricing, howWeWork, teamIndex, teamDetail, insightsIndex, insightDetail,
   about, contact, book, privacy, message,
 };

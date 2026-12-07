@@ -11,6 +11,7 @@ function securityHeaders(req, res, next) {
     "font-src 'self'",
     "connect-src 'self'",
     "form-action 'self'",
+    "frame-src https://cal.com https://app.cal.com https://calendly.com",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "object-src 'none'",

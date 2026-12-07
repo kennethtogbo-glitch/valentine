@@ -24,8 +24,16 @@ module.exports = {
   dbFile: env.DB_FILE || path.join(__dirname, '..', 'data', 'amani.db'),
   sessionDays: Number(env.SESSION_DAYS) || 7,
   trustProxy: env.TRUST_PROXY === '1',
-  notifyEmail: env.NOTIFY_EMAIL || 'intake@amanipartners.example',
+  notifyEmail: env.NOTIFY_EMAIL || 'hello@amanipartners.com',
+  hubspotToken: env.HUBSPOT_TOKEN || '',
+  smtp: env.SMTP_HOST ? {
+    host: env.SMTP_HOST,
+    port: Number(env.SMTP_PORT) || 587,
+    secure: env.SMTP_SECURE === '1',
+    auth: env.SMTP_USER ? { user: env.SMTP_USER, pass: env.SMTP_PASS || '' } : undefined,
+  } : null,
+  mailFrom: env.MAIL_FROM || 'AMANI & Partners <hello@amanipartners.com>',
   // Seed admin (used only by `npm run seed` when no users exist)
-  seedAdminEmail: env.ADMIN_EMAIL || 'admin@amanipartners.example',
+  seedAdminEmail: env.ADMIN_EMAIL || 'admin@amanipartners.com',
   seedAdminPassword: env.ADMIN_PASSWORD || '',
 };

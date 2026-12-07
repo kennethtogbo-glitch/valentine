@@ -15,7 +15,7 @@ function createApp() {
   if (config.trustProxy) app.set('trust proxy', 1);
 
   app.use(securityHeaders);
-  app.use(express.json({ limit: '200kb' }));
+  app.use(express.json({ limit: '2mb' }));
 
   const pub = path.join(__dirname, '..', 'public');
   app.use(express.static(pub, { index: false, maxAge: config.isProd ? '7d' : 0 }));

@@ -2,7 +2,7 @@
 const express = require('express');
 const db = require('../db');
 const settings = require('../settings');
-const { resources, LOOKUPS, nextSequence } = require('../resources');
+const { resources, LOOKUPS, domainOf } = require('../resources');
 const { validate } = require('../validate');
 const { audit } = require('../audit');
 const auth = require('../auth');
@@ -122,7 +122,12 @@ router.get('/dashboard', wrap((req, res) => {
       (SELECT COUNT(*) FROM appointments WHERE status IN ('requested','confirmed') AND scheduled_at >= datetime('now')) AS upcoming_consultations,
       (SELECT COUNT(*) FROM appointments WHERE status = 'requested') AS consultations_to_confirm,
       (SELECT COUNT(*) FROM clients WHERE status = 'active') AS active_clients,
-      (SELECT COUNT(*) FROM matters WHERE status = 'open') AS open_matters,
+      (SELECT COUNT(*) FROM engagements WHERE status = 'active') AS active_engagements,
+      (SELECT COUNT(*) FROM engagements WHERE status = 'proposal') AS proposals,
+      (SELECT COUNT(DISTINCT client_id) FROM invoices WHERE status = 'paid') AS paying_clients,
+      (SELECT COUNT(*) FROM prospects) AS prospects_total,
+      (SELECT COUNT(*) FROM prospects WHERE last_contacted_on >= date('now','-6 days')) AS contacted_7d,
+      (SELECT COUNT(*) FROM prospects WHERE next_step_on <= date('now') AND stage NOT IN ('won','lost','not_interested','bounced','unsubscribed')) AS followups_due,
       (SELECT COUNT(*) FROM tasks WHERE status != 'done' AND assigned_to = ?) AS my_open_tasks,
       (SELECT COUNT(*) FROM tasks WHERE status != 'done' AND due_on < date('now')) AS overdue_tasks,
       (SELECT COALESCE(SUM(minutes),0) FROM time_entries WHERE billable = 1 AND invoice_id IS NULL) AS unbilled_minutes,
@@ -130,14 +135,15 @@ router.get('/dashboard', wrap((req, res) => {
       (SELECT COUNT(*) FROM subscribers WHERE status = 'subscribed') AS subscribers`, req.user.id, req.user.id),
     pipeline,
     invoiceTotals,
+    outreach: all(`SELECT stage, COUNT(*) AS count FROM prospects GROUP BY stage`),
     upcoming: all(`SELECT a.id, a.name, a.scheduled_at, a.mode, a.status, s.title AS service_title, u.name AS assigned_name
       FROM appointments a LEFT JOIN services s ON s.id = a.service_id LEFT JOIN users u ON u.id = a.assigned_to
       WHERE a.status IN ('requested','confirmed') AND a.scheduled_at >= datetime('now','-1 hour')
       ORDER BY a.scheduled_at LIMIT 8`),
     recentInquiries: all(`SELECT i.id, i.name, i.company, i.status, i.created_at, s.title AS service_title
       FROM inquiries i LEFT JOIN services s ON s.id = i.service_id ORDER BY i.created_at DESC LIMIT 8`),
-    myTasks: all(`SELECT t.id, t.title, t.due_on, t.priority, t.status, m.reference AS matter_reference
-      FROM tasks t LEFT JOIN matters m ON m.id = t.matter_id
+    myTasks: all(`SELECT t.id, t.title, t.due_on, t.priority, t.status, m.reference AS engagement_reference
+      FROM tasks t LEFT JOIN engagements m ON m.id = t.engagement_id
       WHERE t.assigned_to = ? AND t.status != 'done'
       ORDER BY t.due_on IS NULL, t.due_on LIMIT 10`, req.user.id),
     inquiriesByMonth: all(`SELECT strftime('%Y-%m', created_at) AS month, COUNT(*) AS count
@@ -240,55 +246,181 @@ router.delete('/notes/:id', wrap((req, res) => {
 
 /* ------------------------------------------------------ workflow actions */
 
-// Convert an inquiry into a client (and optionally open a matter).
+/** Open an engagement, taking billing defaults from the chosen package. */
+function createEngagement(d, { title, client_id, service_id = null, package_id = null, lead_id = null, description = null }) {
+  const pkg = package_id ? d.prepare('SELECT * FROM packages WHERE id = ?').get(package_id) : null;
+  const data = {
+    title, client_id, service_id, package_id: pkg ? pkg.id : null, lead_id, description,
+    billing_type: pkg ? pkg.billing_type : 'pilot', price_cents: pkg ? pkg.price_cents : null,
+    currency: pkg ? pkg.currency : (settings.getAll().default_currency || 'USD'), status: 'proposal',
+  };
+  resources.engagements.beforeCreate(data);
+  const keys = Object.keys(data);
+  const r = d.prepare(`INSERT INTO engagements (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')})`).run(...keys.map((k) => data[k]));
+  return Number(r.lastInsertRowid);
+}
+
+function createClient(d, { name, kind, contact_name, email, phone, country, owner_id }) {
+  const r = d.prepare(`INSERT INTO clients (name, kind, contact_name, email, phone, country, status, owner_id)
+    VALUES (?, ?, ?, ?, ?, ?, 'active', ?)`).run(name, kind, contact_name ?? null, email ?? null, phone ?? null, country ?? null, owner_id ?? null);
+  return Number(r.lastInsertRowid);
+}
+
+function existingClientId(d, id) {
+  if (!id) return null;
+  if (!d.prepare('SELECT 1 FROM clients WHERE id = ?').get(Number(id))) throw new HttpError(400, 'Client not found');
+  return Number(id);
+}
+
+// Convert an inquiry into a client (and optionally open an engagement).
 router.post('/inquiries/:id/convert', wrap((req, res) => {
   const inq = db.get().prepare('SELECT * FROM inquiries WHERE id = ?').get(Number(req.params.id));
   if (!inq) throw new HttpError(404, 'Inquiry not found');
   if (inq.client_id) throw new HttpError(409, 'This inquiry has already been converted');
   const body = req.body || {};
   const result = db.tx((d) => {
-    let clientId = body.client_id ? Number(body.client_id) : null;
-    if (clientId) {
-      if (!d.prepare('SELECT 1 FROM clients WHERE id = ?').get(clientId)) throw new HttpError(400, 'Client not found');
-    } else {
+    let clientId = existingClientId(d, body.client_id);
+    if (!clientId) {
       const isOrg = Boolean(inq.company);
-      const r = d.prepare(`INSERT INTO clients (name, kind, contact_name, email, phone, status, owner_id)
-        VALUES (?, ?, ?, ?, ?, 'active', ?)`).run(
-        isOrg ? inq.company : inq.name, isOrg ? 'organization' : 'individual', inq.name, inq.email, inq.phone,
-        inq.assigned_to ?? req.user.id);
-      clientId = Number(r.lastInsertRowid);
+      clientId = createClient(d, { name: isOrg ? inq.company : inq.name, kind: isOrg ? 'organization' : 'individual',
+        contact_name: inq.name, email: inq.email, phone: inq.phone, owner_id: inq.assigned_to ?? req.user.id });
     }
-    let matterId = null;
-    if (body.open_matter) {
-      const title = String(body.matter_title || '').trim().slice(0, 200) || `${inq.company || inq.name} — new engagement`;
-      const r = d.prepare(`INSERT INTO matters (reference, title, client_id, service_id, lead_id, description)
-        VALUES (?, ?, ?, ?, ?, ?)`).run(nextSequence('matters', 'reference', 'AP'), title, clientId, inq.service_id,
-        inq.assigned_to ?? req.user.id, inq.message);
-      matterId = Number(r.lastInsertRowid);
+    let engagementId = null;
+    if (body.open_engagement) {
+      engagementId = createEngagement(d, {
+        title: String(body.engagement_title || '').trim().slice(0, 200) || `${inq.company || inq.name} — AI pilot`,
+        client_id: clientId, service_id: inq.service_id, package_id: inq.package_id, lead_id: inq.assigned_to ?? req.user.id, description: inq.message,
+      });
     }
     d.prepare("UPDATE inquiries SET status = 'converted', client_id = ?, updated_at = datetime('now') WHERE id = ?").run(clientId, inq.id);
     d.prepare("UPDATE appointments SET client_id = ? WHERE client_id IS NULL AND lower(email) = lower(?)").run(clientId, inq.email);
-    return { client_id: clientId, matter_id: matterId };
+    d.prepare("UPDATE prospects SET stage = 'won', client_id = ?, updated_at = datetime('now') WHERE client_id IS NULL AND email IS NOT NULL AND lower(email) = lower(?)").run(clientId, inq.email);
+    return { client_id: clientId, engagement_id: engagementId };
   });
   audit(req, 'inquiry.convert', 'inquiries', inq.id, result);
   res.json(result);
 }));
 
-// Build a draft invoice from a matter's unbilled billable time.
-router.post('/matters/:id/invoice-time', wrap((req, res) => {
-  const matter = db.get().prepare('SELECT * FROM matters WHERE id = ?').get(Number(req.params.id));
-  if (!matter) throw new HttpError(404, 'Matter not found');
+/* ------------------------------------------------------- outreach list */
+
+const PROSPECT_IMPORT_FIELDS = ['company', 'website', 'sector', 'country', 'city', 'employees', 'contact_name', 'contact_title', 'email', 'phone', 'linkedin_url', 'tier'];
+
+// Bulk import (the client parses the CSV and sends rows in batches). Duplicates by email or domain are skipped.
+router.post('/prospects/import', wrap((req, res) => {
+  const rows = Array.isArray(req.body?.rows) ? req.body.rows : null;
+  if (!rows || !rows.length) throw new HttpError(400, 'No rows to import');
+  if (rows.length > 2000) throw new HttpError(413, 'Send at most 2,000 rows per request');
+  const campaign = req.body.campaign ? String(req.body.campaign).trim().slice(0, 120) : null;
+  const fields = Object.fromEntries(PROSPECT_IMPORT_FIELDS.map((k) => [k, resources.prospects.fields[k]]));
+  const out = { created: 0, duplicates: 0, invalid: [] };
+  db.tx((d) => {
+    const byEmail = d.prepare('SELECT 1 FROM prospects WHERE email = ?');
+    const byDomain = d.prepare('SELECT 1 FROM prospects WHERE domain = ?');
+    const insert = d.prepare(`INSERT INTO prospects (company, website, domain, sector, country, city, employees, contact_name, contact_title, email, phone, linkedin_url, tier, campaign, owner_id)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    rows.forEach((raw, i) => {
+      const src = {};
+      for (const k of PROSPECT_IMPORT_FIELDS) if (raw && raw[k] !== undefined && raw[k] !== '') src[k] = raw[k];
+      if (src.tier) src.tier = String(src.tier).trim().toUpperCase();
+      if (src.email) src.email = String(src.email).trim();
+      const { data, errors, ok } = validate(fields, src);
+      if (!ok) { if (out.invalid.length < 100) out.invalid.push({ row: Number(raw?.__row) || i + 1, error: Object.values(errors)[0] }); return; }
+      const domain = domainOf(data.website, data.email);
+      // Same person twice, or same company with no named contact, counts as a duplicate.
+      if ((data.email && byEmail.get(data.email)) || (!data.email && domain && byDomain.get(domain))) { out.duplicates++; return; }
+      insert.run(data.company, data.website ?? null, domain, data.sector ?? null, data.country ?? null, data.city ?? null, data.employees ?? null,
+        data.contact_name ?? null, data.contact_title ?? null, data.email ?? null, data.phone ?? null, data.linkedin_url ?? null,
+        data.tier || 'B', campaign, req.user.id);
+      out.created++;
+    });
+  });
+  audit(req, 'prospects.import', 'prospects', null, { created: out.created, duplicates: out.duplicates, invalid: out.invalid.length, campaign });
+  res.json(out);
+}));
+
+// Bulk update: move a selection to a stage / campaign / owner / tier.
+router.post('/prospects/bulk', wrap((req, res) => {
+  const ids = Array.isArray(req.body?.ids) ? req.body.ids.map(Number).filter(Number.isInteger).slice(0, 5000) : [];
+  if (!ids.length) throw new HttpError(400, 'Select at least one prospect');
+  const { data, errors, ok } = validate({
+    stage: resources.prospects.fields.stage, tier: resources.prospects.fields.tier,
+    campaign: resources.prospects.fields.campaign, owner_id: resources.prospects.fields.owner_id,
+    next_step_on: resources.prospects.fields.next_step_on,
+  }, req.body.set || {}, { partial: true });
+  if (!ok) throw new HttpError(400, 'Invalid values', errors);
+  if (data.stage === 'contacted') data.last_contacted_on = new Date().toISOString().slice(0, 10);
+  const keys = Object.keys(data);
+  if (!keys.length) throw new HttpError(400, 'Nothing to change');
+  const n = db.tx((d) => {
+    const stmt = d.prepare(`UPDATE prospects SET ${keys.map((k) => `${k} = ?`).join(', ')}, updated_at = datetime('now') WHERE id = ?`);
+    let c = 0;
+    for (const id of ids) c += Number(stmt.run(...keys.map((k) => data[k]), id).changes);
+    return c;
+  });
+  audit(req, 'prospects.bulk_update', 'prospects', null, { count: n, set: data });
+  res.json({ updated: n });
+}));
+
+// A prospect said yes: create the client (and optionally the pilot engagement).
+router.post('/prospects/:id/convert', wrap((req, res) => {
+  const p = db.get().prepare('SELECT * FROM prospects WHERE id = ?').get(Number(req.params.id));
+  if (!p) throw new HttpError(404, 'Prospect not found');
+  if (p.client_id) throw new HttpError(409, 'This prospect is already a client');
+  const body = req.body || {};
+  const result = db.tx((d) => {
+    const clientId = existingClientId(d, body.client_id) || createClient(d, { name: p.company, kind: 'organization', contact_name: p.contact_name,
+      email: p.email, phone: p.phone, country: ['TG', 'GH', 'NG', 'BJ', 'CI', 'SN', 'US', 'FR'].includes(String(p.country || '').toUpperCase()) ? String(p.country).toUpperCase() : null,
+      owner_id: p.owner_id ?? req.user.id });
+    let engagementId = null;
+    if (body.open_engagement) {
+      engagementId = createEngagement(d, {
+        title: String(body.engagement_title || '').trim().slice(0, 200) || `${p.company} — AI pilot`,
+        client_id: clientId, package_id: body.package_id ? Number(body.package_id) : null, lead_id: p.owner_id ?? req.user.id,
+      });
+    }
+    d.prepare("UPDATE prospects SET stage = 'won', client_id = ?, updated_at = datetime('now') WHERE id = ?").run(clientId, p.id);
+    return { client_id: clientId, engagement_id: engagementId };
+  });
+  audit(req, 'prospect.convert', 'prospects', p.id, result);
+  res.json(result);
+}));
+
+// Invoice the agreed price of a fixed-price / pilot engagement in one click.
+router.post('/engagements/:id/invoice-price', wrap((req, res) => {
+  const e = db.get().prepare('SELECT e.*, p.name AS package_name FROM engagements e LEFT JOIN packages p ON p.id = e.package_id WHERE e.id = ?').get(Number(req.params.id));
+  if (!e) throw new HttpError(404, 'Engagement not found');
+  if (!e.price_cents) throw new HttpError(400, 'Set the agreed price on the engagement first', { price_cents: 'Required' });
+  const pct = req.body?.percent === undefined ? 100 : Number(req.body.percent);
+  if (!(pct > 0 && pct <= 100)) throw new HttpError(400, 'Percentage must be between 1 and 100');
+  const result = db.tx((d) => {
+    const inv = { client_id: e.client_id, engagement_id: e.id, currency: e.currency, status: 'draft' };
+    resources.invoices.beforeCreate(inv);
+    const r = d.prepare(`INSERT INTO invoices (number, client_id, engagement_id, issued_on, due_on, currency, status)
+      VALUES (?, ?, ?, ?, ?, ?, 'draft')`).run(inv.number, inv.client_id, inv.engagement_id, inv.issued_on, inv.due_on, inv.currency);
+    const invoiceId = Number(r.lastInsertRowid);
+    const label = `${e.reference} · ${e.package_name || e.title}${pct < 100 ? ` (${pct}% ${req.body?.label ? String(req.body.label).slice(0, 60) : 'instalment'})` : ''}`;
+    d.prepare('INSERT INTO invoice_items (invoice_id, description, quantity, unit_price_cents) VALUES (?, ?, 1, ?)').run(invoiceId, label, Math.round(e.price_cents * pct / 100));
+    return { invoice_id: invoiceId, number: inv.number };
+  });
+  audit(req, 'invoice.from_price', 'invoices', result.invoice_id, { engagement_id: e.id, percent: pct });
+  res.status(201).json(result);
+}));
+
+// Build a draft invoice from a engagement's unbilled billable time.
+router.post('/engagements/:id/invoice-time', wrap((req, res) => {
+  const engagement = db.get().prepare('SELECT * FROM engagements WHERE id = ?').get(Number(req.params.id));
+  if (!engagement) throw new HttpError(404, 'Engagement not found');
   const entries = db.get().prepare(`SELECT te.*, u.name AS user_name FROM time_entries te LEFT JOIN users u ON u.id = te.user_id
-    WHERE te.matter_id = ? AND te.billable = 1 AND te.invoice_id IS NULL ORDER BY te.worked_on, te.id`).all(matter.id);
-  if (!entries.length) throw new HttpError(400, 'There is no unbilled billable time on this matter');
-  const rate = Number(req.body?.hourly_rate_cents ?? matter.hourly_rate_cents);
-  if (!Number.isInteger(rate) || rate < 0) throw new HttpError(400, 'Set an hourly rate on the matter first', { hourly_rate_cents: 'Required' });
+    WHERE te.engagement_id = ? AND te.billable = 1 AND te.invoice_id IS NULL ORDER BY te.worked_on, te.id`).all(engagement.id);
+  if (!entries.length) throw new HttpError(400, 'There is no unbilled billable time on this engagement');
+  const rate = Number(req.body?.hourly_rate_cents ?? engagement.hourly_rate_cents);
+  if (!Number.isInteger(rate) || rate < 0) throw new HttpError(400, 'Set an hourly rate on the engagement first', { hourly_rate_cents: 'Required' });
   const currency = req.body?.currency || settings.getAll().default_currency || 'USD';
   const result = db.tx((d) => {
-    const inv = { client_id: matter.client_id, matter_id: matter.id, currency, status: 'draft' };
+    const inv = { client_id: engagement.client_id, engagement_id: engagement.id, currency, status: 'draft' };
     resources.invoices.beforeCreate(inv);
-    const r = d.prepare(`INSERT INTO invoices (number, client_id, matter_id, issued_on, due_on, currency, status)
-      VALUES (?, ?, ?, ?, ?, ?, 'draft')`).run(inv.number, inv.client_id, inv.matter_id, inv.issued_on, inv.due_on, inv.currency);
+    const r = d.prepare(`INSERT INTO invoices (number, client_id, engagement_id, issued_on, due_on, currency, status)
+      VALUES (?, ?, ?, ?, ?, ?, 'draft')`).run(inv.number, inv.client_id, inv.engagement_id, inv.issued_on, inv.due_on, inv.currency);
     const invoiceId = Number(r.lastInsertRowid);
     const addItem = d.prepare('INSERT INTO invoice_items (invoice_id, description, quantity, unit_price_cents) VALUES (?, ?, ?, ?)');
     const mark = d.prepare('UPDATE time_entries SET invoice_id = ? WHERE id = ?');
@@ -298,7 +430,7 @@ router.post('/matters/:id/invoice-time', wrap((req, res) => {
     }
     return { invoice_id: invoiceId, number: inv.number, lines: entries.length };
   });
-  audit(req, 'invoice.from_time', 'invoices', result.invoice_id, { matter_id: matter.id, lines: result.lines });
+  audit(req, 'invoice.from_time', 'invoices', result.invoice_id, { engagement_id: engagement.id, lines: result.lines });
   res.status(201).json(result);
 }));
 
@@ -314,7 +446,7 @@ router.get('/invoices/:id/print', wrap((req, res) => {
 <link rel="stylesheet" href="/admin/invoice.css"></head><body><main class="invoice">
 <header><div><h1>${escapeHtml(s.firm_name)}</h1><p>${escapeHtml(s.address).replace(/\n/g, '<br>')}<br>${escapeHtml(s.email)} · ${escapeHtml(s.phone)}</p></div>
 <div class="meta"><h2>Invoice</h2><dl><dt>Number</dt><dd>${escapeHtml(inv.number)}</dd><dt>Issued</dt><dd>${escapeHtml(formatDate(inv.issued_on))}</dd>
-<dt>Due</dt><dd>${escapeHtml(formatDate(inv.due_on))}</dd>${inv.matter_reference ? `<dt>Matter</dt><dd>${escapeHtml(inv.matter_reference)}</dd>` : ''}
+<dt>Due</dt><dd>${escapeHtml(formatDate(inv.due_on))}</dd>${inv.engagement_reference ? `<dt>Engagement</dt><dd>${escapeHtml(inv.engagement_reference)}</dd>` : ''}
 <dt>Status</dt><dd class="status-${escapeHtml(inv.status)}">${escapeHtml(inv.status.toUpperCase())}</dd></dl></div></header>
 <section class="bill-to"><h3>Bill to</h3><p><strong>${escapeHtml(client.name)}</strong>${client.contact_name ? `<br>Attn: ${escapeHtml(client.contact_name)}` : ''}
 ${client.address ? `<br>${escapeHtml(client.address).replace(/\n/g, '<br>')}` : ''}${client.tax_id ? `<br>Tax ID: ${escapeHtml(client.tax_id)}` : ''}</p></section>
@@ -323,6 +455,7 @@ ${items.map((i) => `<tr><td>${escapeHtml(i.description)}</td><td class="num">${i
 </tbody><tfoot><tr><td colspan="3">Subtotal</td><td class="num">${m(inv.subtotal_cents)}</td></tr>
 <tr><td colspan="3">Tax (${(inv.tax_rate_bp / 100).toFixed(2)}%)</td><td class="num">${m(inv.tax_cents)}</td></tr>
 <tr class="total"><td colspan="3">Total due</td><td class="num">${m(inv.total_cents)}</td></tr></tfoot></table>
+${inv.payment_link && inv.status !== 'paid' ? `<section class="pay"><h3>Pay online</h3><p><a href="${escapeHtml(inv.payment_link)}">${escapeHtml(inv.payment_link)}</a></p></section>` : ''}
 ${inv.notes ? `<section class="notes"><h3>Notes</h3><p>${escapeHtml(inv.notes).replace(/\n/g, '<br>')}</p></section>` : ''}
 <p class="thanks">Thank you for your business.</p></main><script src="/admin/print.js"></script></body></html>`);
 }));

@@ -1,20 +1,30 @@
 'use strict';
 /**
- * Outbound email is written to the `outbox` table so nothing is lost and staff can
- * review it in the back office. Plug a real transport in `deliver()` (SMTP, SES,
- * Postmark...) and run `processOutbox()` on an interval to send queued messages.
+ * Outbound email is written to the `outbox` table first, so nothing is lost and staff can
+ * review it in the back office. The server sends queued messages every minute.
  */
 const db = require('./db');
+const config = require('./config');
+
+let transport;
+function getTransport() {
+  if (!config.smtp) return null;
+  if (!transport) transport = require('nodemailer').createTransport(config.smtp);
+  return transport;
+}
 
 function queue(to, subject, body) {
   const r = db.get().prepare('INSERT INTO outbox (to_address, subject, body) VALUES (?, ?, ?)').run(to, subject, body);
   return Number(r.lastInsertRowid);
 }
 
-// Default transport: log only. Replace with a real provider in production.
+// Sends through SMTP when configured (e.g. Google Workspace: smtp.gmail.com with an app password).
+// Without SMTP settings, messages stay queued in the outbox for staff to see.
 async function deliver(msg) {
-  if (process.env.MAIL_LOG === '1') console.log(`[mail] to=${msg.to_address} subject=${msg.subject}`);
-  return { delivered: false };
+  const t = getTransport();
+  if (!t) return { delivered: false };
+  await t.sendMail({ from: config.mailFrom, to: msg.to_address, subject: msg.subject, text: msg.body });
+  return { delivered: true };
 }
 
 async function processOutbox(limit = 20) {
