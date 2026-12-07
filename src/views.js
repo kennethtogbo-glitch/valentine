@@ -59,7 +59,8 @@ function layout(s, { title, description, path = '/', body, ogType = 'website' })
 <meta property="og:site_name" content="${e(s.firm_name)}">
 <meta name="theme-color" content="#141C33">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/lato-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/lato-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/site.css">
 <script src="/js/site.js" defer></script>
 </head>
@@ -129,21 +130,49 @@ function heroStats(raw) {
   return `<dl class="hero-stats">${stats.slice(0, 4).map(([v, l]) => `<div><dt>${e(l.trim())}</dt><dd>${e(v.trim())}</dd></div>`).join('')}</dl>`;
 }
 
+/* Abstract light-trail artwork for dark hero bands (no photos needed). Deterministic, so pages cache well. */
+let artSeq = 0;
+function heroArt() {
+  const gid = `glow${++artSeq % 1000}`;
+  const colours = ['#C4A052', '#6F8FE0', '#9FB0E6', '#E8D49A', '#3E5BB8'];
+  let paths = '';
+  for (let i = 0; i < 34; i++) {
+    const y0 = 980 - i * 9, y1 = 160 + i * 17, c1 = 520 - i * 30, c2 = 260 + i * 22;
+    const w = (i % 5 === 0 ? 2.2 : 1.1).toFixed(1), o = (0.18 + (i % 7) * 0.08).toFixed(2);
+    paths += `<path d="M-120 ${y0} C 420 ${c1}, 860 ${c2 + 420}, 1560 ${y1}" stroke="${colours[i % colours.length]}" stroke-width="${w}" stroke-opacity="${o}"/>`;
+  }
+  return `<svg class="hero-art" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <defs><radialGradient id="${gid}" cx="72%" cy="38%" r="65%"><stop offset="0" stop-color="#2B3F86"/><stop offset=".55" stop-color="#18234A"/><stop offset="1" stop-color="#0B1022"/></radialGradient><linearGradient id="${gid}f" x1="0" x2="1" y1="0" y2="0"><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset=".68" stop-color="#fff"/></linearGradient><mask id="${gid}m"><rect width="1440" height="900" fill="url(#${gid}f)"/></mask></defs>
+    <rect width="1440" height="900" fill="url(#${gid})"/>
+    <g fill="none" stroke-linecap="round" mask="url(#${gid}m)"><g transform="translate(430 -40)">${paths}</g></g>
+    <g fill="none" stroke-width="22" opacity=".14"><path d="M930 820 L1170 300 L1410 820" stroke="#EDEEF2"/><path d="M1060 820 L1170 590 L1280 820" stroke="#C4A052"/></g>
+  </svg>`;
+}
+
+function tag(text) {
+  return text ? `<p class="tag">${e(text)}</p>` : '';
+}
+
 function pageHero(eyebrow, title, lede) {
-  return `<section class="page-hero"><div class="wrap">
-    ${eyebrow ? `<p class="eyebrow">${e(eyebrow)}</p>` : ''}
+  return `<section class="page-hero dark-band">${heroArt()}<div class="wrap">
+    ${tag(eyebrow)}
     <h1>${e(title)}</h1>
-    ${lede ? `<p class="lede">${e(lede)}</p>` : ''}
+    ${lede ? `<p class="lede ruled">${e(lede)}</p>` : ''}
   </div></section>`;
 }
 
+function tabTitle(text) {
+  return `<h2 class="tab-title">${e(text)}</h2>`;
+}
+
+const TILE_STYLES = ['tile-white', 'tile-indigo', 'tile-slate', 'tile-gradient', 'tile-blue', 'tile-white'];
 function serviceCards(services) {
-  return `<ul class="card-grid">${services.map((sv, i) => `
-    <li class="card service-card">
-      <span class="card-index" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
+  return `<ul class="mosaic">${services.map((sv, i) => `
+    <li class="tile ${TILE_STYLES[i % TILE_STYLES.length]}">
+      <p class="tile-label">Service ${String(i + 1).padStart(2, '0')}</p>
       <h3><a href="/services/${e(sv.slug)}">${e(sv.title)}</a></h3>
-      <p>${e(sv.summary)}</p>
-      <span class="card-link" aria-hidden="true">Learn more →</span>
+      <p class="ruled">${e(sv.summary)}</p>
+      <span class="tile-arrow" aria-hidden="true"></span>
     </li>`).join('')}</ul>`;
 }
 
@@ -151,13 +180,13 @@ function packageCards(packages) {
   if (!packages.length) return '';
   return `<ul class="price-grid">${packages.map((p) => `
     <li class="price-card${p.highlighted ? ' featured' : ''}">
-      ${p.highlighted ? '<p class="badge">Start here</p>' : ''}
+      ${p.highlighted ? '<p class="tag">Start here</p>' : ''}
       <h3>${e(p.name)}</h3>
       <p class="price">${e(p.price_label)}</p>
       ${p.duration_label ? `<p class="duration">${e(p.duration_label)}</p>` : ''}
       <p class="muted">${e(p.tagline)}</p>
       <ul class="ticks">${String(p.features || '').split('\n').map((f) => f.trim()).filter(Boolean).map((f) => `<li>${e(f)}</li>`).join('')}</ul>
-      <a class="btn${p.highlighted ? '' : ' btn-ghost'} btn-block" href="/book?package=${p.id}">${p.billing_type === 'pilot' ? 'Start with a pilot' : `Talk to us about ${e(p.name)}`}</a>
+      <a class="btn${p.highlighted ? '' : ' btn-outline'} btn-block" href="/book?package=${p.id}">${p.billing_type === 'pilot' ? 'Start with a pilot' : `Talk to us about ${e(p.name)}`}</a>
     </li>`).join('')}</ul>`;
 }
 
@@ -169,7 +198,7 @@ const PILOT_STEPS = [
 ];
 
 function pilotSteps(compact) {
-  return `<ol class="steps${compact ? '' : ' steps-wide'}">${PILOT_STEPS.map(([when, what, text]) => `
+  return `<ol class="steps${compact ? '' : ' steps-wide timeline'}">${PILOT_STEPS.map(([when, what, text]) => `
     <li><p class="when">${when}</p><h3>${what}</h3><p>${text}</p></li>`).join('')}</ol>`;
 }
 
@@ -183,7 +212,7 @@ const USE_CASES = [
 ];
 
 function useCases() {
-  return `<ul class="usecases">${USE_CASES.map(([t, d]) => `<li><strong>${e(t)}</strong><span>${e(d)}</span></li>`).join('')}</ul>`;
+  return `<ul class="usecases">${USE_CASES.map(([t, d], i) => `<li><p class="tile-label">Use case ${String(i + 1).padStart(2, '0')}</p><strong>${e(t)}</strong><span class="ruled">${e(d)}</span></li>`).join('')}</ul>`;
 }
 
 function personCard(p) {
@@ -206,10 +235,9 @@ function postCards(posts) {
 }
 
 function ctaBand() {
-  return `<section class="cta-band"><div class="wrap cta-inner">
-    ${mark('cta-pattern')}
+  return `<section class="cta-band dark-band">${heroArt()}<div class="wrap cta-inner">
     <div><h2>Which process costs you the most time?</h2><p>Tell us in a 30-minute discovery call. You leave with a clear view of what AI can and can't do for it, and a fixed price for a pilot.</p></div>
-    <div class="cta-actions"><a class="btn btn-light" href="/book">Book a discovery call</a><a class="btn btn-ghost-light" href="/contact">Send a message</a></div>
+    <div class="cta-actions"><a class="btn btn-arrow" href="/book">Book a discovery call</a><a class="btn btn-ghost-light" href="/contact">Send a message</a></div>
   </div></section>`;
 }
 
@@ -224,42 +252,44 @@ function home(s, { services, packages, posts }) {
   return layout(s, {
     path: '/',
     body: `
-<section class="hero"><div class="wrap hero-inner">
+<section class="hero dark-band">${heroArt()}<div class="wrap hero-inner">
   <div class="hero-copy">
-    <p class="eyebrow">AI consulting · Lomé, Togo · West Africa</p>
+    ${tag('AI consulting · Lomé, Togo')}
     <h1>${e(s.headline)}</h1>
-    <p class="lede">${e(s.intro)}</p>
-    <div class="hero-actions"><a class="btn" href="/book">Book a discovery call</a><a class="btn btn-ghost" href="/pricing">See pricing</a></div>
+    <p class="lede ruled">${e(s.intro)}</p>
+    <div class="hero-actions"><a class="btn btn-arrow" href="/book">Book a discovery call</a><a class="btn btn-ghost-light" href="/pricing">See pricing</a></div>
   </div>
-  ${mark('bigmark', 'The AMANI mark: two converging lines forming an A')}
 </div>
 <div class="wrap">${heroStats(s.hero_stats)}</div>
+<a class="scroll-cue" href="#what-we-do" aria-label="Scroll to what we do"><span></span><span></span><span></span></a>
 </section>
 
-<section class="section"><div class="wrap">
-  <div class="section-head"><p class="eyebrow">What we do</p><h2>We put AI to work on the jobs that slow your team down.</h2></div>
+<section class="section section-grey" id="what-we-do"><div class="wrap">
+  ${tabTitle('What we do')}
+  <p class="lede section-lede">We put AI to work on the jobs that slow your team down.</p>
   ${serviceCards(services)}
 </div></section>
 
-<section class="section section-tint"><div class="wrap">
-  <div class="section-head"><p class="eyebrow">The two-week pilot</p><h2>Proof before commitment.</h2>
-  <p class="lede">Every client starts with one workflow and a fixed price. In two weeks you see real results on real work, then decide.</p></div>
+<section class="section dark-band timeline-band">${heroArt()}<div class="wrap">
+  ${tag('The two-week pilot')}
+  <h2>Proof before commitment</h2>
+  <p class="lede ruled">Every client starts with one workflow and a fixed price. In two weeks you see real results on real work, then decide.</p>
   ${pilotSteps(false)}
 </div></section>
 
-<section class="section"><div class="wrap split">
-  <div><p class="eyebrow">Where it pays back</p><h2>Typical first workflows</h2>
-  <p class="muted">Examples of what clients usually automate first. We'll recommend the best place to start in your discovery call.</p></div>
+<section class="section section-grey"><div class="wrap">
+  ${tabTitle('Where it pays back')}
+  <p class="lede section-lede">Typical first workflows. We'll recommend the best place to start in your discovery call.</p>
   ${useCases()}
 </div></section>
 
-${packages.length ? `<section class="section section-tint"><div class="wrap">
-  <div class="section-head row"><div><p class="eyebrow">Pricing</p><h2>Clear packages, agreed up front</h2></div><a href="/pricing">Full pricing →</a></div>
+${packages.length ? `<section class="section"><div class="wrap">
+  <div class="section-head row">${tabTitle('Clear packages, agreed up front')}<a class="more" href="/pricing">Full pricing</a></div>
   ${packageCards(packages)}
 </div></section>` : ''}
 
-${posts.length ? `<section class="section"><div class="wrap">
-  <div class="section-head row"><div><p class="eyebrow">Insights</p><h2>Latest notes</h2></div><a href="/insights">All insights →</a></div>
+${posts.length ? `<section class="section section-grey"><div class="wrap">
+  <div class="section-head row">${tabTitle('Insights')}<a class="more" href="/insights">All insights</a></div>
   ${postCards(posts)}
 </div></section>` : ''}
 ${ctaBand()}`,
@@ -342,7 +372,7 @@ function teamIndex(s, team) {
 function teamDetail(s, p, posts) {
   return layout(s, {
     title: p.name, path: `/team/${p.slug}`, description: `${p.name}, ${p.position} at ${s.firm_name}.`,
-    body: `<section class="page-hero"><div class="wrap profile-head">
+    body: `<section class="page-hero dark-band">${heroArt()}<div class="wrap profile-head">
       ${p.photo_url ? `<img class="avatar avatar-lg" src="${e(p.photo_url)}" alt="" width="140" height="140">` : `<span class="avatar avatar-lg avatar-initials" aria-hidden="true">${e(initials(p.name))}</span>`}
       <div><p class="eyebrow">Team</p><h1>${e(p.name)}</h1><p class="lede">${e(p.position)}</p>
       ${p.email ? `<p><a href="mailto:${e(p.email)}">${e(p.email)}</a></p>` : ''}</div>
@@ -371,8 +401,8 @@ function insightDetail(s, p) {
   return layout(s, {
     title: p.title, path: `/insights/${p.slug}`, description: p.excerpt, ogType: 'article',
     body: `<article>
-<section class="page-hero"><div class="wrap narrow">
-  <p class="eyebrow"><a href="/insights">Insights</a></p>
+<section class="page-hero dark-band">${heroArt()}<div class="wrap narrow">
+  <p class="tag"><a href="/insights">Insights</a></p>
   <h1>${e(p.title)}</h1>
   <p class="post-meta"><time datetime="${e(p.published_at)}">${e(formatDate(p.published_at))}</time>${p.author_name ? ` · ${p.author_slug ? `<a href="/team/${e(p.author_slug)}">${e(p.author_name)}</a>` : e(p.author_name)}` : ''}</p>
 </div></section>
