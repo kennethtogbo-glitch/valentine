@@ -21,13 +21,22 @@ This pack puts the website and back office online on one small server, about USD
 
 ## 2. Prepare the server (once)
 
+From your computer, upload the pack:
+
+```bash
+scp amani-partners-deploy-pack.zip root@YOUR_SERVER_IP:/root/
+```
+
+Then on the server:
+
 ```bash
 ssh root@YOUR_SERVER_IP
-apt-get update && apt-get install -y git
-git clone https://github.com/kennethtogbo-glitch/valentine.git /opt/amani    # or upload and unzip the pack into /opt/amani
-cd /opt/amani && git checkout claude/amani-partners-website-backend-lkd46q   # until this branch is merged
-sudo bash deploy/setup-server.sh
+apt-get update && apt-get install -y unzip
+unzip /root/amani-partners-deploy-pack.zip -d /opt && mv /opt/amani-partners /opt/amani
+sudo bash /opt/amani/deploy/setup-server.sh
 ```
+
+(Once the code is on GitHub, you can use `git clone` into `/opt/amani` instead, and `update.sh` will pull new versions.)
 
 ## 3. Configure
 
