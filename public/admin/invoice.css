@@ -1,0 +1,22 @@
+body { margin: 0; background: #eef0ef; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #1e2523; }
+.invoice { max-width: 820px; margin: 2rem auto; background: #fff; padding: 3rem; box-shadow: 0 10px 40px -20px rgba(0,0,0,.3); }
+header { display: flex; justify-content: space-between; gap: 2rem; border-bottom: 3px solid #0f2e2a; padding-bottom: 1.5rem; }
+h1 { font: 600 1.7rem/1.2 Georgia, serif; color: #0f2e2a; margin: 0 0 .5rem; }
+h2 { font: 600 1.4rem/1 Georgia, serif; color: #b8873b; margin: 0 0 .6rem; text-transform: uppercase; letter-spacing: .1em; text-align: right; }
+h3 { font-size: .75rem; text-transform: uppercase; letter-spacing: .12em; color: #66716f; margin: 0 0 .4rem; }
+header p { margin: 0; color: #4b5553; }
+dl { display: grid; grid-template-columns: auto auto; gap: .2rem 1rem; margin: 0; }
+dt { color: #66716f; text-align: right; }
+dd { margin: 0; font-weight: 600; }
+.status-paid { color: #1d7a46; } .status-void { color: #b42318; }
+.bill-to { margin: 1.8rem 0; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: #66716f; border-bottom: 2px solid #e2e6e4; padding: .5rem; }
+td { padding: .6rem .5rem; border-bottom: 1px solid #eef0ef; vertical-align: top; }
+.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+tfoot td { border: 0; text-align: right; padding: .35rem .5rem; }
+tfoot .total td { font-size: 1.1rem; font-weight: 700; border-top: 2px solid #0f2e2a; color: #0f2e2a; }
+.notes { margin-top: 2rem; background: #f5f3ee; padding: 1rem 1.25rem; border-radius: 8px; }
+.notes p { margin: 0; }
+.thanks { margin-top: 2.5rem; color: #66716f; text-align: center; font-family: Georgia, serif; }
+@media print { body { background: #fff; } .invoice { box-shadow: none; margin: 0; max-width: none; padding: 0; } }

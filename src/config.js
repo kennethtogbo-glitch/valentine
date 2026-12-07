@@ -1,0 +1,31 @@
+'use strict';
+const path = require('node:path');
+
+// Minimal .env loader (no dependency): KEY=value lines, # comments.
+try {
+  const fs = require('node:fs');
+  const envFile = path.join(__dirname, '..', '.env');
+  if (fs.existsSync(envFile)) {
+    for (const line of fs.readFileSync(envFile, 'utf8').split(/\r?\n/)) {
+      const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
+      if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
+    }
+  }
+} catch { /* ignore */ }
+
+const env = process.env;
+
+module.exports = {
+  env: env.NODE_ENV || 'development',
+  isProd: env.NODE_ENV === 'production',
+  port: Number(env.PORT) || 3000,
+  host: env.HOST || '0.0.0.0',
+  siteUrl: (env.SITE_URL || 'http://localhost:3000').replace(/\/$/, ''),
+  dbFile: env.DB_FILE || path.join(__dirname, '..', 'data', 'amani.db'),
+  sessionDays: Number(env.SESSION_DAYS) || 7,
+  trustProxy: env.TRUST_PROXY === '1',
+  notifyEmail: env.NOTIFY_EMAIL || 'intake@amanipartners.example',
+  // Seed admin (used only by `npm run seed` when no users exist)
+  seedAdminEmail: env.ADMIN_EMAIL || 'admin@amanipartners.example',
+  seedAdminPassword: env.ADMIN_PASSWORD || '',
+};
