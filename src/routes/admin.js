@@ -1,6 +1,7 @@
 'use strict';
 const express = require('express');
 const db = require('../db');
+const config = require('../config');
 const settings = require('../settings');
 const { resources, LOOKUPS, domainOf } = require('../resources');
 const { validate } = require('../validate');
@@ -140,12 +141,14 @@ router.get('/dashboard', wrap((req, res) => {
       FROM appointments a LEFT JOIN services s ON s.id = a.service_id LEFT JOIN users u ON u.id = a.assigned_to
       WHERE a.status IN ('requested','confirmed') AND a.scheduled_at >= datetime('now','-1 hour')
       ORDER BY a.scheduled_at LIMIT 8`),
-    recentInquiries: all(`SELECT i.id, i.name, i.company, i.status, i.created_at, s.title AS service_title
+    recentInquiries: all(`SELECT i.id, i.name, i.company, i.status, i.source, i.created_at, s.title AS service_title
       FROM inquiries i LEFT JOIN services s ON s.id = i.service_id ORDER BY i.created_at DESC LIMIT 8`),
     myTasks: all(`SELECT t.id, t.title, t.due_on, t.priority, t.status, m.reference AS engagement_reference
       FROM tasks t LEFT JOIN engagements m ON m.id = t.engagement_id
       WHERE t.assigned_to = ? AND t.status != 'done'
       ORDER BY t.due_on IS NULL, t.due_on LIMIT 10`, req.user.id),
+    leadSources: all(`SELECT source, COUNT(*) AS count, SUM(status = 'converted') AS converted
+      FROM inquiries WHERE created_at >= datetime('now','-30 days') GROUP BY source ORDER BY count DESC`),
     inquiriesByMonth: all(`SELECT strftime('%Y-%m', created_at) AS month, COUNT(*) AS count
       FROM inquiries WHERE created_at >= date('now','start of month','-11 months') GROUP BY month ORDER BY month`),
   });
@@ -153,11 +156,23 @@ router.get('/dashboard', wrap((req, res) => {
 
 /* ------------------------------------------------------------ settings */
 
+/** Which outside services are connected. Shows no secrets, only whether each is set. */
+router.get('/integrations', auth.requireRole('admin'), wrap((req, res) => {
+  const s = settings.getAll();
+  res.json({
+    leads_webhook: { configured: Boolean(config.leadsApiKey), url: `${config.siteUrl}/api/leads` },
+    hubspot: { configured: Boolean(config.hubspotToken) },
+    email: { configured: Boolean(config.smtp), from: config.mailFrom },
+    booking: { configured: /^https:\/\/(app\.)?(cal\.com|calendly\.com)\//.test(s.booking_url || ''), url: s.booking_url || null },
+  });
+}));
+
 router.get('/settings', wrap((req, res) => res.json(settings.getAll())));
 router.put('/settings', auth.requireRole('admin'), wrap((req, res) => {
   const body = req.body || {};
   const errors = {};
   if ('firm_name' in body && !String(body.firm_name).trim()) errors.firm_name = 'Required';
+  if ('show_prices' in body && !['yes', 'no'].includes(String(body.show_prices))) errors.show_prices = 'Choose yes or no';
   if (Object.keys(errors).length) throw new HttpError(400, 'Please fix the highlighted fields', errors);
   const out = settings.update(body);
   audit(req, 'settings.update', 'settings', null, { keys: Object.keys(body) });

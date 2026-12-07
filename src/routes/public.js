@@ -8,7 +8,9 @@ const mailer = require('../mailer');
 const hubspot = require('../hubspot');
 const { validate } = require('../validate');
 const { rateLimit } = require('../security');
-const { HttpError, randomToken, escapeHtml, formatDate } = require('../util');
+const { HttpError, randomToken, escapeHtml, formatDate, sha256 } = require('../util');
+const crypto = require('node:crypto');
+const { SOCIAL_SOURCES, LEAD_SOURCES } = require('../resources');
 
 const router = express.Router();
 const plain = db.plain;
@@ -122,7 +124,10 @@ ${urls.map((u) => `  <url><loc>${escapeHtml(config.siteUrl + u.loc)}</loc>${u.la
 const api = express.Router();
 
 api.get('/services', wrap((req, res) => res.json({ rows: publishedServices() })));
-api.get('/packages', wrap((req, res) => res.json({ rows: publishedPackages() })));
+api.get('/packages', wrap((req, res) => {
+  const hide = String(settings.getAll().show_prices || 'yes').toLowerCase() === 'no';
+  res.json({ rows: publishedPackages().map((p) => (hide ? { ...p, price_label: null, price_cents: null } : p)) });
+}));
 api.get('/team', wrap((req, res) => res.json({ rows: publishedTeam() })));
 api.get('/posts', wrap((req, res) => res.json({ rows: all(`${POST_SELECT} ORDER BY p.published_at DESC LIMIT 50`) })));
 api.get('/health', (req, res) => {
@@ -170,10 +175,118 @@ api.post('/inquiries', formLimiter, wrap((req, res) => {
   const s = site();
   mailer.queue(config.notifyEmail, `New inquiry #${id}: ${data.name}${data.company ? ` (${data.company})` : ''}`,
     `${data.name} <${data.email}>${data.phone ? `\nPhone: ${data.phone}` : ''}\nService: ${service ? service.title : 'Not specified'}\nPackage: ${pkg ? pkg.name : 'Not specified'}\n\n${data.message}\n\nReview: ${config.siteUrl}/admin/#/inquiries/${id}`);
-  hubspot.syncContact({ email: data.email, name: data.name, phone: data.phone, company: data.company, source: 'Website inquiry' });
+  hubspot.syncContact({ email: data.email, name: data.name, phone: data.phone, company: data.company, source: 'Website inquiry', lead: true });
   mailer.queue(data.email, `We've received your message — ${s.firm_name}`,
     `Dear ${data.name},\n\nThank you for contacting ${s.firm_name}. We will reply within two working days.\n\nIf you would rather talk now, book a 30-minute discovery call: ${s.booking_url || config.siteUrl + '/book'}\n\nKind regards,\n${s.firm_name}\n${s.phone}`);
   res.status(201).json({ ok: true, id });
+}));
+
+/* ------------------------------------------------- social media leads */
+/**
+ * POST /api/leads — for automation tools (Make, Zapier, n8n) that forward leads from Facebook and
+ * Instagram lead ads, LinkedIn lead-gen forms, TikTok lead forms or a WhatsApp/Messenger bot.
+ * Authenticated with LEADS_API_KEY (header `Authorization: Bearer <key>` or `X-Api-Key: <key>`).
+ * Accepts flat JSON with common field names, or Meta's `field_data` array. Retries are safe:
+ * the same `lead_id` from the same platform is stored once.
+ */
+const leadLimiter = rateLimit({ windowMs: 60 * 60_000, max: 600, message: 'Too many leads from this address.' });
+router.leadLimiter = leadLimiter;
+
+const SOURCE_ALIASES = [
+  [/^(fb|meta|facebook)/, 'facebook'], [/^(ig|insta)/, 'instagram'], [/^(li|linkedin)/, 'linkedin'],
+  [/^(tt|tiktok)/, 'tiktok'], [/^(wa|whatsapp)/, 'whatsapp'], [/^(x|twitter)$/, 'x'], [/^(yt|youtube)/, 'youtube'],
+];
+function leadSource(v) {
+  const s = String(v || '').trim().toLowerCase();
+  if (LEAD_SOURCES.includes(s)) return s;
+  for (const [re, name] of SOURCE_ALIASES) if (re.test(s)) return name;
+  return 'social';
+}
+
+function leadKeyOk(req) {
+  if (!config.leadsApiKey) return false;
+  const auth = req.get('authorization') || '';
+  const given = auth.startsWith('Bearer ') ? auth.slice(7).trim() : (req.get('x-api-key') || '').trim();
+  if (!given) return false;
+  // Compare digests so the comparison takes the same time whatever the input length.
+  return crypto.timingSafeEqual(Buffer.from(sha256(given), 'hex'), Buffer.from(sha256(config.leadsApiKey), 'hex'));
+}
+
+function flattenLead(body) {
+  const out = {};
+  const add = (k, v) => {
+    const key = String(k).trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+    if (v === undefined || v === null || typeof v === 'object') return;
+    if (key && out[key] === undefined && String(v).trim() !== '') out[key] = String(v).trim();
+  };
+  for (const [k, v] of Object.entries(body || {})) {
+    if (k === 'field_data' && Array.isArray(v)) v.forEach((f) => f && add(f.name, Array.isArray(f.values) ? f.values[0] : f.value));
+    else if ((k === 'answers' || k === 'fields') && v && typeof v === 'object' && !Array.isArray(v)) Object.entries(v).forEach(([a, b]) => add(a, b));
+    else add(k, v);
+  }
+  return out;
+}
+const pick = (o, ...keys) => { for (const k of keys) if (o[k]) return o[k]; return undefined; };
+
+api.post('/leads', leadLimiter, wrap((req, res) => {
+  if (!config.leadsApiKey) throw new HttpError(503, 'Lead import is not configured on this server');
+  if (!leadKeyOk(req)) throw new HttpError(401, 'Invalid or missing API key');
+  const f = flattenLead(req.body);
+  const first = pick(f, 'first_name', 'firstname', 'given_name');
+  const last = pick(f, 'last_name', 'lastname', 'family_name', 'surname');
+  const raw = {
+    name: pick(f, 'full_name', 'name', 'fullname', 'contact_name') || [first, last].filter(Boolean).join(' ') || undefined,
+    email: pick(f, 'email', 'email_address', 'work_email', 'e_mail'),
+    phone: pick(f, 'phone', 'phone_number', 'mobile', 'mobile_number', 'whatsapp', 'whatsapp_number', 'telephone'),
+    company: pick(f, 'company', 'company_name', 'organisation', 'organization', 'business_name', 'entreprise'),
+    message: pick(f, 'message', 'comments', 'comment', 'question', 'notes', 'what_do_you_want_to_automate', 'need', 'besoin'),
+    campaign: pick(f, 'campaign', 'campaign_name', 'ad_name', 'adset_name', 'form_name', 'utm_campaign'),
+  };
+  if (raw.email) raw.email = raw.email.toLowerCase();
+  const { data, errors, ok } = validate({
+    name: { type: 'string', max: 120, label: 'Name' },
+    email: { type: 'email', label: 'Email' },
+    phone: { type: 'phone', label: 'Phone' },
+    company: { type: 'string', max: 160, label: 'Company' },
+    message: { type: 'text', max: 5000, label: 'Message' },
+    campaign: { type: 'string', max: 160, label: 'Campaign' },
+  }, raw);
+  if (!ok) throw new HttpError(400, 'Invalid lead', errors);
+  if (!data.email && !data.phone) throw new HttpError(400, 'A lead needs an email or a phone number', { email: 'Email or phone required' });
+  const source = leadSource(pick(f, 'source', 'platform', 'channel', 'utm_source'));
+  const externalId = (pick(f, 'lead_id', 'leadgen_id', 'external_id', 'id') || '').slice(0, 120) || null;
+  const name = data.name || (data.email ? data.email.split('@')[0] : 'Lead') ;
+  const d = db.get();
+
+  // Retries of the same lead, or the same person again within 7 days, are not stored twice.
+  const existing = (externalId && one('SELECT id FROM inquiries WHERE source = ? AND external_id = ?', source, externalId))
+    || one(`SELECT id FROM inquiries WHERE created_at >= datetime('now', '-7 days') AND ((? IS NOT NULL AND email = ?) OR (? IS NOT NULL AND phone = ?)) ORDER BY id DESC LIMIT 1`,
+      data.email ?? null, data.email ?? null, data.phone ?? null, data.phone ?? null);
+  if (existing) {
+    if (!externalId || !one('SELECT 1 AS x FROM inquiries WHERE id = ? AND external_id = ?', existing.id, externalId)) {
+      d.prepare('INSERT INTO notes (entity_type, entity_id, body) VALUES (?, ?, ?)').run('inquiries', existing.id,
+        `Same person came in again via ${source}${data.campaign ? ` (${data.campaign})` : ''}.${data.message ? `\n\n${data.message}` : ''}`);
+    }
+    return res.status(200).json({ ok: true, id: existing.id, duplicate: true });
+  }
+
+  const r = d.prepare(`INSERT INTO inquiries (name, email, phone, company, message, source, campaign, external_id)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).run(name, data.email ?? null, data.phone ?? null, data.company ?? null, data.message ?? '', source, data.campaign ?? null, externalId);
+  const id = Number(r.lastInsertRowid);
+
+  // A lead from someone already on the outreach list means they replied.
+  if (data.email) {
+    d.prepare(`UPDATE prospects SET stage = 'replied', updated_at = datetime('now') WHERE email = ? AND stage IN ('new','queued','contacted')`).run(data.email);
+  }
+  mailer.queue(config.notifyEmail, `New ${source} lead #${id}: ${name}${data.company ? ` (${data.company})` : ''}`,
+    `${name}${data.email ? ` <${data.email}>` : ''}${data.phone ? `\nPhone: ${data.phone}` : ''}${data.company ? `\nCompany: ${data.company}` : ''}\nSource: ${source}${data.campaign ? ` · ${data.campaign}` : ''}\n\n${data.message || '(no message)'}\n\nReply fast: leads from social media go cold within hours.\nReview: ${config.siteUrl}/admin/#/inquiries/${id}`);
+  if (data.email) {
+    const s = site();
+    mailer.queue(data.email, `Thank you for your interest — ${s.firm_name}`,
+      `Hello ${name},\n\nThank you for getting in touch with ${s.firm_name}. We will contact you within one working day.\n\nIf you would like to talk sooner, book a 30-minute discovery call: ${s.booking_url || config.siteUrl + '/book'}\n\nKind regards,\n${s.firm_name}\n${s.phone}`);
+  }
+  hubspot.syncContact({ email: data.email, name, phone: data.phone, company: data.company, source: `Lead (${source})`, lead: true });
+  res.status(201).json({ ok: true, id, source });
 }));
 
 api.post('/appointments', formLimiter, wrap((req, res) => {

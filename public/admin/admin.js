@@ -88,7 +88,8 @@
     return map[key] || humanize(key);
   }
   var BADGE_KEYS = ['status', 'stage', 'tier', 'priority', 'mode', 'kind', 'billing_type', 'source', 'role'];
-  function badge(v) { return h('span', { class: 'badge ' + v }, String(v).replace(/_/g, ' ')); }
+  var PROPER = { linkedin: 'LinkedIn', tiktok: 'TikTok', whatsapp: 'WhatsApp', youtube: 'YouTube', x: 'X' };
+  function badge(v) { return h('span', { class: 'badge ' + v + (PROPER[v] ? ' proper' : '') }, PROPER[v] || String(v).replace(/_/g, ' ')); }
   function cell(key, row) {
     var v = row[key];
     if (key === 'status' && row.is_overdue) return badge('overdue');
@@ -295,6 +296,11 @@
       // Inquiries per month
       var months = []; var now = new Date();
       for (var i = 11; i >= 0; i--) { var m = new Date(now.getFullYear(), now.getMonth() - i, 1); months.push(m.getFullYear() + '-' + String(m.getMonth() + 1).padStart(2, '0')); }
+      var maxSrc = Math.max.apply(null, d.leadSources.map(function (r) { return r.count; }).concat([1]));
+      var sources = d.leadSources.length ? h('div', { class: 'funnel' }, d.leadSources.map(function (r) {
+        var fill = h('div', { class: 'funnel-fill' }); fill.style.width = (r.count / maxSrc * 100) + '%';
+        return h('a', { class: 'funnel-row', href: '#/inquiries?source=' + r.source, title: r.converted + ' converted' }, badge(r.source), h('div', { class: 'funnel-track' }, fill), h('strong', null, String(r.count)));
+      })) : h('p', { class: 'muted small' }, 'No leads in the last 30 days yet.');
       var byMonth = {}; d.inquiriesByMonth.forEach(function (r) { byMonth[r.month] = r.count; });
       var maxM = Math.max.apply(null, months.map(function (m) { return byMonth[m] || 0; }).concat([1]));
       var bars = h('div', { class: 'bars', role: 'img', 'aria-label': 'Inquiries per month for the last 12 months' }, months.map(function (m) {
@@ -316,13 +322,14 @@
           })),
         h('section', { class: 'card' }, h('h2', null, 'Recent inquiries'),
           list(d.recentInquiries, 'No inquiries yet.', function (q) {
-            return h('li', null, h('div', null, h('a', { href: '#/inquiries/' + q.id }, q.name + (q.company ? ' — ' + q.company : '')), h('div', { class: 'small muted' }, fmtDateTime(q.created_at) + (q.service_title ? ' · ' + q.service_title : ''))), badge(q.status));
+            return h('li', null, h('div', null, h('a', { href: '#/inquiries/' + q.id }, q.name + (q.company ? ' — ' + q.company : '')), h('div', { class: 'small muted' }, fmtDateTime(q.created_at) + ' · ' + (PROPER[q.source] || q.source) + (q.service_title ? ' · ' + q.service_title : ''))), badge(q.status));
           })),
         h('section', { class: 'card' }, h('h2', null, 'My tasks'),
           list(d.myTasks, 'You are all caught up.', function (t) {
             var overdue = t.due_on && t.due_on < new Date().toISOString().slice(0, 10);
             return h('li', null, h('div', null, h('a', { href: '#/tasks/' + t.id }, t.title), h('div', { class: 'small muted' }, (t.engagement_reference || 'No engagement') + (t.due_on ? ' · due ' + fmtDate(t.due_on) : ''))), badge(overdue ? 'overdue' : t.priority));
           })),
+        h('section', { class: 'card' }, h('h2', null, 'Leads by source (30 days)'), sources),
         h('section', { class: 'card' }, h('h2', null, 'Inquiry pipeline'), funnel),
         h('section', { class: 'card' }, h('h2', null, 'Inquiries per month'), bars)
       ));
@@ -903,6 +910,7 @@
   var SETTINGS_FIELDS = [
     ['firm_name', 'Firm name'], ['tagline', 'Tagline'], ['headline', 'Home page headline'], ['intro', 'Introduction (home page)', 'text'],
     ['about', 'About page (Markdown)', 'text'], ['hero_stats', 'Home page figures (one per line: value|label)', 'text'],
+    ['show_prices', 'Show prices on the website', 'yesno'],
     ['booking_url', 'Cal.com or Calendly booking link (embedded on /book)'], ['email', 'Public email'], ['phone', 'Phone'], ['whatsapp', 'WhatsApp number'],
     ['address', 'Address', 'text'], ['office_hours', 'Office hours'], ['default_currency', 'Default currency (USD, XOF, GHS, NGN, EUR)'],
     ['linkedin_url', 'LinkedIn URL'], ['instagram_url', 'Instagram URL'], ['facebook_url', 'Facebook URL'],
@@ -915,7 +923,10 @@
     api('GET', '/settings').then(function (s) {
       var inputs = {};
       var grid = h('div', { class: 'form-grid' }, SETTINGS_FIELDS.map(function (f) {
-        var input = f[2] === 'text' ? h('textarea', { id: 's-' + f[0], rows: f[0] === 'about' ? 8 : 3, value: s[f[0]] || '' }) : h('input', { id: 's-' + f[0], value: s[f[0]] || '' });
+        var input = f[2] === 'text' ? h('textarea', { id: 's-' + f[0], rows: f[0] === 'about' ? 8 : 3, value: s[f[0]] || '' })
+          : f[2] === 'yesno' ? h('select', { id: 's-' + f[0] }, h('option', { value: 'yes' }, 'Yes: show package prices'), h('option', { value: 'no' }, 'No: show "Fixed price, quoted after a call"'))
+          : h('input', { id: 's-' + f[0], value: s[f[0]] || '' });
+        if (f[2] === 'yesno') input.value = s[f[0]] === 'no' ? 'no' : 'yes';
         input.disabled = !isAdmin;
         inputs[f[0]] = input;
         return h('div', { class: 'f' + (f[2] === 'text' ? ' wide' : '') }, h('label', { for: input.id }, f[1]), input);
@@ -927,7 +938,34 @@
         api('PUT', '/settings', body).then(function (r) { S.currency = r.default_currency || S.currency; toast('Settings saved'); }).catch(fail);
       });
       append(v, form);
+      if (isAdmin) append(v, integrationsPanel());
     }).catch(fail);
+  }
+
+  function integrationsPanel() {
+    var box = h('section', { class: 'card integrations' }, h('h2', null, 'Connections'), h('p', { class: 'muted small' }, 'Keys are set on the server (.env file), never here. This only shows whether each one is connected.'));
+    api('GET', '/integrations').then(function (r) {
+      var row = function (name, ok, detail) {
+        return h('div', { class: 'int-row' }, h('span', { class: 'badge ' + (ok ? 'active' : 'overdue') }, ok ? 'Connected' : 'Not set'), h('strong', null, name), h('span', { class: 'muted small' }, detail));
+      };
+      var url = h('code', null, r.leads_webhook.url);
+      var copy = h('button', { class: 'btn small', type: 'button', onclick: function () {
+        navigator.clipboard.writeText(r.leads_webhook.url).then(function () { toast('Webhook address copied'); }, function () { toast(r.leads_webhook.url); });
+      } }, 'Copy');
+      append(box,
+        row('Social media leads', r.leads_webhook.configured, r.leads_webhook.configured ? 'Your automation posts leads here:' : 'Set LEADS_API_KEY (24+ characters) to switch on the lead webhook.'),
+        h('div', { class: 'int-url' }, url, copy),
+        h('details', { class: 'small' }, h('summary', null, 'How to connect Facebook, Instagram, LinkedIn or TikTok lead forms'),
+          h('ol', null,
+            h('li', null, 'In Make, Zapier or n8n, start from the platform\'s "New lead" trigger (for example Facebook Lead Ads → New lead).'),
+            h('li', null, 'Add an HTTP action: POST to the address above, with header Authorization: Bearer <your LEADS_API_KEY>, body type JSON.'),
+            h('li', null, 'Send: full_name, email, phone, company, message, source (facebook, instagram, linkedin, tiktok, whatsapp), campaign, lead_id. Other names such as first_name/last_name, phone_number or Meta\'s field_data also work.'),
+            h('li', null, 'Each lead appears in Inquiries with its source, the team gets an email alert, and the contact is copied to HubSpot as a new lead.'))),
+        row('HubSpot CRM', r.hubspot.configured, r.hubspot.configured ? 'Website and social leads are copied to HubSpot.' : 'Set HUBSPOT_TOKEN to copy leads into HubSpot.'),
+        row('Email sending', r.email.configured, r.email.configured ? 'Sending as ' + r.email.from : 'Set SMTP_HOST, SMTP_USER and SMTP_PASS (Google Workspace). Until then, emails wait in the Outbox.'),
+        row('Cal.com booking page', r.booking.configured, r.booking.configured ? r.booking.url : 'Paste your Cal.com link in the booking field above.'));
+    }).catch(function (err) { append(box, h('p', { class: 'error' }, err.message)); });
+    return box;
   }
 
   /* -------------------------------------------------------------- account */

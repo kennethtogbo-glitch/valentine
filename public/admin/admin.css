@@ -181,3 +181,18 @@ td.sel input, th.sel input { width: auto; }
 .badge.lost, .badge.not_interested, .badge.bounced { background: #f0f0f0; color: #6b6b6b; }
 .badge.B { background: #e8f0fb; color: var(--info); }
 h1 .badge { font-family: var(--sans); vertical-align: middle; }
+
+/* connections panel */
+.integrations { margin-top: 1rem; display: grid; gap: .6rem; }
+.int-row { display: grid; grid-template-columns: 96px 180px 1fr; gap: .8rem; align-items: center; padding: .5rem 0; border-top: 1px solid var(--line); }
+.int-row .badge { justify-self: start; }
+.int-url { display: flex; gap: .5rem; align-items: center; margin: -.2rem 0 .2rem; padding-left: calc(96px + .8rem); }
+.int-url code { background: #f3f4f7; padding: .3rem .55rem; border-radius: 6px; font-size: .85rem; word-break: break-all; }
+.integrations details { padding-left: calc(96px + .8rem); }
+.integrations details ol { padding-left: 1.2rem; margin: .5rem 0; display: grid; gap: .3rem; }
+.badge.facebook { background: #e7eefb; color: #1f4fb0; } .badge.instagram { background: #fbe9f1; color: #a3245c; }
+.badge.linkedin { background: #e5f0f8; color: #0b5a8f; } .badge.tiktok { background: #eceff3; color: #1b2030; }
+.badge.whatsapp { background: #e4f5ea; color: #16723f; } .badge.website { background: #f5eedd; color: #7a5f1c; }
+@media (max-width: 760px) { .int-row { grid-template-columns: 1fr; gap: .2rem; } .int-url, .integrations details { padding-left: 0; } }
+.int-row .badge { text-transform: none; }
+.badge.proper { text-transform: none; }

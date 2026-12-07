@@ -3,3 +3,7 @@ data
 .env
 .git
 tests
+preview
+deploy
+dist
+*.md

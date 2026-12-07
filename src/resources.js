@@ -8,6 +8,9 @@ const db = require('./db');
 const { slugify, randomToken, HttpError } = require('./util');
 
 const ROLES_ALL = ['admin', 'staff'];
+// Where a lead came from. Social platforms are listed one by one so the dashboard can compare them.
+const SOCIAL_SOURCES = ['facebook', 'instagram', 'linkedin', 'tiktok', 'whatsapp', 'x', 'youtube', 'social'];
+const LEAD_SOURCES = ['website', ...SOCIAL_SOURCES, 'outreach', 'referral', 'event', 'other'];
 const PROSPECT_STAGES = ['new', 'queued', 'contacted', 'replied', 'call_booked', 'proposal', 'won', 'lost', 'not_interested', 'bounced', 'unsubscribed'];
 
 function domainOf(website, email) {
@@ -52,22 +55,25 @@ const resources = {
     label: 'Inquiries', singular: 'Inquiry', group: 'Pipeline',
     fields: {
       name: { type: 'string', required: true, max: 120, label: 'Name' },
-      email: { type: 'email', required: true, label: 'Email' },
-      phone: { type: 'phone', label: 'Phone' },
+      email: { type: 'email', label: 'Email' },
+      phone: { type: 'phone', label: 'Phone / WhatsApp' },
       company: { type: 'string', max: 160, label: 'Organisation' },
       service_id: { type: 'ref', ref: 'services', label: 'Service' },
       package_id: { type: 'ref', ref: 'packages', label: 'Package' },
-      message: { type: 'text', required: true, max: 5000, label: 'Message' },
-      source: { type: 'enum', values: ['website', 'outreach', 'referral', 'linkedin', 'social', 'event', 'other'], default: 'website', label: 'Source' },
+      message: { type: 'text', max: 5000, label: 'Message' },
+      source: { type: 'enum', values: LEAD_SOURCES, default: 'website', label: 'Source' },
+      campaign: { type: 'string', max: 160, label: 'Campaign / ad / form' },
       status: { type: 'enum', values: ['new', 'contacted', 'qualified', 'converted', 'closed'], default: 'new', label: 'Status' },
       assigned_to: { type: 'ref', ref: 'users', label: 'Assigned to' },
       client_id: { type: 'ref', ref: 'clients', label: 'Client' },
     },
     select: `s.title AS service_title, pk.name AS package_name, u.name AS assigned_name, c.name AS client_name`,
     joins: `LEFT JOIN services s ON s.id = t.service_id LEFT JOIN packages pk ON pk.id = t.package_id LEFT JOIN users u ON u.id = t.assigned_to LEFT JOIN clients c ON c.id = t.client_id`,
-    columns: ['name', 'company', 'service_title', 'package_name', 'status', 'assigned_name', 'created_at'],
-    search: ['t.name', 't.email', 't.company', 't.message'],
-    filters: ['status', 'assigned_to', 'service_id', 'package_id', 'source'],
+    columns: ['name', 'company', 'source', 'campaign', 'package_name', 'status', 'assigned_name', 'created_at'],
+    search: ['t.name', 't.email', 't.phone', 't.company', 't.message', 't.campaign'],
+    filters: ['status', 'source', 'campaign', 'assigned_to', 'package_id'],
+    beforeCreate(data) { if (!data.email && !data.phone) throw new HttpError(400, 'Add an email or a phone number', { email: 'Email or phone required' }); },
+    beforeUpdate(data, existing) { const v = (k) => (k in data ? data[k] : existing[k]); if (!v('email') && !v('phone')) throw new HttpError(400, 'Add an email or a phone number', { email: 'Email or phone required' }); },
     dateField: 'created_at',
     order: 't.created_at DESC',
     display: 'name',
@@ -491,4 +497,4 @@ const LOOKUPS = {
   invoices: 'SELECT id, number AS label FROM invoices ORDER BY id DESC',
 };
 
-module.exports = { resources, LOOKUPS, nextSequence, domainOf, addDays, PROSPECT_STAGES };
+module.exports = { resources, LOOKUPS, nextSequence, domainOf, addDays, PROSPECT_STAGES, LEAD_SOURCES, SOCIAL_SOURCES };

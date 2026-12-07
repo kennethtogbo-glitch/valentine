@@ -15,6 +15,8 @@ const DEFAULTS = {
   // A Cal.com (or Calendly) booking link; when set, the booking page embeds it.
   booking_url: '',
   default_currency: 'USD',
+  // yes = show package prices on the website; no = show "Fixed price, quoted after a call" instead.
+  show_prices: 'yes',
   linkedin_url: 'https://www.linkedin.com/company/amani-partners',
   instagram_url: 'https://www.instagram.com/amanipartners',
   facebook_url: 'https://www.facebook.com/amanipartners',

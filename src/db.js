@@ -113,13 +113,15 @@ CREATE TABLE IF NOT EXISTS posts (
 CREATE TABLE IF NOT EXISTS inquiries (
   id INTEGER PRIMARY KEY,
   name TEXT NOT NULL,
-  email TEXT NOT NULL,
+  email TEXT,
   phone TEXT,
   company TEXT,
   service_id INTEGER REFERENCES services(id) ON DELETE SET NULL,
   package_id INTEGER REFERENCES packages(id) ON DELETE SET NULL,
-  message TEXT NOT NULL,
+  message TEXT NOT NULL DEFAULT '',
   source TEXT NOT NULL DEFAULT 'website',
+  campaign TEXT,
+  external_id TEXT,
   status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new','contacted','qualified','converted','closed')),
   assigned_to INTEGER REFERENCES users(id) ON DELETE SET NULL,
   client_id INTEGER REFERENCES clients(id) ON DELETE SET NULL,
@@ -278,6 +280,8 @@ CREATE TABLE IF NOT EXISTS audit_log (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE UNIQUE INDEX IF NOT EXISTS idx_inquiries_external ON inquiries(source, external_id) WHERE external_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_inquiries_email ON inquiries(email);
 CREATE INDEX IF NOT EXISTS idx_inquiries_status ON inquiries(status, created_at);
 CREATE INDEX IF NOT EXISTS idx_appointments_when ON appointments(scheduled_at);
 CREATE INDEX IF NOT EXISTS idx_prospects_stage ON prospects(stage, tier);

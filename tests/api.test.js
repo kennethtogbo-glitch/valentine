@@ -1,6 +1,7 @@
 'use strict';
 process.env.DB_FILE = ':memory:';
 process.env.NODE_ENV = 'test';
+process.env.LEADS_API_KEY = 'test-leads-key-0123456789abcdef';
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
@@ -27,7 +28,7 @@ before(async () => {
 
 after(() => { server.close(); db.close(); });
 
-function resetLimits() { publicRoutes.pages.formLimiter.reset(); adminRoutes.loginLimiter.reset(); }
+function resetLimits() { publicRoutes.pages.formLimiter.reset(); publicRoutes.pages.leadLimiter.reset(); adminRoutes.loginLimiter.reset(); }
 
 async function req(method, path, { body, cookie, headers = {} } = {}) {
   const res = await fetch(base + path, {
@@ -86,6 +87,59 @@ test('contact form validates, stores the inquiry and queues emails', async () =>
   r = await req('POST', '/api/inquiries', { body: { name: 'Bot', email: 'b@b.co', message: 'spam spam spam', consent: true, website: 'http://spam' } });
   assert.equal(r.status, 201);
   assert.equal(db.get().prepare('SELECT COUNT(*) n FROM inquiries').get().n, before);
+});
+
+test('social media leads: webhook auth, field mapping, dedupe and prospect match', async () => {
+  const key = { Authorization: 'Bearer test-leads-key-0123456789abcdef' };
+  const lead = { full_name: 'Afi Lead', email: 'Afi.Lead@Example.com', phone_number: '+228 90 11 22 33', company_name: 'Lead Co', platform: 'fb', campaign_name: 'Lead ad FR', lead_id: 'L-1' };
+  assert.equal((await req('POST', '/api/leads', { body: lead })).status, 401);
+  assert.equal((await req('POST', '/api/leads', { body: lead, headers: { Authorization: 'Bearer wrong' } })).status, 401);
+
+  let r = await req('POST', '/api/leads', { body: lead, headers: key });
+  assert.equal(r.status, 201, JSON.stringify(r.data));
+  assert.equal(r.data.source, 'facebook');
+  const row = db.get().prepare('SELECT * FROM inquiries WHERE id = ?').get(r.data.id);
+  assert.equal(row.email, 'afi.lead@example.com');
+  assert.equal(row.company, 'Lead Co');
+  assert.equal(row.campaign, 'Lead ad FR');
+  assert.ok(db.get().prepare("SELECT 1 FROM outbox WHERE subject LIKE 'New facebook lead%'").get());
+
+  // A retry of the same lead is not stored twice
+  r = await req('POST', '/api/leads', { body: lead, headers: key });
+  assert.equal(r.status, 200);
+  assert.equal(r.data.duplicate, true);
+
+  // Meta field_data format, phone only, Instagram
+  r = await req('POST', '/api/leads', { headers: { 'X-Api-Key': 'test-leads-key-0123456789abcdef' }, body: {
+    leadgen_id: 'IG-9', platform: 'instagram', field_data: [{ name: 'first_name', values: ['Yao'] }, { name: 'last_name', values: ['Test'] }, { name: 'phone_number', values: ['+228 91 00 00 00'] }] } });
+  assert.equal(r.status, 201, JSON.stringify(r.data));
+  const ig = db.get().prepare('SELECT * FROM inquiries WHERE id = ?').get(r.data.id);
+  assert.equal(ig.name, 'Yao Test');
+  assert.equal(ig.source, 'instagram');
+  assert.equal(ig.email, null);
+
+  // Needs an email or a phone
+  assert.equal((await req('POST', '/api/leads', { headers: key, body: { full_name: 'Nobody' } })).status, 400);
+
+  // Someone on the outreach list who comes in through social media is marked as replied
+  db.get().prepare("INSERT INTO prospects (company, email, stage) VALUES ('Outreach Co', 'ceo@outreach-co.example', 'contacted')").run();
+  r = await req('POST', '/api/leads', { headers: key, body: { name: 'CEO', email: 'ceo@outreach-co.example', source: 'linkedin' } });
+  assert.equal(r.status, 201);
+  assert.equal(db.get().prepare("SELECT stage FROM prospects WHERE email = 'ceo@outreach-co.example'").get().stage, 'replied');
+});
+
+test('prices can be hidden from the website', async () => {
+  const admin = await login('admin@test.io', 'admin-password-1');
+  assert.equal((await req('PUT', '/api/admin/settings', { cookie: admin, body: { show_prices: 'maybe' } })).status, 400);
+  assert.equal((await req('PUT', '/api/admin/settings', { cookie: admin, body: { show_prices: 'no' } })).status, 200);
+  let page = (await req('GET', '/pricing')).data;
+  assert.doesNotMatch(page, /USD 1,500/);
+  assert.match(page, /Fixed price, quoted after a call/);
+  assert.equal((await req('GET', '/api/packages')).data.rows[0].price_cents, null);
+  await req('PUT', '/api/admin/settings', { cookie: admin, body: { show_prices: 'yes' } });
+  assert.match((await req('GET', '/pricing')).data, /USD 1,500/);
+  const integ = await req('GET', '/api/admin/integrations', { cookie: admin });
+  assert.equal(integ.data.leads_webhook.configured, true);
 });
 
 test('booking requires a future time', async () => {

@@ -12,7 +12,7 @@ The website and back office for AMANI & Partners (Lomé, Togo). The firm sells A
 |---|---|
 | **Dashboard** | Progress toward the launch goal of **3 paying clients**. Also: prospects contacted this week, follow-ups due, the outreach funnel, discovery calls, active engagements, your tasks and money still owed to you |
 | **Outreach list** | Import the cold-outreach list from CSV (thousands of rows, English or French headers, comma or semicolon). Duplicates are skipped by email or company domain. Tier companies A/B/C, tag campaigns and track each company's stage (new → contacted → replied → call booked → proposal → won/lost). Select many rows to update them at once. One click turns a won prospect into a client with a pilot engagement |
-| **Pipeline** | Website inquiries and discovery-call requests (confirm, complete, cancel). An inquiry converts into a client and an engagement |
+| **Pipeline** | Website inquiries, **social media leads** (Facebook, Instagram, LinkedIn, TikTok and WhatsApp, sent by your automation tool) and discovery-call requests. Each lead shows its source and campaign, and the dashboard compares leads by source. An inquiry converts into a client and an engagement |
 | **Delivery** | Clients, engagements (references like `AMN-2026-0001`; a pilot's end date is set 14 days after it starts), tasks and internal notes |
 | **Billing** | Invoice an engagement's agreed price, either 50% at kickoff and 50% at hand-over or 100% at once. You can also invoice unbilled time for hourly work. Each invoice carries a payment link (Stripe or mobile money) and has a printable/PDF version |
 | **Website CMS** | Edit packages and prices, services, people, insights (Markdown) and site settings without touching code |
@@ -56,6 +56,12 @@ Run the tests with `npm test`.
   3. The printable invoice then shows a "Pay online" link, and *Copy payment link* in the back office puts it on your clipboard for email or WhatsApp.
   4. When the money arrives, mark the invoice paid and record the payment reference.
   Paystack can use the same field later.
+- **Social media leads:**
+  1. Set `LEADS_API_KEY` (24+ characters).
+  2. In Make, Zapier or n8n, add an HTTP step that POSTs each new lead to `/api/leads` with `Authorization: Bearer <key>`.
+  - Leads land in *Inquiries* with their source. The team gets an alert, the lead gets a thank-you email, and the contact goes to HubSpot as a new lead. Someone already on your outreach list moves to *replied*.
+  - Field names and step-by-step setup are in [deploy/README.md](deploy/README.md) and under *Site settings → Connections*.
+- **Prices on the website:** *Site settings → Show prices* switches between real prices and "Fixed price, quoted after a call".
 - **Cold outreach:** export your list (from Apollo, a directory or a spreadsheet) as CSV with at least a company column, then use *Outreach list → Import CSV*.
   - Recognised headers include company/entreprise, website/site web, sector/secteur, country/pays, city/ville, contact/nom, title/poste, email, phone/téléphone, linkedin and tier.
   - Send the emails from your outreach tool. Then set each prospect's stage here, or select many and update them at once, so the dashboard funnel stays accurate.
@@ -72,6 +78,8 @@ Run the tests with `npm test`.
 - Admin-only actions: changing the website, settings and users, deleting records, and viewing the audit log.
 
 ## Deploying
+
+Everything needed is in [`deploy/`](deploy/): a step-by-step guide, a launch checklist ([deploy/CHECKLIST.md](deploy/CHECKLIST.md)), a Docker + Caddy (automatic HTTPS) setup, server setup, backups and updates. The short version:
 
 ```bash
 docker build -t amani-partners .

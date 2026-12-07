@@ -1,0 +1,119 @@
+# Launch checklist: AMANI & Partners
+
+Work through the sections in order. Items marked ★ block the launch; the rest can follow in the first weeks.
+
+## 1. Company and legal
+
+- [ ] ★ Register the Togo SARL at the CFE in Lomé, and get your tax number (NIF) from the OTR
+- [ ] ★ Open a business bank account in the company's name
+- [ ] Open mobile money merchant accounts: T-Money (Togocom) and Flooz (Moov Africa)
+- [ ] ★ Prepare three contract templates:
+  - a pilot agreement (scope, success measure, fixed price, 50/50 payment);
+  - an NDA;
+  - a data processing agreement
+- [ ] ★ Have the website's privacy notice reviewed locally. Check whether you must declare your data processing to Togo's personal-data protection authority
+- [ ] Check that your cold outreach complies with data and email rules in each target country (Togo, Ghana, Nigeria)
+- [ ] Later: set up the Delaware holding company (Stripe Atlas does this and opens Stripe at the same time)
+
+## 2. Domain and email
+
+- [ ] ★ Buy the domain (amanipartners.com, or the closest one available)
+- [ ] ★ Set up Google Workspace on that domain. Create `hello@`, plus one mailbox per person
+- [ ] ★ Add the email security records in DNS. Google Workspace shows the exact values:
+  - SPF
+  - DKIM (switch it on in the Google Admin console)
+  - DMARC
+- [ ] ★ Create an app password for `hello@`. The website uses it to send emails (SMTP_PASS)
+- [ ] **Cold outreach domain:** buy a second domain for cold emails (for example amani-partners.com), with its own mailboxes. This protects the main domain's reputation if emails are marked as spam
+- [ ] Warm up the outreach mailboxes for 2–3 weeks before sending volume. Keep each mailbox to about 30–50 emails a day
+
+## 3. Server and website
+
+- [ ] ★ Rent a small VPS: Ubuntu 24.04, 1–2 GB of RAM, about USD 5–10 a month
+- [ ] ★ Point DNS at it: an A record for `@` and for `www`, both set to the server's IP
+- [ ] ★ Run `setup-server.sh`, fill in `.env`, then run `docker compose up -d --build` (see README.md)
+- [ ] ★ Open https://amanipartners.com and check the padlock shows
+- [ ] ★ Sign in at `/admin/` and change the admin password. Add your team under **Users**
+- [ ] ★ Run a backup (`bash backup.sh`) and test a restore once
+- [ ] Set up an uptime monitor (UptimeRobot's free plan) on `https://amanipartners.com/api/health`
+- [ ] Turn on two-step verification on Google, HubSpot, Meta, LinkedIn, the bank and the server host
+
+## 4. Website content (back office → Site settings, Packages, Services)
+
+- [ ] ★ Your real phone and WhatsApp numbers (the site still shows `[+228 __ __ __ __]`)
+- [ ] ★ Final prices for Starter, Pilot, Build and Run, or set **Show prices** to *No*
+- [ ] ★ Correct links to LinkedIn, Instagram and Facebook
+- [ ] Review the About text and the four service descriptions
+- [ ] Publish the two draft articles under **Insights**, after editing them
+- [ ] Add team members with photos. The Team page appears once one is published
+- [ ] French version of the site (planned next step)
+
+## 5. Booking (Cal.com)
+
+- [ ] ★ Create a Cal.com account and connect your Google Calendar
+- [ ] ★ Create a "30-minute discovery call" event: Monday to Friday, with buffers, and a Google Meet link
+- [ ] ★ Paste the event link into **Site settings → booking link**. The /book page then shows your calendar
+- [ ] In Cal.com, add questions for company name and "Which process would you like to automate?"
+
+## 6. CRM and social media leads
+
+- [ ] ★ Create a HubSpot (free) account. Make a private app with the `crm.objects.contacts.write` scope, then put its token in `HUBSPOT_TOKEN`
+- [ ] ★ Generate `LEADS_API_KEY` (`openssl rand -hex 24`) and add it to `.env`. Restart the app
+- [ ] ★ Facebook and Instagram:
+  - create a Meta Business account and page;
+  - create a lead form (name, email, phone, company, "what do you want to automate?");
+  - connect it in Make or Zapier: *Facebook Lead Ads → New lead* → HTTP POST to `/api/leads` with `source: facebook` or `instagram`
+- [ ] LinkedIn: build the same flow with a Lead Gen Form (`source: linkedin`)
+- [ ] TikTok or WhatsApp Business bot, if you use them (`source: tiktok` or `whatsapp`)
+- [ ] ★ Send one test lead from each platform. Check that:
+  - it appears in **Inquiries** with the right source;
+  - the alert email arrives;
+  - the contact appears in HubSpot
+- [ ] Agree who answers social leads, and how fast. Aim for under 1 hour in working hours, because these leads go cold quickly
+
+## 7. Payments
+
+- [ ] ★ Decide how clients pay before Stripe is available. Stripe does not open accounts for Togo companies, so start with:
+  - bank transfer;
+  - T-Money and Flooz;
+  - a local card and mobile-money aggregator that covers Togo (for example CinetPay or FedaPay; check current coverage and fees)
+- [ ] ★ Create payment links and test a small real payment end to end
+- [ ] Once the Delaware company and Stripe are ready, create Stripe Payment Links for Starter (USD 250 + 250) and Pilot (USD 750 + 750)
+- [ ] For each invoice: paste the link into the invoice's *payment link* field, send it, and mark it *paid* with the payment reference
+- [ ] Choose invoice numbering and the tax rate with your accountant. The invoice's tax field is available
+
+## 8. Outreach list (10,000 companies)
+
+- [ ] ★ Build the list as CSV with at least company, website, sector, country, contact name, title and email
+- [ ] ★ Import it in waves of 500–1,000 under **Outreach list → Import CSV**, with a campaign name. Rank companies A, B or C
+- [ ] Choose a cold-email tool for sending and follow-ups (for example Instantly, Lemlist or Smartlead) connected to the outreach mailboxes
+- [ ] Write a 3-step sequence in French and English, with an opt-out line in every email
+- [ ] Each day:
+  - mark the batch you sent as *contacted*;
+  - mark replies as *replied*;
+  - book calls
+
+## 9. Go-live tests (on the live site)
+
+- [ ] Home, Services, Pricing, How we work, Contact and Book all load on a phone and a laptop
+- [ ] Contact form: you receive the alert, and the visitor gets the confirmation email
+- [ ] A booking through Cal.com appears in your calendar
+- [ ] A test social lead arrives (see section 6)
+- [ ] Newsletter sign-up, then unsubscribe from the link in the email
+- [ ] Back office:
+  - convert a test inquiry into a client and engagement;
+  - create a 50% invoice;
+  - print it;
+  - mark it paid;
+  - check that the dashboard goal moves forward
+- [ ] Delete the test records afterwards
+- [ ] Add the site to Google Search Console and submit `https://amanipartners.com/sitemap.xml`
+- [ ] Create a Google Business Profile for Lomé
+
+## 10. First 30 days: daily routine
+
+- [ ] Morning: check the dashboard's new inquiries, social leads, follow-ups due and calls to confirm
+- [ ] Send the day's outreach batch and update the stages
+- [ ] Answer every lead the same day, and social leads within the hour
+- [ ] Friday: compare leads by source and calls booked, then move spend to the channel that brings calls
+- [ ] Goal: **3 paying clients by day 30**. The dashboard tracks it

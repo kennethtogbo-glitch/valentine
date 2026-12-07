@@ -25,7 +25,7 @@ function telHref(phone) {
 function navItems(s) {
   return [
     ['/services', 'Services'],
-    ['/pricing', 'Pricing'],
+    ['/pricing', showPrices(s) ? 'Pricing' : 'Packages'],
     ['/how-we-work', 'How we work'],
     s._hasPosts && ['/insights', 'Insights'],
     s._hasTeam && ['/team', 'Team'],
@@ -176,13 +176,19 @@ function serviceCards(services) {
     </li>`).join('')}</ul>`;
 }
 
-function packageCards(packages) {
+/** Whether prices appear on the public site (Site settings → "Show prices on the website"). */
+function showPrices(s) {
+  return String(s.show_prices || 'yes').toLowerCase() !== 'no';
+}
+
+function packageCards(packages, s) {
   if (!packages.length) return '';
+  const prices = showPrices(s);
   return `<ul class="price-grid">${packages.map((p) => `
     <li class="price-card${p.highlighted ? ' featured' : ''}">
       ${p.highlighted ? '<p class="tag">Start here</p>' : ''}
       <h3>${e(p.name)}</h3>
-      <p class="price">${e(p.price_label)}</p>
+      <p class="price">${prices ? e(p.price_label) : 'Fixed price, quoted after a call'}</p>
       ${p.duration_label ? `<p class="duration">${e(p.duration_label)}</p>` : ''}
       <p class="muted">${e(p.tagline)}</p>
       <ul class="ticks">${String(p.features || '').split('\n').map((f) => f.trim()).filter(Boolean).map((f) => `<li>${e(f)}</li>`).join('')}</ul>
@@ -285,7 +291,7 @@ function home(s, { services, packages, posts }) {
 
 ${packages.length ? `<section class="section"><div class="wrap">
   <div class="section-head row">${tabTitle('Clear packages, agreed up front')}<a class="more" href="/pricing">Full pricing</a></div>
-  ${packageCards(packages)}
+  ${packageCards(packages, s)}
 </div></section>` : ''}
 
 ${posts.length ? `<section class="section section-grey"><div class="wrap">
@@ -334,8 +340,10 @@ const FAQ = [
 function pricing(s, packages) {
   return layout(s, {
     title: 'Pricing', path: '/pricing', description: 'Fixed-price AI pilots, builds and monthly support.',
-    body: `${pageHero('Pricing', 'Simple, fixed prices', 'Start from USD 500 all-in, or test a bigger workflow with a two-week pilot. Scale only what has proved its value.')}
-<section class="section"><div class="wrap">${packageCards(packages) || '<p class="muted">Pricing is being updated. Book a call for a quote.</p>'}
+    body: `${showPrices(s)
+    ? pageHero('Pricing', 'Simple, fixed prices', 'Start from USD 500 all-in, or test a bigger workflow with a two-week pilot. Scale only what has proved its value.')
+    : pageHero('Packages', 'Start small, scale what works', 'Every package has a fixed price, agreed in writing after a 30-minute discovery call. No hourly surprises.')}
+<section class="section"><div class="wrap">${packageCards(packages, s) || '<p class="muted">Pricing is being updated. Book a call for a quote.</p>'}
 <p class="muted small center">Prices exclude VAT where it applies. Billed in USD or local currency (XOF, GHS, NGN).</p></div></section>
 <section class="section section-tint"><div class="wrap split">
   <div><p class="eyebrow">Questions</p><h2>Before you ask</h2></div>

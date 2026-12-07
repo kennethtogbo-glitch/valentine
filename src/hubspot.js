@@ -6,10 +6,13 @@
  */
 const config = require('./config');
 
-async function syncContact({ email, name, phone, company, source }) {
-  if (!config.hubspotToken || !email) return { skipped: true };
+async function syncContact({ email, name, phone, company, source, lead }) {
+  if (!config.hubspotToken || (!email && !phone)) return { skipped: true };
   const [firstname, ...rest] = String(name || '').trim().split(/\s+/);
-  const properties = { email, firstname: firstname || '', lastname: rest.join(' '), phone: phone || '', company: company || '' };
+  const properties = { firstname: firstname || '', lastname: rest.join(' '), phone: phone || '', company: company || '' };
+  if (email) properties.email = email;
+  // New leads (social media, website forms) start as "lead" / "NEW" so they show up in HubSpot's lead views.
+  if (lead) { properties.lifecyclestage = 'lead'; properties.hs_lead_status = 'NEW'; }
   try {
     const res = await fetch('https://api.hubapi.com/crm/v3/objects/contacts', {
       method: 'POST',

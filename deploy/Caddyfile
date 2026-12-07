@@ -1,0 +1,10 @@
+# Caddy gets and renews the HTTPS certificate by itself once DNS points at this server.
+# Replace the domain if yours is different.
+amanipartners.com {
+	encode zstd gzip
+	reverse_proxy app:3000
+}
+
+www.amanipartners.com {
+	redir https://amanipartners.com{uri} permanent
+}

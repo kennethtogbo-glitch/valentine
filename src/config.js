@@ -26,6 +26,9 @@ module.exports = {
   trustProxy: env.TRUST_PROXY === '1',
   notifyEmail: env.NOTIFY_EMAIL || 'hello@amanipartners.com',
   hubspotToken: env.HUBSPOT_TOKEN || '',
+  // Shared secret for /api/leads (social media automation: Make, Zapier, n8n, Meta/LinkedIn lead forms).
+  // At least 24 characters; the endpoint stays switched off until it is set.
+  leadsApiKey: (env.LEADS_API_KEY || '').length >= 24 ? env.LEADS_API_KEY : '',
   smtp: env.SMTP_HOST ? {
     host: env.SMTP_HOST,
     port: Number(env.SMTP_PORT) || 587,

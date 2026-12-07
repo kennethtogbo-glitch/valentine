@@ -1,0 +1,106 @@
+# Deployment guide: AMANI & Partners website and back office
+
+This pack puts the website and back office online on one small server, about USD 5–10 a month. HTTPS certificates are automatic.
+
+| File | What it is |
+|---|---|
+| `CHECKLIST.md` | Everything to put in place before and after launch: business, technical and marketing |
+| `setup-server.sh` | Prepares a fresh Ubuntu server: Docker, firewall, security updates, daily backups |
+| `docker-compose.yml` | Runs the app and Caddy, which handles HTTPS |
+| `Caddyfile` | Your domain name. Edit it if your domain isn't amanipartners.com |
+| `env.production.example` | Template for your secrets and settings. Copy it to `.env` |
+| `backup.sh` | Database backup. Runs every night and keeps 30 days |
+| `update.sh` | Installs a new version: backup, rebuild, restart, health check |
+
+## 1. Get a server and point the domain at it
+
+1. **Create a server:** a VPS running **Ubuntu 24.04** with 1–2 GB of RAM, for example Hetzner, DigitalOcean or Contabo. Add your SSH key when you create it.
+2. **Point the domain at it:** at your domain registrar, add two DNS **A records** with the server's IP address:
+   - `amanipartners.com`
+   - `www.amanipartners.com`
+
+## 2. Prepare the server (once)
+
+```bash
+ssh root@YOUR_SERVER_IP
+apt-get update && apt-get install -y git
+git clone https://github.com/kennethtogbo-glitch/valentine.git /opt/amani    # or upload and unzip the pack into /opt/amani
+cd /opt/amani && git checkout claude/amani-partners-website-backend-lkd46q   # until this branch is merged
+sudo bash deploy/setup-server.sh
+```
+
+## 3. Configure
+
+```bash
+cd /opt/amani/deploy
+cp env.production.example .env
+openssl rand -hex 24          # copy the output into LEADS_API_KEY
+nano .env                     # fill in ADMIN_PASSWORD, SMTP_PASS, HUBSPOT_TOKEN, LEADS_API_KEY
+nano Caddyfile                # only if your domain is different
+```
+
+## 4. Start
+
+```bash
+docker compose up -d --build
+docker compose logs -f app    # wait for "running at https://amanipartners.com", then Ctrl+C
+```
+
+1. Open https://amanipartners.com. The certificate can take a minute to arrive on the first visit.
+2. Sign in at https://amanipartners.com/admin/ with `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+3. Change the password straight away under **My account**.
+4. Open **Site settings → Connections**. Every line should say **Connected**.
+
+## Everyday operations
+
+| Task | Command (in `/opt/amani/deploy`) |
+|---|---|
+| See logs | `docker compose logs -f app` |
+| Restart | `docker compose restart app` |
+| Install a new version | `bash update.sh` |
+| Back up now | `bash backup.sh` (files go to `/var/backups/amani`) |
+| Add an admin from the command line | `docker compose exec app node src/cli/create-admin.js "Name" email@amanipartners.com 'long-password' admin` |
+
+### Restore a backup
+
+```bash
+cd /opt/amani/deploy
+gunzip -k /var/backups/amani/amani-2027-01-15_0230.db.gz
+docker compose stop app
+docker compose cp /var/backups/amani/amani-2027-01-15_0230.db app:/app/data/amani.db
+docker compose start app
+```
+
+Test a restore once before launch, so you know it works.
+
+## Connecting social media leads
+
+Your automation tool (Make, Zapier or n8n) sends each new lead to:
+
+```
+POST https://amanipartners.com/api/leads
+Authorization: Bearer <LEADS_API_KEY>
+Content-Type: application/json
+
+{ "full_name": "…", "email": "…", "phone": "…", "company": "…", "message": "…",
+  "source": "facebook", "campaign": "Lead ad: WhatsApp assistant", "lead_id": "…" }
+```
+
+- **Field names:** other common names also work, such as `first_name`/`last_name`, `phone_number`, `company_name` and Meta's `field_data`.
+- **Source:** `facebook`, `instagram`, `linkedin`, `tiktok`, `whatsapp`, `x` or `youtube`.
+- **What happens to each lead:**
+  - it appears under **Inquiries**, with its source and campaign;
+  - the team gets an email alert;
+  - the lead gets a thank-you email with your booking link;
+  - the contact is created in HubSpot as a new lead;
+  - if the person is already on your outreach list, their stage moves to *replied*.
+- **Duplicates:** retries of the same `lead_id`, and the same person again within 7 days, are not stored twice.
+
+**Test it from the server:**
+
+```bash
+curl -X POST https://amanipartners.com/api/leads \
+  -H "Authorization: Bearer $(grep LEADS_API_KEY .env | cut -d= -f2)" \
+  -H "Content-Type: application/json" \
+  -d '{"full_name":"Test Lead","email":"test@example.com","source":"facebook","lead_id":"test-1"}'
+```

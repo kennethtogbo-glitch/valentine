@@ -103,6 +103,12 @@ function seedDemo() {
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now', ?))`);
   inq.run('Grace Example', 'grace@example.com', '+228 90 00 00 01', 'Example Distribution', svc[0], pkg.pilot, 'We receive about 150 WhatsApp messages a day about prices and stock. Can an assistant handle them?', 'website', 'new', null, '-2 hours');
   inq.run('Daniel Sample', 'daniel@example.com', null, 'Sample Accounting', svc[2], pkg.pilot, 'We enter supplier invoices by hand into Sage. Looking to automate.', 'outreach', 'contacted', staff, '-2 days');
+  // Leads that arrived from social media automation (fictional people, example.com addresses).
+  const social = d.prepare(`INSERT INTO inquiries (name, email, phone, company, message, source, campaign, external_id, status, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'new', datetime('now', ?))`);
+  social.run('Amivi Test', 'amivi@example.com', '+228 90 00 00 11', 'Test Boutique', 'Answering customer questions on WhatsApp', 'facebook', 'Lead ad: WhatsApp assistant (FR)', 'demo-fb-1', '-5 hours');
+  social.run('Kofi Placeholder', null, '+233 20 000 0012', 'Placeholder Pharmacy', '', 'instagram', 'Instagram form: Starter USD 500', 'demo-ig-1', '-1 day');
+  social.run('Ngozi Sample', 'ngozi@example.org', null, 'Sample Logistics Ltd', 'Invoice processing for 2,000 invoices a month', 'linkedin', 'LinkedIn lead form: Finance automation', 'demo-li-1', '-3 days');
 
   const client = d.prepare(`INSERT INTO clients (name, kind, contact_name, email, phone, country, status, owner_id) VALUES (?, 'organization', ?, ?, ?, ?, 'active', ?)`);
   const c1 = Number(client.run('Example Holdings SA', 'Jane Demo', 'jane@example.com', '+228 90 00 00 03', 'TG', admin).lastInsertRowid);
