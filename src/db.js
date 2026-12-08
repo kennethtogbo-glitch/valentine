@@ -51,6 +51,13 @@ CREATE TABLE IF NOT EXISTS packages (
   billing_type TEXT NOT NULL DEFAULT 'fixed' CHECK (billing_type IN ('pilot','fixed','retainer','hourly')),
   price_cents INTEGER,
   currency TEXT NOT NULL DEFAULT 'USD',
+  -- Local list prices in whole units (NULL = not offered in that currency)
+  price_xof INTEGER,
+  price_ngn INTEGER,
+  price_ghs INTEGER,
+  price_eur INTEGER,
+  price_from INTEGER NOT NULL DEFAULT 0,
+  price_period TEXT NOT NULL DEFAULT 'once' CHECK (price_period IN ('once','month')),
   highlighted INTEGER NOT NULL DEFAULT 0,
   sort_order INTEGER NOT NULL DEFAULT 0,
   published INTEGER NOT NULL DEFAULT 1,

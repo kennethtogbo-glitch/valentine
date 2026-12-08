@@ -181,14 +181,54 @@ function showPrices(s) {
   return String(s.show_prices || 'yes').toLowerCase() !== 'no';
 }
 
+/* Prices in several currencies. Each package stores round list prices per currency
+   (not live conversions); visitors switch with the currency buttons, FCFA first by default. */
+const CURRENCIES = [
+  ['XOF', 'FCFA', (n) => `${n.toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, '\u202f')}\u00a0FCFA`],
+  ['NGN', 'Naira', (n) => `₦${n.toLocaleString('en-US')}`],
+  ['GHS', 'Cedi', (n) => `GH₵${n.toLocaleString('en-US')}`],
+  ['USD', 'USD', (n) => `USD\u00a0${n.toLocaleString('en-US')}`],
+  ['EUR', 'Euro', (n) => `€${n.toLocaleString('en-US')}`],
+];
+
+function packagePrices(p) {
+  const amounts = { XOF: p.price_xof, NGN: p.price_ngn, GHS: p.price_ghs, EUR: p.price_eur,
+    USD: p.currency === 'USD' && p.price_cents ? Math.round(p.price_cents / 100) : null };
+  return CURRENCIES.filter(([code]) => amounts[code]).map(([code, , fmt]) =>
+    [code, `${p.price_from ? '<small>From</small> ' : ''}<span class="n">${e(fmt(amounts[code]))}</span>${p.price_period === 'month' ? ' <small>/ month</small>' : ''}`]);
+}
+
+function displayCurrency(s, available) {
+  const want = String(s.price_currency || 'XOF').toUpperCase();
+  return available.includes(want) ? want : available[0];
+}
+
+function currencySwitch(s, packages) {
+  if (!showPrices(s)) return '';
+  const used = CURRENCIES.filter(([code]) => packages.some((p) => !p.price_label && packagePrices(p).some(([c]) => c === code)));
+  if (used.length < 2) return '';
+  const current = displayCurrency(s, used.map(([c]) => c));
+  return `<div class="cur-switch" role="group" aria-label="Show prices in">
+    <span>Show prices in</span>${used.map(([code, label]) => `<button type="button" data-cur="${code}" aria-pressed="${code === current}">${label}</button>`).join('')}
+  </div>`;
+}
+
+function priceHtml(p, s) {
+  if (!showPrices(s)) return 'Fixed price, quoted after a call';
+  if (p.price_label) return e(p.price_label);
+  const list = packagePrices(p);
+  if (!list.length) return 'Price on request';
+  const current = displayCurrency(s, list.map(([c]) => c));
+  return list.map(([code, html]) => `<span class="amt" data-cur="${code}"${code === current ? '' : ' hidden'}>${html}</span>`).join('');
+}
+
 function packageCards(packages, s) {
   if (!packages.length) return '';
-  const prices = showPrices(s);
   return `<ul class="price-grid">${packages.map((p) => `
     <li class="price-card${p.highlighted ? ' featured' : ''}">
       ${p.highlighted ? '<p class="tag">Start here</p>' : ''}
       <h3>${e(p.name)}</h3>
-      <p class="price">${prices ? e(p.price_label) : 'Fixed price, quoted after a call'}</p>
+      <p class="price">${priceHtml(p, s)}</p>
       ${p.duration_label ? `<p class="duration">${e(p.duration_label)}</p>` : ''}
       <p class="muted">${e(p.tagline)}</p>
       <ul class="ticks">${String(p.features || '').split('\n').map((f) => f.trim()).filter(Boolean).map((f) => `<li>${e(f)}</li>`).join('')}</ul>
@@ -291,6 +331,7 @@ function home(s, { services, packages, posts }) {
 
 ${packages.length ? `<section class="section"><div class="wrap">
   <div class="section-head row">${tabTitle('Clear packages, agreed up front')}<a class="more" href="/pricing">Full pricing</a></div>
+  ${currencySwitch(s, packages)}
   ${packageCards(packages, s)}
 </div></section>` : ''}
 
@@ -334,17 +375,17 @@ const FAQ = [
   ['Which AI tools do you use?', 'We choose per job: models from Anthropic (Claude), OpenAI or Google, connected with automation platforms such as Make or n8n. You own the accounts and the workflows we build.'],
   ['What about our data?', 'We sign an NDA and a data processing agreement before we start, use the minimum data needed, and follow the data protection laws of Togo, Ghana and Nigeria.'],
   ['Do you work in French?', 'Yes. We work in French and English, and the assistants we build can answer customers in both.'],
-  ['How do we pay?', 'By bank transfer, card (Stripe) or mobile money. Starter and pilots are invoiced 50% at kickoff and 50% on hand-over.'],
+  ['How do we pay?', 'In FCFA, naira, cedis, US dollars or euros: by mobile money (such as Flooz, Mixx by Yas, MTN MoMo, Orange Money or Wave), bank transfer, or card. Starter and pilots are invoiced 50% at kickoff and 50% on hand-over.'],
 ];
 
 function pricing(s, packages) {
   return layout(s, {
     title: 'Pricing', path: '/pricing', description: 'Fixed-price AI pilots, builds and monthly support.',
     body: `${showPrices(s)
-    ? pageHero('Pricing', 'Simple, fixed prices', 'Start from USD 500 all-in, or test a bigger workflow with a two-week pilot. Scale only what has proved its value.')
+    ? pageHero('Pricing', 'Simple, fixed prices', 'Start with the all-in Starter, or test a bigger workflow with a two-week pilot. Prices in FCFA, naira, cedis, US dollars or euros.')
     : pageHero('Packages', 'Start small, scale what works', 'Every package has a fixed price, agreed in writing after a 30-minute discovery call. No hourly surprises.')}
-<section class="section"><div class="wrap">${packageCards(packages, s) || '<p class="muted">Pricing is being updated. Book a call for a quote.</p>'}
-<p class="muted small center">Prices exclude VAT where it applies. Billed in USD or local currency (XOF, GHS, NGN).</p></div></section>
+<section class="section"><div class="wrap">${currencySwitch(s, packages)}${packageCards(packages, s) || '<p class="muted">Pricing is being updated. Book a call for a quote.</p>'}
+<p class="muted small center">Prices exclude VAT where it applies. You are invoiced in the currency you choose, and can pay by mobile money, bank transfer or card.</p></div></section>
 <section class="section section-tint"><div class="wrap split">
   <div><p class="eyebrow">Questions</p><h2>Before you ask</h2></div>
   <dl class="faq">${FAQ.map(([q, a]) => `<div><dt>${e(q)}</dt><dd>${e(a)}</dd></div>`).join('')}</dl>

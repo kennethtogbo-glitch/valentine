@@ -133,13 +133,40 @@ test('prices can be hidden from the website', async () => {
   assert.equal((await req('PUT', '/api/admin/settings', { cookie: admin, body: { show_prices: 'maybe' } })).status, 400);
   assert.equal((await req('PUT', '/api/admin/settings', { cookie: admin, body: { show_prices: 'no' } })).status, 200);
   let page = (await req('GET', '/pricing')).data;
-  assert.doesNotMatch(page, /USD 1,500/);
+  assert.doesNotMatch(page, /USD\u00a01,500|900\u202f000/);
   assert.match(page, /Fixed price, quoted after a call/);
   assert.equal((await req('GET', '/api/packages')).data.rows[0].price_cents, null);
   await req('PUT', '/api/admin/settings', { cookie: admin, body: { show_prices: 'yes' } });
-  assert.match((await req('GET', '/pricing')).data, /USD 1,500/);
+  assert.match((await req('GET', '/pricing')).data, /USD\u00a01,500/);
   const integ = await req('GET', '/api/admin/integrations', { cookie: admin });
   assert.equal(integ.data.leads_webhook.configured, true);
+});
+
+test('pricing shows local currencies, FCFA first; conversion and invoices use the chosen currency', async () => {
+  const page = (await req('GET', '/pricing')).data;
+  assert.match(page, /class="cur-switch"/);
+  assert.match(page, /<span class="amt" data-cur="XOF"><span class="n">900\u202f000\u00a0FCFA<\/span><\/span>/, 'FCFA visible by default');
+  assert.match(page, /<span class="amt" data-cur="USD" hidden><span class="n">USD\u00a01,500<\/span>/);
+  assert.match(page, /data-cur="NGN" hidden><small>From<\/small> <span class="n">₦900,000<\/span> <small>\/ month<\/small>/);
+
+  const admin = await login('admin@test.io', 'admin-password-1');
+  const pilot = db.get().prepare("SELECT id FROM packages WHERE slug = 'pilot'").get();
+  const pid = Number(db.get().prepare("INSERT INTO prospects (company, email, stage) VALUES ('FCFA Client', 'boss@fcfa.example', 'call_booked')").run().lastInsertRowid);
+  let r = await req('POST', `/api/admin/prospects/${pid}/convert`, { cookie: admin, body: { open_engagement: true, package_id: pilot.id, currency: 'XOF' } });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  const eng = (await req('GET', `/api/admin/engagements/${r.data.engagement_id}`, { cookie: admin })).data;
+  assert.equal(eng.currency, 'XOF');
+  assert.equal(eng.price_cents, 900000 * 100);
+  assert.equal((await req('POST', `/api/admin/prospects/${pid}/convert`, { cookie: admin, body: {} })).status, 409);
+
+  r = await req('POST', `/api/admin/engagements/${eng.id}/invoice-price`, { cookie: admin, body: { percent: 50 } });
+  assert.equal(r.status, 201);
+  await req('PUT', '/api/admin/settings', { cookie: admin, body: { payment_instructions: 'Flooz +228 99 99 99 99' } });
+  const print = (await req('GET', `/api/admin/invoices/${r.data.invoice_id}/print`, { cookie: admin })).data;
+  assert.match(print, /How to pay/);
+  assert.match(print, /Flooz \+228 99 99 99 99/);
+  assert.match(print, /450,000/);
+  assert.equal((await req('PUT', '/api/admin/settings', { cookie: admin, body: { price_currency: 'JPY' } })).status, 400);
 });
 
 test('booking requires a future time', async () => {

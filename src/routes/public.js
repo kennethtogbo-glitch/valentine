@@ -126,7 +126,7 @@ const api = express.Router();
 api.get('/services', wrap((req, res) => res.json({ rows: publishedServices() })));
 api.get('/packages', wrap((req, res) => {
   const hide = String(settings.getAll().show_prices || 'yes').toLowerCase() === 'no';
-  res.json({ rows: publishedPackages().map((p) => (hide ? { ...p, price_label: null, price_cents: null } : p)) });
+  res.json({ rows: publishedPackages().map((p) => (hide ? { ...p, price_label: null, price_cents: null, price_xof: null, price_ngn: null, price_ghs: null, price_eur: null } : p)) });
 }));
 api.get('/team', wrap((req, res) => res.json({ rows: publishedTeam() })));
 api.get('/posts', wrap((req, res) => res.json({ rows: all(`${POST_SELECT} ORDER BY p.published_at DESC LIMIT 50`) })));

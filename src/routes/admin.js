@@ -88,7 +88,7 @@ router.get('/meta', wrap((req, res) => {
       canDelete: r.deleteRoles.includes(req.user.role),
     };
   }
-  res.json({ resources: out, user: req.user, currency: settings.getAll().default_currency });
+  res.json({ resources: out, user: req.user, currency: settings.getAll().default_currency, priceCurrency: settings.getAll().price_currency });
 }));
 
 router.get('/lookups', wrap((req, res) => {
@@ -173,6 +173,7 @@ router.put('/settings', auth.requireRole('admin'), wrap((req, res) => {
   const errors = {};
   if ('firm_name' in body && !String(body.firm_name).trim()) errors.firm_name = 'Required';
   if ('show_prices' in body && !['yes', 'no'].includes(String(body.show_prices))) errors.show_prices = 'Choose yes or no';
+  if ('price_currency' in body && !['XOF', 'NGN', 'GHS', 'USD', 'EUR'].includes(String(body.price_currency))) errors.price_currency = 'Choose XOF, NGN, GHS, USD or EUR';
   if (Object.keys(errors).length) throw new HttpError(400, 'Please fix the highlighted fields', errors);
   const out = settings.update(body);
   audit(req, 'settings.update', 'settings', null, { keys: Object.keys(body) });
@@ -262,12 +263,24 @@ router.delete('/notes/:id', wrap((req, res) => {
 /* ------------------------------------------------------ workflow actions */
 
 /** Open an engagement, taking billing defaults from the chosen package. */
-function createEngagement(d, { title, client_id, service_id = null, package_id = null, lead_id = null, description = null }) {
+const LOCAL_PRICE_COLUMN = { XOF: 'price_xof', NGN: 'price_ngn', GHS: 'price_ghs', EUR: 'price_eur' };
+
+/** The package's price in the chosen currency, in cents (null if the package has no price in it). */
+function packagePriceIn(pkg, currency) {
+  if (!pkg) return null;
+  if (currency === 'USD') return pkg.currency === 'USD' ? pkg.price_cents : null;
+  const col = LOCAL_PRICE_COLUMN[currency];
+  return col && pkg[col] ? pkg[col] * 100 : null;
+}
+
+function createEngagement(d, { title, client_id, service_id = null, package_id = null, lead_id = null, description = null, currency = null }) {
   const pkg = package_id ? d.prepare('SELECT * FROM packages WHERE id = ?').get(package_id) : null;
+  if (currency && !['USD', 'XOF', 'NGN', 'GHS', 'EUR'].includes(currency)) throw new HttpError(400, 'Unknown currency', { currency: 'Choose USD, XOF, NGN, GHS or EUR' });
+  const cur = currency || (pkg ? pkg.currency : (settings.getAll().default_currency || 'USD'));
   const data = {
     title, client_id, service_id, package_id: pkg ? pkg.id : null, lead_id, description,
-    billing_type: pkg ? pkg.billing_type : 'pilot', price_cents: pkg ? pkg.price_cents : null,
-    currency: pkg ? pkg.currency : (settings.getAll().default_currency || 'USD'), status: 'proposal',
+    billing_type: pkg ? pkg.billing_type : 'pilot', price_cents: packagePriceIn(pkg, cur),
+    currency: cur, status: 'proposal',
   };
   resources.engagements.beforeCreate(data);
   const keys = Object.keys(data);
@@ -304,7 +317,8 @@ router.post('/inquiries/:id/convert', wrap((req, res) => {
     if (body.open_engagement) {
       engagementId = createEngagement(d, {
         title: String(body.engagement_title || '').trim().slice(0, 200) || `${inq.company || inq.name} — AI pilot`,
-        client_id: clientId, service_id: inq.service_id, package_id: inq.package_id, lead_id: inq.assigned_to ?? req.user.id, description: inq.message,
+        client_id: clientId, service_id: inq.service_id, package_id: body.package_id ? Number(body.package_id) : inq.package_id,
+        lead_id: inq.assigned_to ?? req.user.id, description: inq.message || null, currency: body.currency || null,
       });
     }
     d.prepare("UPDATE inquiries SET status = 'converted', client_id = ?, updated_at = datetime('now') WHERE id = ?").run(clientId, inq.id);
@@ -391,6 +405,7 @@ router.post('/prospects/:id/convert', wrap((req, res) => {
       engagementId = createEngagement(d, {
         title: String(body.engagement_title || '').trim().slice(0, 200) || `${p.company} — AI pilot`,
         client_id: clientId, package_id: body.package_id ? Number(body.package_id) : null, lead_id: p.owner_id ?? req.user.id,
+        currency: body.currency || null,
       });
     }
     d.prepare("UPDATE prospects SET stage = 'won', client_id = ?, updated_at = datetime('now') WHERE id = ?").run(clientId, p.id);
@@ -470,7 +485,9 @@ ${items.map((i) => `<tr><td>${escapeHtml(i.description)}</td><td class="num">${i
 </tbody><tfoot><tr><td colspan="3">Subtotal</td><td class="num">${m(inv.subtotal_cents)}</td></tr>
 <tr><td colspan="3">Tax (${(inv.tax_rate_bp / 100).toFixed(2)}%)</td><td class="num">${m(inv.tax_cents)}</td></tr>
 <tr class="total"><td colspan="3">Total due</td><td class="num">${m(inv.total_cents)}</td></tr></tfoot></table>
-${inv.payment_link && inv.status !== 'paid' ? `<section class="pay"><h3>Pay online</h3><p><a href="${escapeHtml(inv.payment_link)}">${escapeHtml(inv.payment_link)}</a></p></section>` : ''}
+${inv.status !== 'paid' && (inv.payment_link || s.payment_instructions) ? `<section class="pay"><h3>How to pay</h3>
+${inv.payment_link ? `<p><strong>Online (mobile money or card):</strong> <a href="${escapeHtml(inv.payment_link)}">${escapeHtml(inv.payment_link)}</a></p>` : ''}
+${s.payment_instructions ? `<p>${escapeHtml(s.payment_instructions).replace(/\n/g, '<br>')}</p>` : ''}</section>` : ''}
 ${inv.notes ? `<section class="notes"><h3>Notes</h3><p>${escapeHtml(inv.notes).replace(/\n/g, '<br>')}</p></section>` : ''}
 <p class="thanks">Thank you for your business.</p></main><script src="/admin/print.js"></script></body></html>`);
 }));

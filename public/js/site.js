@@ -10,6 +10,34 @@
     window.addEventListener('scroll', onScroll, { passive: true });
   }
 
+  // Currency switch on pricing: show one currency at a time, remember the visitor's choice
+  var switches = document.querySelectorAll('.cur-switch');
+  if (switches.length) {
+    var showCurrency = function (code) {
+      var has = document.querySelector('.cur-switch button[data-cur="' + code + '"]');
+      if (!has) return;
+      document.querySelectorAll('.cur-switch button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-cur') === code)); });
+      document.querySelectorAll('.price').forEach(function (p) {
+        var spans = p.querySelectorAll('.amt');
+        if (!spans.length) return;
+        var match = p.querySelector('.amt[data-cur="' + code + '"]');
+        spans.forEach(function (sp) { sp.hidden = match ? sp !== match : sp !== spans[0]; });
+      });
+    };
+    var saved = null;
+    try { saved = localStorage.getItem('amani-currency'); } catch (e) { /* storage unavailable */ }
+    if (saved) showCurrency(saved);
+    switches.forEach(function (sw) {
+      sw.addEventListener('click', function (ev) {
+        var b = ev.target.closest('button[data-cur]');
+        if (!b) return;
+        var code = b.getAttribute('data-cur');
+        showCurrency(code);
+        try { localStorage.setItem('amani-currency', code); } catch (e) { /* ignore */ }
+      });
+    });
+  }
+
   // Mobile navigation
   var toggle = document.querySelector('.nav-toggle');
   var nav = document.getElementById('site-nav');

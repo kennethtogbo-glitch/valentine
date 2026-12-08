@@ -21,8 +21,10 @@ const SERVICES = [
     `Before building anything, many leadership teams want a clear view of where AI fits and where it doesn't.\n\n## What we offer\n\n- A one-day AI opportunity workshop with your leadership team\n- A prioritised list of use cases with expected effort and payback\n- A short AI use policy covering data, privacy and approvals\n- Hands-on training for staff in French or English\n\nThe result is a plan you can act on, starting with a two-week pilot on the highest-value workflow.`],
 ];
 
+// Local prices are round list prices, not live conversions (at the time of writing roughly
+// 1 USD ≈ 600 FCFA ≈ 1,500 NGN ≈ 13 GHS ≈ 0.9 EUR). Set your own under Website → Packages.
 const PACKAGES = [
-  ['starter', 'Starter', 'One simple AI assistant or automation, built and run for you. One price, nothing else to pay us.', 'USD 500 total', 'Build + 3 months of running', 'fixed', 50000, 1,
+  ['starter', 'Starter', 'One simple AI assistant or automation, built and run for you. One all-in price, nothing else to pay us.', 'USD 500 total', 'Build + 3 months of running', 'fixed', 50000, 1,
     'One AI assistant or automation for a single task (for example WhatsApp questions or invoice entry)\nBuilt on the tools you already use, ready in about a week\nWe host, monitor and fix it for the first 3 months\nA short training session for your team\nAI and messaging usage fees are paid directly by you, at cost'],
   ['pilot', 'Pilot', 'One workflow, automated and tested on real work in two weeks.', 'USD 1,500', 'Fixed price · 2 weeks', 'pilot', 150000, 0,
     'Discovery workshop with the people who run the process\nOne AI agent or automated workflow, built on your tools\nTesting on real work, with a measured result\nHand-over documentation and a training session\nA recommendation on what to scale next'],
@@ -31,6 +33,14 @@ const PACKAGES = [
   ['run', 'Run', 'We monitor, maintain and improve your AI workflows every month.', 'From USD 600 / month', 'Monthly, cancel any time', 'retainer', 60000, 0,
     'Monitoring and fixes when tools or providers change\nMonthly improvements and new automations\nUsage and savings report each month\nPriority support on WhatsApp and email'],
 ];
+
+//                 FCFA       NGN        GHS     EUR   from  period
+const LOCAL_PRICES = {
+  starter: [300_000,   750_000,   6_500,   450,  0, 'once'],
+  pilot:   [900_000,   2_250_000, 19_500,  1_400, 0, 'once'],
+  build:   [2_400_000, 6_000_000, 52_000,  3_700, 1, 'once'],
+  run:     [360_000,   900_000,   7_800,   550,  1, 'month'],
+};
 
 const POSTS = [
   ['Where to start with AI in a small or mid-sized business',
@@ -46,10 +56,13 @@ function seedContent() {
   const insertService = d.prepare('INSERT INTO services (slug, title, summary, body, sort_order) VALUES (?, ?, ?, ?, ?)');
   SERVICES.forEach(([slug, title, summary, body], i) => insertService.run(slug, title, summary, body, (i + 1) * 10));
 
-  const insertPackage = d.prepare(`INSERT INTO packages (slug, name, tagline, price_label, duration_label, billing_type, price_cents, highlighted, features, sort_order)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
-  PACKAGES.forEach(([slug, name, tagline, price, duration, billing, cents, hl, features], i) =>
-    insertPackage.run(slug, name, tagline, price, duration, billing, cents, hl, features, (i + 1) * 10));
+  const insertPackage = d.prepare(`INSERT INTO packages (slug, name, tagline, duration_label, billing_type, price_cents,
+    price_xof, price_ngn, price_ghs, price_eur, price_from, price_period, highlighted, features, sort_order)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+  PACKAGES.forEach(([slug, name, tagline, , duration, billing, cents, hl, features], i) => {
+    const [xof, ngn, ghs, eur, from, period] = LOCAL_PRICES[slug];
+    insertPackage.run(slug, name, tagline, duration, billing, cents, xof, ngn, ghs, eur, from, period, hl, features, (i + 1) * 10);
+  });
 
   // Articles start as drafts: a partner reviews and publishes them from the back office.
   const insertPost = d.prepare("INSERT INTO posts (slug, title, excerpt, body, status) VALUES (?, ?, ?, ?, 'draft')");

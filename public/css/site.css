@@ -347,3 +347,14 @@ textarea { resize: vertical; min-height: 130px; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 @media print { .site-header, .site-footer, .cta-band, .aside { display: none; } }
+
+/* Currency switch (pricing) */
+.cur-switch { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 34px; }
+.cur-switch span { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--label); margin-right: 6px; }
+.cur-switch button { font: 700 14px/1 var(--sans); min-height: 40px; padding: 0 16px; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; }
+.cur-switch button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+@media (prefers-color-scheme: dark) { .cur-switch button[aria-pressed="true"] { background: var(--brass); border-color: var(--brass); color: var(--navy); } }
+.price { font-size: clamp(26px, 2.4vw, 32px); }
+.price .n { white-space: nowrap; }
+.price small { font-size: 16px; font-weight: 400; color: var(--muted); }
+.price .amt[hidden] { display: none; }

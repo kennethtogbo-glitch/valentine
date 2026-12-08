@@ -5,7 +5,18 @@
   var S = { meta: null, lookups: {}, user: null, currency: 'USD', counts: {} };
   var GROUPS = ['Pipeline', 'Delivery', 'Billing', 'Website', 'System'];
   var LOOKUP_RESOURCES = ['clients', 'engagements', 'services', 'packages', 'team_members', 'invoices'];
-  var GOAL_PAYING_CLIENTS = 3; // launch plan: first 3 paying clients by day 30
+  var GOAL_PAYING_CLIENTS = 3;
+  var CURRENCY_CHOICES = [['XOF', 'FCFA (XOF)'], ['USD', 'US dollars (USD)'], ['NGN', 'Naira (NGN)'], ['GHS', 'Cedis (GHS)'], ['EUR', 'Euros (EUR)']];
+  function currencySelect() {
+    var sel = h('select', { name: 'currency' }, CURRENCY_CHOICES.map(function (c) { return h('option', { value: c[0] }, c[1]); }));
+    sel.value = S.priceCurrency || 'XOF';
+    return sel;
+  }
+  function packageSelect(selected) {
+    var sel = h('select', { name: 'package_id' }, h('option', { value: '' }, '— None —'), (S.lookups.packages || []).map(function (p) { return h('option', { value: String(p.id) }, p.label); }));
+    if (selected) sel.value = String(selected);
+    return sel;
+  } // launch plan: first 3 paying clients by day 30
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
 
   /* ----------------------------------------------------------- DOM helper */
@@ -185,7 +196,7 @@
 
   function start() {
     return Promise.all([api('GET', '/meta'), loadLookups()]).then(function (r) {
-      S.meta = r[0]; S.user = r[0].user; S.currency = r[0].currency || 'USD';
+      S.meta = r[0]; S.user = r[0].user; S.currency = r[0].currency || 'USD'; S.priceCurrency = r[0].priceCurrency || 'XOF';
       $('#login').hidden = true; $('#boot').hidden = true; $('#app').hidden = false;
       $('#user-name').textContent = S.user.name;
       renderNav(); refreshCounts(); route();
@@ -536,13 +547,13 @@
   }
 
   function convertProspect(rec) {
-    var pkgSel = h('select', { name: 'package_id' }, h('option', { value: '' }, '— None —'), (S.lookups.packages || []).map(function (p) { return h('option', { value: String(p.id) }, p.label); }));
     formDialog('Convert to client', [
       { name: 'open_engagement', label: 'Open an engagement now', type: 'checkbox', input: h('input', { type: 'checkbox', checked: true }) },
-      { name: 'package_id', label: 'Package', input: pkgSel },
+      { name: 'package_id', label: 'Package', input: packageSelect() },
+      { name: 'currency', label: 'Client pays in (sets the package price in that currency)', input: currencySelect() },
       { name: 'engagement_title', label: 'Engagement title', value: rec.company + ' — AI pilot' },
     ], 'Convert', function (i) {
-      return api('POST', '/prospects/' + rec.id + '/convert', { open_engagement: i.open_engagement.checked, package_id: i.package_id.value ? Number(i.package_id.value) : null, engagement_title: i.engagement_title.value })
+      return api('POST', '/prospects/' + rec.id + '/convert', { open_engagement: i.open_engagement.checked, package_id: i.package_id.value ? Number(i.package_id.value) : null, currency: i.currency.value, engagement_title: i.engagement_title.value })
         .then(function (r) { toast('Converted'); return loadLookups().then(function () { refreshCounts(); go(r.engagement_id ? '#/engagements/' + r.engagement_id : '#/clients/' + r.client_id); }); });
     });
   }
@@ -843,9 +854,11 @@
     formDialog('Convert to client', [
       { name: 'client_id', label: 'Client', input: clientSel },
       { name: 'open_engagement', label: 'Open an engagement now', type: 'checkbox', input: open },
+      { name: 'package_id', label: 'Package', input: packageSelect(rec.package_id) },
+      { name: 'currency', label: 'Client pays in (sets the package price in that currency)', input: currencySelect() },
       { name: 'engagement_title', label: 'Engagement title', input: title },
     ], 'Convert', function (i) {
-      return api('POST', '/inquiries/' + rec.id + '/convert', { client_id: i.client_id.value ? Number(i.client_id.value) : null, open_engagement: i.open_engagement.checked, engagement_title: i.engagement_title.value })
+      return api('POST', '/inquiries/' + rec.id + '/convert', { client_id: i.client_id.value ? Number(i.client_id.value) : null, open_engagement: i.open_engagement.checked, package_id: i.package_id.value ? Number(i.package_id.value) : null, currency: i.currency.value, engagement_title: i.engagement_title.value })
         .then(function (r) { toast('Converted'); return loadLookups().then(function () { refreshCounts(); go(r.engagement_id ? '#/engagements/' + r.engagement_id : '#/clients/' + r.client_id); }); });
     });
   }
@@ -911,6 +924,8 @@
     ['firm_name', 'Firm name'], ['tagline', 'Tagline'], ['headline', 'Home page headline'], ['intro', 'Introduction (home page)', 'text'],
     ['about', 'About page (Markdown)', 'text'], ['hero_stats', 'Home page figures (one per line: value|label)', 'text'],
     ['show_prices', 'Show prices on the website', 'yesno'],
+    ['price_currency', 'Currency shown first on the website', 'currency'],
+    ['payment_instructions', 'Payment instructions printed on invoices (mobile money numbers, bank details)', 'text'],
     ['booking_url', 'Cal.com or Calendly booking link (embedded on /book)'], ['email', 'Public email'], ['phone', 'Phone'], ['whatsapp', 'WhatsApp number'],
     ['address', 'Address', 'text'], ['office_hours', 'Office hours'], ['default_currency', 'Default currency (USD, XOF, GHS, NGN, EUR)'],
     ['linkedin_url', 'LinkedIn URL'], ['instagram_url', 'Instagram URL'], ['facebook_url', 'Facebook URL'],
@@ -924,9 +939,11 @@
       var inputs = {};
       var grid = h('div', { class: 'form-grid' }, SETTINGS_FIELDS.map(function (f) {
         var input = f[2] === 'text' ? h('textarea', { id: 's-' + f[0], rows: f[0] === 'about' ? 8 : 3, value: s[f[0]] || '' })
+          : f[2] === 'currency' ? h('select', { id: 's-' + f[0] }, CURRENCY_CHOICES.map(function (c) { return h('option', { value: c[0] }, c[1]); }))
           : f[2] === 'yesno' ? h('select', { id: 's-' + f[0] }, h('option', { value: 'yes' }, 'Yes: show package prices'), h('option', { value: 'no' }, 'No: show "Fixed price, quoted after a call"'))
           : h('input', { id: 's-' + f[0], value: s[f[0]] || '' });
         if (f[2] === 'yesno') input.value = s[f[0]] === 'no' ? 'no' : 'yes';
+        if (f[2] === 'currency') input.value = s[f[0]] || 'XOF';
         input.disabled = !isAdmin;
         inputs[f[0]] = input;
         return h('div', { class: 'f' + (f[2] === 'text' ? ' wide' : '') }, h('label', { for: input.id }, f[1]), input);
@@ -935,7 +952,7 @@
       form.addEventListener('submit', function (ev) {
         ev.preventDefault();
         var body = {}; Object.keys(inputs).forEach(function (k) { body[k] = inputs[k].value; });
-        api('PUT', '/settings', body).then(function (r) { S.currency = r.default_currency || S.currency; toast('Settings saved'); }).catch(fail);
+        api('PUT', '/settings', body).then(function (r) { S.currency = r.default_currency || S.currency; S.priceCurrency = r.price_currency || S.priceCurrency; toast('Settings saved'); }).catch(fail);
       });
       append(v, form);
       if (isAdmin) append(v, integrationsPanel());
