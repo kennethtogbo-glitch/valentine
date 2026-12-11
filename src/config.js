@@ -21,6 +21,8 @@ module.exports = {
   port: Number(env.PORT) || 3000,
   host: env.HOST || '0.0.0.0',
   siteUrl: (env.SITE_URL || 'http://localhost:3000').replace(/\/$/, ''),
+  // The public website, when it is hosted elsewhere (e.g. Wix at www) and this app runs at app.
+  publicUrl: (env.PUBLIC_URL || env.SITE_URL || 'http://localhost:3000').replace(/\/$/, ''),
   dbFile: env.DB_FILE || path.join(__dirname, '..', 'data', 'akouete.db'),
   sessionDays: Number(env.SESSION_DAYS) || 7,
   trustProxy: env.TRUST_PROXY === '1',

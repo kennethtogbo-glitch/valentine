@@ -16,9 +16,9 @@ function brandedHtml(subject, body) {
 <body style="margin:0;padding:0;background:#EFEFF1">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EFEFF1"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#FFFFFF;font-family:Arial,Helvetica,sans-serif;color:#1E2235;font-size:15px;line-height:1.55">
-<tr><td style="background:#141C33;border-bottom:3px solid #C4A052;padding:20px 28px"><a href="${site}"><img src="${site}/img/logo-white.png" width="168" height="36" alt="Akouete &amp; Partners" style="display:block;border:0"></a></td></tr>
+<tr><td style="background:#141C33;border-bottom:3px solid #C4A052;padding:20px 28px"><a href="${config.publicUrl}"><img src="${site}/img/logo-white.png" width="168" height="36" alt="Akouete &amp; Partners" style="display:block;border:0"></a></td></tr>
 <tr><td style="padding:28px">${paras}</td></tr>
-<tr><td style="padding:16px 28px;border-top:1px solid #D9DCE3;font-size:12px;color:#555B70">Akouete &amp; Partners · Lome, Republic of Togo · <a href="${site}" style="color:#2F55C0;text-decoration:none">${escapeHtml(site.replace(/^https?:\/\//, ''))}</a></td></tr>
+<tr><td style="padding:16px 28px;border-top:1px solid #D9DCE3;font-size:12px;color:#555B70">Akouete &amp; Partners · Lome, Republic of Togo · <a href="${config.publicUrl}" style="color:#2F55C0;text-decoration:none">${escapeHtml(config.publicUrl.replace(/^https?:\/\//, ''))}</a></td></tr>
 </table></td></tr></table></body></html>`;
 }
 

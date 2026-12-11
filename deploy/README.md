@@ -1,13 +1,13 @@
 # Deployment guide: Akouete & Partners website and back office
 
-This pack puts the website and back office online on one small server, about USD 5–10 a month. HTTPS certificates are automatic.
+This pack puts the back office (CRM, invoices, outreach list) online at **app.akouetepartners.com** on one small server, about USD 5–10 a month. The public website stays on Wix at www.akouetepartners.com. HTTPS certificates are automatic.
 
 | File | What it is |
 |---|---|
 | `CHECKLIST.md` | Everything to put in place before and after launch: business, technical and marketing |
 | `setup-server.sh` | Prepares a fresh Ubuntu server: Docker, firewall, security updates, daily backups |
 | `docker-compose.yml` | Runs the app and Caddy, which handles HTTPS |
-| `Caddyfile` | Your domain name. Edit it if your domain isn't www.akouetepartners.com |
+| `Caddyfile` | Serves the back office at app.akouetepartners.com and sends other addresses to the website |
 | `env.production.example` | Template for your secrets and settings. Copy it to `.env` |
 | `backup.sh` | Database backup. Runs every night and keeps 30 days |
 | `update.sh` | Installs a new version: backup, rebuild, restart, health check |
@@ -15,9 +15,7 @@ This pack puts the website and back office online on one small server, about USD
 ## 1. Get a server and point the domain at it
 
 1. **Create a server:** a VPS running **Ubuntu 24.04** with 1–2 GB of RAM, for example Hetzner, DigitalOcean or Contabo. Add your SSH key when you create it.
-2. **Point the domain at it:** at your domain registrar, add two DNS **A records** with the server's IP address:
-   - `akouetepartners.com`
-   - `www.akouetepartners.com`
+2. **Point app.akouetepartners.com at it:** in Wix → Domains → akouetepartners.com → Manage DNS records, add one **A record**: host `app`, value = the server's IP address. Leave the `@` and `www` records and the Google email records (MX, TXT) as they are.
 
 ## 2. Prepare the server (once)
 
@@ -52,11 +50,11 @@ nano Caddyfile                # only if your domain is different
 
 ```bash
 docker compose up -d --build
-docker compose logs -f app    # wait for "running at https://www.akouetepartners.com", then Ctrl+C
+docker compose logs -f app    # wait for "running at https://app.akouetepartners.com", then Ctrl+C
 ```
 
-1. Open https://www.akouetepartners.com. The certificate can take a minute to arrive on the first visit.
-2. Sign in at https://www.akouetepartners.com/admin/ with `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+1. Open https://app.akouetepartners.com/admin/. The certificate can take a minute to arrive on the first visit.
+2. Sign in at https://app.akouetepartners.com/admin/ with `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
 3. Change the password straight away under **My account**.
 4. Open **Site settings → Connections**. Every line should say **Connected**.
 
@@ -87,7 +85,7 @@ Test a restore once before launch, so you know it works.
 Your automation tool (Make, Zapier or n8n) sends each new lead to:
 
 ```
-POST https://www.akouetepartners.com/api/leads
+POST https://app.akouetepartners.com/api/leads
 Authorization: Bearer <LEADS_API_KEY>
 Content-Type: application/json
 
@@ -108,7 +106,7 @@ Content-Type: application/json
 **Test it from the server:**
 
 ```bash
-curl -X POST https://www.akouetepartners.com/api/leads \
+curl -X POST https://app.akouetepartners.com/api/leads \
   -H "Authorization: Bearer $(grep LEADS_API_KEY .env | cut -d= -f2)" \
   -H "Content-Type: application/json" \
   -d '{"full_name":"Test Lead","email":"test@example.com","source":"facebook","lead_id":"test-1"}'
