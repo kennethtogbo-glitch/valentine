@@ -2,12 +2,12 @@
 ## "Why trade without finance is just theory" · Kenneth Togbo
 
 **Sources:** Part 1 is `0D65A764-…C26E.mp4` (the v2 cut). Part 2 is `Last footage-CF59-4CE7-B0CD-75DB728720CF.mp4`, recorded 11 Dec. The B-roll is IMG_2948 (tablet).
-**Style:** AfCFTA house style, with slow push-in and pull-out zooms on every talking shot. Word-pop captions use key words in red boxes. Graphics sit above the head. The "deal dies" moment gets a red flash, a black-and-white shake, a failure buzz and a stamp. SFX are swooshes, clicks, pops and drum rolls into "It's the bank" and the tips. The music is an original "Deadline" track (124 BPM) with urgency, ducked under the voice. Loudness is -14 LUFS.
+**Style:** AfCFTA house style, with slow push-in and pull-out zooms on every talking shot. Word-pop captions use key words in red boxes. Graphics sit above the head. The "deal dies" moment gets a red flash, a black-and-white shake, a failure buzz and a stamp. SFX are swooshes, clicks, pops and drum rolls into "It's the bank" and the tips. The music is an original "Deadline" track (124 BPM) with urgency, ducked under the voice. Part 2 plays at 1.1× speed (pitch kept) with tighter pauses, to match Part 1's pace. Loudness is -14 LUFS.
 
 | File | Format | Length |
 |---|---|---|
-| `Ep2_Trade_Finance_Kenneth_Togbo_1080x1920_IG.mp4` | Instagram, 1080×1920 | 3:34 |
-| `Ep2_Trade_Finance_Kenneth_Togbo_LinkedIn.mp4` | LinkedIn, opens on the cover for 0.5 s | 3:34 |
+| `Ep2_Trade_Finance_Kenneth_Togbo_1080x1920_IG.mp4` | Instagram, 1080×1920 | 3:16 |
+| `Ep2_Trade_Finance_Kenneth_Togbo_LinkedIn.mp4` | LinkedIn, opens on the cover for 0.5 s | 3:16 |
 | `Cover_Ep2_Trade_Finance_1080x1920.png` / `_1080x1350.png` | Covers | |
 | `Ep2_captions.srt` | Closed captions | |
 
@@ -50,17 +50,17 @@
 | 1 | 0:00–0:11 | Hook: "…the deal still dies. Why? Because nobody finances it." | Order signed ✓, Price is right ✓; **deal dies**: red flash, black-and-white shake and DEAL DIES stamp; WHY?; NO FINANCE = NO DEAL | ticks, buzz and scratch, stamp, boom |
 | 2 | 0:11–0:32 | Welcome back; recap; "banks, finance… just theory" | Tablet B-roll; EPISODE 1 RECAP with a big 3; BANKS; title build TRADE WITHOUT FINANCE IS JUST THEORY? | whoosh, pops, boom |
 | 3 | 0:32–0:56 | The cashew exporter problem; "nothing moves" | Route card Côte d'Ivoire → Egypt; 90 DAYS vs TODAY; $ CASH OUT chips; NOTHING MOVES. | pops, ticks, boom |
-| 4 | 0:56–0:58 | (no voice) | Red chapter card: **PART 2 · WHO SITS IN THE MIDDLE?** | riser, whoosh |
-| 5 | 0:58–1:11 | "It's the bank… trade finance… take the risk away" | Drum roll, then Buyer ✓ – 🏦 – Seller ✓, THE BANK; TRADE FINANCE; Risk: off your back | drum roll, boom, tick |
-| 6 | 1:11–1:32 | Tool 1: letter of credit | TOOL 1 · LETTER OF CREDIT card: Buyer's bank → pays on documents → Exporter | whoosh, pop |
-| 7 | 1:32–1:48 | Tool 2: pre-shipment finance | TOOL 2 · PRE-SHIPMENT FINANCE; $ cash today; Farmers, Trucks, Port chips | whoosh, ticks |
-| 8 | 1:49–1:57 | "Here are a few tips for the day" | Drum roll, then red **TIPS OF THE DAY · ASK YOUR BANK** banner (stays as a top bar) | drum roll, boom |
-| 9 | 1:57–2:22 | Question one / Question two | Card ① "Can you CONFIRM my buyer's letter of credit?" = your bank pays you; card ② "Can you finance my production against a CONFIRMED ORDER?" = pre-shipment finance | pop, click |
-| 10 | 2:22–2:37 | Documents tip | Checklist: Invoice ✓, Bill of lading ✓, Certificate of origin ✓; *one mistake = payment delayed* | ticks |
-| 11 | 2:37–3:02 | Back to the cashew exporter | Route card again with LC opened, Pre-shipment finance, Paid, 90 days for the buyer, then **THE DEAL MOVES** | pops, boom |
-| 12 | 3:03–3:19 | "Here is another problem… it is finance" | **THE REAL GAP**; Bank says NO ✗; SMEs refused first; FINANCE | stamp, pops |
-| 13 | 3:20–3:30 | "Trade without finance is just theory… next episode… follow me" | Closing title TRADE WITHOUT FINANCE IS JUST THEORY | boom |
-| 14 | 3:30–3:34 | (no voice) | End card: **NEXT EPISODE: WHO IS CLOSING THE GAP?** · Follow · Kenneth Togbo | whoosh, final chord |
+| 4 | 0:55–0:57 | (no voice) | Red chapter card: **PART 2 · WHO SITS IN THE MIDDLE?** | riser, whoosh |
+| 5 | 0:57–1:10 | "It's the bank… trade finance… take the risk away" | Drum roll, then Buyer ✓ – 🏦 – Seller ✓, THE BANK; TRADE FINANCE; Risk: off your back | drum roll, boom, tick |
+| 6 | 1:10–1:28 | Tool 1: letter of credit | TOOL 1 · LETTER OF CREDIT card: Buyer's bank → pays on documents → Exporter | whoosh, pop |
+| 7 | 1:28–1:43 | Tool 2: pre-shipment finance | TOOL 2 · PRE-SHIPMENT FINANCE; $ cash today; Farmers, Trucks, Port chips | whoosh, ticks |
+| 8 | 1:43–1:50 | "Here are a few tips for the day" | Drum roll, then red **TIPS OF THE DAY · ASK YOUR BANK** banner (stays as a top bar) | drum roll, boom |
+| 9 | 1:50–2:14 | Question one / Question two | Card ① "Can you CONFIRM my buyer's letter of credit?" = your bank pays you; card ② "Can you finance my production against a CONFIRMED ORDER?" = pre-shipment finance | pop, click |
+| 10 | 2:14–2:25 | Documents tip | Checklist: Invoice ✓, Bill of lading ✓, Certificate of origin ✓; *one mistake = payment delayed* | ticks |
+| 11 | 2:25–2:48 | Back to the cashew exporter | Route card again with LC opened, Pre-shipment finance, Paid, 90 days for the buyer, then **THE DEAL MOVES** | pops, boom |
+| 12 | 2:49–3:03 | "Here is another problem… it is finance" | **THE REAL GAP**; Bank says NO ✗; SMEs refused first; FINANCE | stamp, pops |
+| 13 | 3:04–3:12 | "Trade without finance is just theory… next episode… follow me" | Closing title TRADE WITHOUT FINANCE IS JUST THEORY | boom |
+| 14 | 3:12–3:16 | (no voice) | End card: **NEXT EPISODE: WHO IS CLOSING THE GAP?** · Follow · Kenneth Togbo | whoosh, final chord |
 
 ---
 
@@ -114,7 +114,7 @@
 
 ## 5. WhatsApp Status
 
-At 3:34, the video is longer than one Status (WhatsApp cuts videos into 60-second pieces).
+At 3:16, the video is longer than one Status (WhatsApp cuts videos into 60-second pieces).
 
 **Status 1 (video):** the first 60 seconds (the hook and the problem).
 > Episode 2 is out 🎥 Buyer ✅ Seller ✅ Finance ❌ = no deal. Full video on LinkedIn and Instagram.
