@@ -22,7 +22,7 @@ const DEFAULTS = {
   // Printed on every invoice. Replace the blanks with your real details.
   payment_instructions: 'Mobile money: Flooz [+228 __ __ __ __] · Mixx by Yas [+228 __ __ __ __]\nBank transfer (FCFA): [Bank name], account [__________], IBAN [__________], SWIFT [________]\nPlease quote the invoice number as the payment reference.',
   linkedin_url: 'https://www.linkedin.com/company/akouete-partners',
-  instagram_url: 'https://www.instagram.com/akouetepartners',
+  instagram_url: 'https://www.instagram.com/akouete_partners',
   facebook_url: 'https://www.facebook.com/akouetepartners',
   tiktok_url: 'https://www.tiktok.com/@akouetepartners',
   // One per line: value|label  (shown on the home page hero; leave blank to hide)

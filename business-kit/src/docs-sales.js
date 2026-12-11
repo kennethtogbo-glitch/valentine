@@ -158,11 +158,11 @@ module.exports = [
     file: '03-Sales-and-Marketing/Social-Media-Profiles.docx', title: 'Social Media Profiles', subtitle: 'Ready-to-paste names, handles, bios and first posts for LinkedIn, Facebook, Instagram and TikTok. Images are in the Social-media folder.', meta: 'Marketing',
     body: [
       ['h1', 'Page names and handles'],
-      ['p', 'Use the **same name and handle everywhere**, so clients find you on every platform: name **Akouete & Partners**, handle **@akouetepartners**. Check each one is free before creating the page; if one is taken, use the first backup on **every** platform.'],
+      ['p', 'Use the **same page name everywhere**, Akouete & Partners, and the handles below. The website, email signature and documents link to these pages.'],
       ['table', { cols: [0.16, 0.28, 0.32, 0.24], header: ['Platform', 'Page name', 'Handle and link', 'Backups (in order)'], rows: [
-        ['LinkedIn', 'Akouete & Partners', 'linkedin.com/company/akouete-partners', 'akouete-partners · akouetepartners-tg'],
+        ['LinkedIn', 'Akouete & Partners', 'linkedin.com/company/akouete-partners', 'In use'],
         ['Facebook', 'Akouete & Partners', '@akouetepartners · facebook.com/akouetepartners', '@akouete.partners · @akouetepartners.tg'],
-        ['Instagram', 'Akouete & Partners · IA & automatisation', '@akouetepartners · instagram.com/akouetepartners', '@akouete.partners · @akouetepartners_tg'],
+        ['Instagram', 'Akouete & Partners · IA & automatisation', '@akouete_partners · instagram.com/akouete_partners', 'In use'],
         ['TikTok', 'Akouete & Partners', '@akouetepartners · tiktok.com/@akouetepartners', '@akouete.partners · @akouetepartners_tg']] }],
       ['small', 'The Instagram name field is searchable, so it carries the keywords "IA & automatisation". After creating the pages, put the final links in the website back office: Settings → LinkedIn, Instagram, Facebook and TikTok URL.'],
       ['h1', 'Profile details'],
