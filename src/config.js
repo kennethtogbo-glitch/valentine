@@ -24,7 +24,7 @@ module.exports = {
   dbFile: env.DB_FILE || path.join(__dirname, '..', 'data', 'akouete.db'),
   sessionDays: Number(env.SESSION_DAYS) || 7,
   trustProxy: env.TRUST_PROXY === '1',
-  notifyEmail: env.NOTIFY_EMAIL || 'hello@akouetepartners.com',
+  notifyEmail: env.NOTIFY_EMAIL || 'clients@akouetepartners.com',
   hubspotToken: env.HUBSPOT_TOKEN || '',
   // Optional: internal name of a HubSpot contact property (e.g. lead_source) that receives the lead's source.
   hubspotSourceProperty: /^[a-z][a-z0-9_]{0,99}$/.test(env.HUBSPOT_SOURCE_PROPERTY || '') ? env.HUBSPOT_SOURCE_PROPERTY : '',
@@ -37,7 +37,7 @@ module.exports = {
     secure: env.SMTP_SECURE === '1',
     auth: env.SMTP_USER ? { user: env.SMTP_USER, pass: env.SMTP_PASS || '' } : undefined,
   } : null,
-  mailFrom: env.MAIL_FROM || 'Akouete & Partners <hello@akouetepartners.com>',
+  mailFrom: env.MAIL_FROM || 'Akouete & Partners <clients@akouetepartners.com>',
   // Seed admin (used only by `npm run seed` when no users exist)
   seedAdminEmail: env.ADMIN_EMAIL || 'admin@akouetepartners.com',
   seedAdminPassword: env.ADMIN_PASSWORD || '',

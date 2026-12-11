@@ -7,7 +7,7 @@
  * <base-url>  a running instance, e.g. http://localhost:3000
  * <out-dir>   where to write the files (emptied first)
  * [api]       what the forms do on static hosting:
- *             "mailto:hello@akouetepartners.com" (default) opens a pre-filled email;
+ *             "mailto:clients@akouetepartners.com" (default) opens a pre-filled email;
  *             "https://app.akouetepartners.com" posts to that back office's API.
  *
  * Each page /x is written as x/index.html. The back office (/admin, /api) is not exported:
@@ -17,7 +17,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const [base, outDir, api = 'mailto:hello@akouetepartners.com'] = process.argv.slice(2);
+const [base, outDir, api = 'mailto:clients@akouetepartners.com'] = process.argv.slice(2);
 if (!base || !outDir) {
   console.error('usage: export-static.js <base-url> <out-dir> [api]');
   process.exit(1);

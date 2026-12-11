@@ -167,7 +167,7 @@ function signature() {
 <tr><td style="padding-right:16px;border-right:2px solid #C4A052;vertical-align:middle"><a href="${FIRM.url}"><img src="${FIRM.url}/img/email-logo.png" width="96" height="51" alt="Akouete &amp; Partners" style="display:block;border:0"></a></td>
 <td style="padding-left:16px;vertical-align:middle"><div style="font-size:15px;font-weight:bold;color:#141C33">[Full name]</div>
 <div style="color:#555B70">[Title] · Akouete &amp; Partners</div>
-<div style="margin-top:6px"><a href="tel:[+228XXXXXXXX]" style="color:#1E2235;text-decoration:none">[+228 __ __ __ __]</a> · <a href="https://wa.me/[228XXXXXXXX]" style="color:#1E2235;text-decoration:none">WhatsApp</a></div>
+<div style="margin-top:6px"><a href="tel:+201551145805" style="color:#1E2235;text-decoration:none">+20 155 114 5805</a> · <a href="https://wa.me/201551145805" style="color:#1E2235;text-decoration:none">WhatsApp</a></div>
 <div><a href="${FIRM.url}" style="color:#2F55C0;text-decoration:none">${FIRM.web}</a> · Lomé, Togo</div>
 <div style="margin-top:6px"><a href="${FIRM.url}/book" style="color:#7A5C17;font-weight:bold;text-decoration:none">Book a discovery call →</a></div></td></tr></table>`;
   fs.writeFileSync(path.join(dir, 'signature.html'), `<!doctype html><html><head><meta charset="utf-8"><title>Email signature</title></head><body>\n${sig}\n</body></html>\n`);

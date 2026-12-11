@@ -7,9 +7,9 @@ const DEFAULTS = {
   tagline: 'Clear counsel. Patient capital.',
   headline: 'AI agents and automated workflows for African businesses.',
   intro: 'Akouete & Partners designs, builds and runs AI agents and automated workflows for companies across West Africa. We start with one costly, repetitive process, prove the result in a fixed-price two-week pilot, then scale what works.',
-  email: 'hello@akouetepartners.com',
-  phone: '[+228 __ __ __ __]',
-  whatsapp: '',
+  email: 'clients@akouetepartners.com',
+  phone: '+20 155 114 5805',
+  whatsapp: '+20 155 114 5805',
   address: 'Lomé, Togo',
   office_hours: 'Monday – Friday, 8:00 – 18:00 GMT',
   // A Cal.com (or Calendly) booking link; when set, the booking page embeds it.

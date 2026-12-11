@@ -176,7 +176,7 @@ async function cards() {
   T(s, '[Full Name]', { x: B + mm(5), y: B + mm(17.5), w: mm(70), h: mm(5.5), fontSize: 11, bold: true, color: '141C33' });
   T(s, '[Title]', { x: B + mm(5), y: B + mm(23), w: mm(70), h: mm(4), fontSize: 7.5, color: '7A5C17' });
   T(s, [
-    { text: '[+228 __ __ __ __]  ·  WhatsApp', options: { breakLine: true } },
+    { text: '+20 155 114 5805  ·  WhatsApp', options: { breakLine: true } },
     { text: '[name]@akouetepartners.com', options: { breakLine: true } },
     { text: FIRM.web, options: { breakLine: true } },
     { text: '[Street address], Lomé, Togo' }], { x: B + mm(5), y: B + mm(30), w: mm(75), h: mm(17), fontSize: 7, color: '1E2235', lineSpacingMultiple: 1.25 });

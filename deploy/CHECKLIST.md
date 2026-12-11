@@ -40,7 +40,7 @@ Work through the sections in order. Items marked ★ block the launch; the rest 
 
 ## 4. Website content (back office → Site settings, Packages, Services)
 
-- [ ] ★ Your real phone and WhatsApp numbers (the site still shows `[+228 __ __ __ __]`)
+- [x] ★ Your real phone and WhatsApp numbers (+20 155 114 5805)
 - [ ] ★ Final prices for Starter, Pilot, Build and Run, or set **Show prices** to *No*
 - [ ] ★ Correct links to LinkedIn, Instagram, Facebook and TikTok (handle @akouetepartners everywhere)
 - [ ] Review the About text and the four service descriptions

@@ -92,7 +92,7 @@ Run it behind HTTPS (a reverse proxy or your platform's load balancer) with `NOD
 ## Before going live
 
 - **Prices are placeholders.** Starter USD 500 total (build + 3 months of running), Pilot USD 1,500, Build from USD 4,000 and Run from USD 600/month are starting values. Set the real ones under *Website → Packages*. The engagement and invoice tools use these prices.
-- **Contact details.** The phone number is `[+228 __ __ __ __]`. Set it, plus WhatsApp and your social links, in *Site settings*.
+- **Contact details.** clients@akouetepartners.com and +20 155 114 5805 (phone and WhatsApp). Change them, and your social links, in *Site settings*.
 - **Articles are drafts.** The two sample insights are not published, and the Team page stays hidden until you add a person under *Website → People*.
 - **Privacy notice.** The text is generic. Have it reviewed against Togo's personal-data law before launch.
 - **French version.** The site is in English only. French pages are the obvious next step for the Lomé market.

@@ -84,7 +84,7 @@ module.exports = [
     file: `${D7}/01-Client-Support-Guide.docx`, title: 'How to Get Support', subtitle: 'For clients with a Starter running period or a Run plan. Keep this page where your team can find it.', meta: 'Client-facing · Support',
     body: [
       ['h1', 'Contact us'],
-      ['fields', [['Email', 'support@akouetepartners.com [or hello@akouetepartners.com]'], ['WhatsApp', FIRM.whatsapp], ['Urgent (P1)', 'Call [+228 __ __ __ __] and send a WhatsApp'], ['Hours', 'Monday–Friday, 8:00–18:00 GMT, except public holidays in Togo']]],
+      ['fields', [['Email', 'support@akouetepartners.com [or clients@akouetepartners.com]'], ['WhatsApp', FIRM.whatsapp], ['Urgent (P1)', 'Call +20 155 114 5805 and send a WhatsApp'], ['Hours', 'Monday–Friday, 8:00–18:00 GMT, except public holidays in Togo']]],
       ['h1', 'What to tell us'],
       ['numbers', ['Which workflow or assistant', 'What happened and when', 'An example: a screenshot, the customer\'s message or the document', 'How many people or customers are affected']],
       ['h1', 'How fast we respond'],

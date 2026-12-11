@@ -16,7 +16,7 @@ box = Border(top=thin, bottom=thin, left=thin, right=thin)
 inp = PatternFill('solid', fgColor=INPUT)
 navy = PatternFill('solid', fgColor=NAVY)
 paper = PatternFill('solid', fgColor=PAPER)
-FIRM = ['Akouete & Partners', '[Street address], Lomé, Togo', 'RCCM [TG-LOM-____-B-_____] · NIF [__________]', 'hello@akouetepartners.com · www.akouetepartners.com · [+228 __ __ __ __]']
+FIRM = ['Akouete & Partners', '[Street address], Lomé, Togo', 'RCCM [TG-LOM-____-B-_____] · NIF [__________]', 'clients@akouetepartners.com · www.akouetepartners.com · +20 155 114 5805']
 CUR = ['XOF', 'NGN', 'GHS', 'USD', 'EUR']
 wb = Workbook()
 
