@@ -171,7 +171,7 @@ module.exports = [
       ['table', { cols: [0.2, 0.8], header: ['Where', 'Text'], rows: [
         ['Instagram (EN)', 'Practical AI for African businesses 🌍 WhatsApp assistants · invoice automation · AI training. Fixed-price pilots. Lome · Nairobi · Cairo · Abuja ⬇️'],
         ['Instagram (FR)', 'L\'IA pour les entreprises africaines 🌍 Assistants WhatsApp · factures · formation IA. Pilotes à prix fixe. Lome · Nairobi · Le Caire · Abuja ⬇️'],
-        ['Facebook short description', 'We help businesses in Africa put AI to work: WhatsApp assistants, automated workflows and document AI, starting with a fixed-price two-week pilot.'],
+        ['Facebook short description', 'We help businesses in Africa put AI to work: AI agents, workflow automation, operations management, project management and training, starting with a fixed-price two-week pilot.'],
         ['TikTok bio (80 characters max)', 'L\'IA concrète pour les entreprises africaines 🌍 Pilotes à prix fixe'],
         ['LinkedIn tagline', 'Practical AI and automation for businesses in Africa | Fixed-price pilots | Lome · Nairobi · Cairo · Abuja'],
         ['LinkedIn about', 'Akouete & Partners is a boutique advisory firm based in Lome, Nairobi, Cairo and Abuja. We design, build and run AI agents and automated workflows for companies across Africa: customer assistants on WhatsApp, automated invoice and document processing, reporting, and AI training for teams. We start with one costly, repetitive process, prove the result in a fixed-price two-week pilot, then scale what works. We work in French and English. Book a discovery call at www.akouetepartners.com']] }],

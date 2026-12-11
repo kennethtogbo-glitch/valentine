@@ -345,7 +345,7 @@ ${ctaBand()}`,
 
 function servicesIndex(s, services) {
   return layout(s, {
-    title: 'Services', path: '/services', description: 'AI agents, workflow automation, document AI and AI training for African businesses.',
+    title: 'Services', path: '/services', description: 'AI agents, workflow automation, business operations, AI and systems project management, and AI consulting and training for African businesses.',
     body: `${pageHero('Services', 'What we build', 'Practical AI that runs inside the tools your team already uses: WhatsApp, email, spreadsheets, your CRM and your accounting system.')}
 <section class="section"><div class="wrap">${serviceCards(services)}</div></section>
 <section class="section section-tint"><div class="wrap split">

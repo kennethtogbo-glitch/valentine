@@ -29,7 +29,7 @@ async function brochure(qr) {
   const style = `.page{font-size:12pt}.page h2{font-size:25pt;margin-bottom:12px}.page h3{font-size:13.5pt;margin-bottom:6px}.page .lede{font-size:15pt}.page .eyebrow{font-size:10pt}
   .cover{display:flex;flex-direction:column;justify-content:space-between;padding:22mm 20mm}.cover .lines{opacity:.9;top:-10mm;right:-50mm}
   .big{font:700 44pt/1.05 Lato;color:#fff;margin:0 0 18px;max-width:160mm}
-  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 18px}.tile{background:#fff;border-top:3px solid #5B6FA8;padding:18px 18px 16px}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 14px}.tile{background:#fff;border-top:3px solid #5B6FA8;padding:14px 16px 12px}.tile:last-child:nth-child(odd){grid-column:1/-1}
   .tile:nth-child(1){border-top-color:#C4A052}
   ul.check{list-style:none;padding:0;margin:0 0 16px}ul.check li{padding:7px 0 7px 24px;position:relative;border-bottom:1px solid #D9DCE3}ul.check li:before{content:"✓";position:absolute;left:0;color:#C4A052;font-weight:700}
   .stats{display:grid;grid-template-columns:repeat(3,1fr);background:#141C33;color:#fff}.stats div{padding:16px 18px;border-right:1px solid rgba(255,255,255,.15)}.stats b{display:block;font:300 26pt/1.1 Lato;color:#C4A052}.stats span{font-size:10.5pt;color:#C3CAE0}
@@ -42,7 +42,7 @@ async function brochure(qr) {
   const body = `
   <section class="page navy cover">${lines(700, 600)}
     <div>${monogram({ fg: '#fff', w: 150 })}</div>
-    <div><p class="eyebrow">AI consulting · Lome, Republic of Togo</p><h1 class="big">Practical AI for African businesses</h1>
+    <div><p class="eyebrow">Lome · Nairobi · Cairo · Abuja</p><h1 class="big">Practical AI for African businesses</h1>
       <p class="lede" style="max-width:135mm">We automate one costly, repetitive process in two weeks, for a fixed price, and measure the result before you scale.</p></div>
     <div style="font-size:9.5pt;color:#C3CAE0">${FIRM.web} · ${FIRM.email} · ${FIRM.phone}</div>
   </section>
@@ -50,7 +50,7 @@ async function brochure(qr) {
     <p class="lede">We design, build and run AI agents and automated workflows on the tools you already use, in French and English.</p>
     <div class="tiles">${SERVICES.map(([t, d]) => `<div class="tile"><h3>${t}</h3><p class="muted" style="margin:0">${d}</p></div>`).join('')}</div>
     <h3>Typical first workflows</h3>
-    <ul class="check">${['A WhatsApp assistant that answers customer questions day and night and books appointments', 'Supplier invoices read, checked and entered into your accounting software', 'Leads from Facebook, Instagram and your website qualified and followed up automatically', 'Weekly sales and stock reports produced and sent by themselves', 'ID and document checks for customer onboarding (KYC), with a person approving', 'Internal assistant that answers staff questions from your procedures'].map((x) => `<li>${x}</li>`).join('')}</ul>
+    <ul class="check">${['A WhatsApp assistant that answers customer questions day and night and books appointments', 'Supplier invoices read, checked and entered into your accounting software', 'Leads from Facebook, Instagram and your website qualified and followed up automatically', 'Weekly sales and stock reports produced and sent by themselves'].map((x) => `<li>${x}</li>`).join('')}</ul>
     <h3>What clients can expect</h3><div class="stats"><div><b>10–20 h</b><span>saved per week on one process</span></div><div><b>Minutes</b><span>to reply to customers, not hours</span></div><div><b>14 days</b><span>from kick-off to a measured result</span></div></div>
     <p class="muted" style="font-size:9pt;margin-top:6px">Typical ranges for a first workflow; your pilot measures your own result.</p>
     <div class="foot"><span>Akouete & Partners</span><span>2</span></div></section>
@@ -151,7 +151,7 @@ async function social() {
   const dir = path.join(OUT, '03-Sales-and-Marketing', 'Social-Media'); fs.mkdirSync(dir, { recursive: true });
   const cover = (w, h, big, small, mono) => html('cover', `body{width:${w}px;height:${h}px;background:#141C33;overflow:hidden;position:relative}.lines{top:0;right:-80px;opacity:.6}
     .t{position:absolute;left:${Math.round(w * 0.36)}px;top:50%;transform:translateY(-50%);color:#fff}.t b{display:block;font:700 ${big}px/1.1 Lato}.t span{display:block;font:300 ${small}px/1.4 Lato;color:#C3CAE0;margin-top:${Math.round(small / 2)}px}`,
-    `${lines(Math.round(w * 0.7), h)}<div class="t"><b>Practical AI for African businesses</b><span>WhatsApp assistants · workflow automation · document AI · ${FIRM.web}</span></div>${mono || ''}`);
+    `${lines(Math.round(w * 0.7), h)}<div class="t"><b>Practical AI for African businesses</b><span>AI agents · automation · operations · project management · ${FIRM.web}</span></div>${mono || ''}`);
   await render(cover(1640, 624, 58, 26), { png: path.join(dir, 'facebook-cover.png'), width: 1640, height: 624, scale: 1 });
   await render(cover(1128, 191, 30, 15), { png: path.join(dir, 'linkedin-cover.png'), width: 1128, height: 191, scale: 2 });
   const post = html('post', `body{width:1080px;height:1080px;background:#141C33;position:relative;overflow:hidden;color:#fff}.lines{top:300px;right:-200px}

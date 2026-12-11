@@ -11,14 +11,89 @@ const config = require('./config');
 const { hashPassword, randomToken } = require('./util');
 
 const SERVICES = [
-  ['ai-agents', 'AI agents for customer service', 'WhatsApp, web and email assistants that answer customers in French and English, day and night, and hand over to your team when it matters.',
-    `Most customer questions are the same twenty questions. An AI agent answers them instantly, in the customer's language, on the channels they already use, and passes anything unusual to a person with the full conversation attached.\n\n## What we build\n\n- WhatsApp Business and website chat assistants trained on your prices, products and policies\n- Email triage that drafts replies for your team to approve\n- Appointment booking, order status and payment reminders\n- Hand-over to a person, with a summary, whenever the agent is unsure\n\n## What you get\n\n- Faster replies and fewer missed messages\n- A log of every conversation and what customers ask most\n- An assistant your team can update without code`],
-  ['workflow-automation', 'Workflow automation', 'Connect the tools you already use so data moves by itself: forms to CRM, orders to invoices, spreadsheets to reports.',
-    `If someone in your company copies information from one screen to another every day, that work can usually be automated.\n\n## Typical workflows\n\n- Leads from your website, Facebook and WhatsApp into your CRM, with same-day follow-up\n- Orders turned into invoices and delivery notes\n- Weekly management reports built from spreadsheets and systems\n- Approvals routed to the right person with reminders\n\n## How we build\n\nWe use proven automation platforms such as Make and n8n, connected to AI models where judgement is needed. You own the accounts, and everything is documented so your team can run it.`],
-  ['document-ai', 'Document AI', 'Read, check and file invoices, receipts, IDs, contracts and statements automatically, with a person signing off.',
-    `Paper and PDF documents still drive much of the work in finance, HR and compliance. Document AI extracts what matters and checks it, so your team only reviews the exceptions.\n\n## Use cases\n\n- Supplier invoices and receipts coded and entered into your accounting system\n- KYC files checked against a list of required documents\n- Contracts summarised and key dates added to your calendar\n- Bank and mobile money statements reconciled\n\nEvery output can be routed to a person for approval before anything is posted or sent.`],
-  ['ai-strategy-training', 'AI strategy and training', 'Find where AI pays back in your business, set simple rules for using it safely, and train your team to use it well.',
-    `Before building anything, many leadership teams want a clear view of where AI fits and where it doesn't.\n\n## What we offer\n\n- A one-day AI opportunity workshop with your leadership team\n- A prioritised list of use cases with expected effort and payback\n- A short AI use policy covering data, privacy and approvals\n- Hands-on training for staff in French or English\n\nThe result is a plan you can act on, starting with a two-week pilot on the highest-value workflow.`],
+  ["ai-agents", "AI agents: build and manage", "We design, build and manage AI agents for customer service, sales and internal support, on WhatsApp, web and email, in French and English.",
+    `Most customer and staff questions are the same twenty questions. An AI agent answers them instantly, on the channels people already use, and passes anything unusual to a person with the full conversation attached. We don't stop at launch: we manage the agent so it stays accurate as your prices, products and policies change.
+
+## What we build
+
+- WhatsApp Business and website chat assistants trained on your prices, products and policies
+- Sales agents that qualify leads and book meetings
+- Internal assistants that answer staff questions from your manuals and policies
+- Email triage that drafts replies for your team to approve
+- Hand-over to a person, with a summary, whenever the agent is unsure
+
+## How we manage it
+
+- Monitoring of every conversation, with alerts when something goes wrong
+- Monthly updates to answers, prices and policies
+- A report on what customers ask most and how the agent performed
+- Usage and cost tracking, so there are no surprises`],
+  ["workflow-automation", "Workflow automation", "Connect the tools you already use so work moves by itself: forms to CRM, orders to invoices, spreadsheets to reports, approvals to the right person.",
+    `If someone in your company copies information from one screen to another every day, that work can usually be automated.
+
+## Typical workflows
+
+- Leads from your website, Facebook and WhatsApp into your CRM, with same-day follow-up
+- Orders turned into invoices and delivery notes
+- Weekly management reports built from spreadsheets and systems
+- Approvals routed to the right person with reminders
+
+## How we build
+
+We use proven automation platforms such as Make and n8n, connected to AI models where judgement is needed. You own the accounts, and everything is documented so your team can run it.`],
+  ["business-operations", "Business operations management", "We map, streamline and help run your day-to-day operations: finance and admin processes, documents, reporting and the KPIs that keep the business on track.",
+    `Growing companies often run on a few people who know how everything works, a lot of spreadsheets and a pile of paperwork. We put structure around your operations, automate the routine parts, and help you keep them running.
+
+## What we cover
+
+- Process mapping and clear standard operating procedures (SOPs)
+- Finance and admin: invoices, receipts, payments, and reconciliation of bank and mobile money statements
+- Documents: invoices, contracts, IDs and KYC files read, checked and filed, with a person signing off
+- Operations dashboards and weekly KPI reports for management
+- Follow-up of suppliers, orders and stock
+
+## How we work
+
+We start with an operations review, fix the processes that cost you most, then support your team month to month. Every automated step can go to a person for approval before anything is posted or sent.`],
+  ["ai-systems-project-management", "AI and systems project management", "We run your AI, CRM, ERP and software projects from start to finish: scope, plan, budget, vendors, testing, go-live and adoption.",
+    `Many technology projects fail not because of the software but because nobody owns the plan. We act as your project manager, or as your project office (PMO), so the project lands on time, on budget and actually gets used.
+
+## What we manage
+
+- AI agent and automation rollouts
+- CRM, ERP, accounting and HR system implementations, for example HubSpot, Zoho, Odoo or Microsoft
+- Website, app and data projects
+- Moves from spreadsheets or old systems to new ones
+
+## How we run a project
+
+- Scope, plan, budget and risks agreed up front
+- Vendor selection and management, so suppliers deliver what was promised
+- Weekly progress reports for management, in French or English
+- Testing with real users before go-live
+- Training and adoption support after launch
+
+## Pricing
+
+Priced per project, or as a monthly retainer for longer programmes. You get a fixed quote after a discovery call.`],
+  ["ai-strategy-training", "AI consulting and training", "Independent advice on where AI pays back in your business, simple rules for using it safely, and practical training that gets your team using it well.",
+    `Before building anything, many leadership teams want a clear, independent view of where AI fits and where it doesn't.
+
+## Consultancy
+
+- A one-day AI opportunity workshop with your leadership team
+- A prioritised roadmap of use cases with expected effort and payback
+- A short AI use policy covering data, privacy and approvals
+- Advice on tools and vendors, so you only pay for what you need
+
+## Training solutions
+
+- Hands-on workshops for staff in French or English
+- Programmes by role: management, sales, finance and customer service
+- Practical training on everyday AI assistants and the tools you already use
+- Follow-up sessions and short guides your team can keep
+
+The result is a plan you can act on, starting with a two-week pilot on the highest-value workflow.`],
 ];
 
 // Local prices are round list prices, not live conversions (at the time of writing roughly

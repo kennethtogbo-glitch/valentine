@@ -34,10 +34,11 @@ const PACKAGES = [
 ];
 
 const SERVICES = [
-  ['AI agents', 'Assistants that answer customers on WhatsApp, web chat and email, qualify leads and book meetings, in French and English.'],
-  ['Workflow automation', 'Connect the tools you already use so data moves by itself: orders, invoices, reminders, reports.'],
-  ['Document AI', 'Read invoices, forms, contracts and IDs; extract the data; check it; file it in the right system.'],
-  ['AI strategy and training', 'Find where AI pays back fastest, set simple rules for safe use, and train your team.'],
+  ["AI agents: build and manage", "We design, build and manage AI agents that answer customers, qualify leads, book meetings and support staff, on WhatsApp, web and email."],
+  ["Workflow automation", "Connect the tools you already use so work moves by itself: leads, orders, invoices, approvals, reminders and reports."],
+  ["Business operations management", "Map, streamline and run day-to-day operations: finance and admin, documents, reporting and KPIs."],
+  ["AI and systems project management", "Run AI, CRM, ERP and software projects end to end: scope, plan, vendors, testing, go-live and adoption."],
+  ["AI consulting and training", "Independent advice on where AI pays back, simple rules for safe use, and practical training for your team."],
 ];
 
 // Inline SVG of the A&P monogram. `fg` = letters, `amp` = ampersand and frame.

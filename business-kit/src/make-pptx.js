@@ -55,11 +55,11 @@ async function deck() {
   // 3 Services
   pres.addSection({ title: 'What we do' });
   s = add('CONTENT', 'What we do'); s.addText('What we do', { placeholder: 'title' });
-  SERVICES.forEach(([t, d], i) => { const x = 0.5 + (i % 2) * 4.6, y = 1.3 + Math.floor(i / 2) * 1.85;
-    s.addShape(pres.shapes.OVAL, { x, y: y + 0.05, w: 0.6, h: 0.6, fill: { color: i === 0 ? 'C4A052' : '24346B' }, line: { color: 'FFFFFF' } });
-    T(s, String(i + 1), { x, y: y + 0.05, w: 0.6, h: 0.6, fontSize: 18, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle' });
-    T(s, t, { x: x + 0.8, y, w: 3.6, h: 0.4, fontSize: 18, bold: true, color: '141C33' });
-    T(s, d, { x: x + 0.8, y: y + 0.45, w: 3.6, h: 1.2, fontSize: 14, color: '555B70' }); });
+  SERVICES.forEach(([t, d], i) => { const x = 0.5 + (i % 2) * 4.6, y = 1.2 + Math.floor(i / 2) * 1.3;
+    s.addShape(pres.shapes.OVAL, { x, y: y + 0.05, w: 0.5, h: 0.5, fill: { color: i === 0 ? 'C4A052' : '24346B' }, line: { color: 'FFFFFF' } });
+    T(s, String(i + 1), { x, y: y + 0.05, w: 0.5, h: 0.5, fontSize: 16, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle' });
+    T(s, t, { x: x + 0.7, y, w: 3.7, h: 0.4, fontSize: 14, bold: true, color: '141C33', fit: 'shrink' });
+    T(s, d, { x: x + 0.7, y: y + 0.4, w: 3.7, h: 0.8, fontSize: 12, color: '555B70' }); });
 
   // 4 Workflows
   s = add('CONTENT', 'What we do'); s.addText('Typical first workflows', { placeholder: 'title' });
