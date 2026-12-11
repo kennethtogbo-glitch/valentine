@@ -135,7 +135,24 @@
       var original = button.textContent;
       button.textContent = 'Sending…';
 
-      fetch(form.dataset.endpoint, {
+      // Static hosting (e.g. Wix): <meta name="ap-api" content="mailto:..."> sends the form
+      // as a pre-filled email; content="https://app.example.com" posts to that back office.
+      var apiMeta = document.querySelector('meta[name="ap-api"]');
+      var api = apiMeta ? apiMeta.getAttribute('content') || '' : '';
+      if (api.indexOf('mailto:') === 0) {
+        var isSub = form.classList.contains('subscribe-form');
+        var subject = isSub ? 'Newsletter subscription' : (form.dataset.kind === 'booking' ? 'Discovery call request' : 'Website enquiry');
+        var lines = Object.keys(data).filter(function (k) { return data[k] !== '' && data[k] !== false && k !== 'website'; })
+          .map(function (k) { return k.replace(/_/g, ' ') + ': ' + (data[k] === true ? 'yes' : data[k]); });
+        window.location.href = api + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
+        status.className = 'form-status ok';
+        status.textContent = 'Your email app has opened with your message. Press Send to reach us.';
+        button.disabled = false;
+        button.textContent = original;
+        return;
+      }
+
+      fetch(api + form.dataset.endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify(data),
