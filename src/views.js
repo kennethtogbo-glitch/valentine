@@ -548,12 +548,15 @@ function bookingForm(s, services, packages, q) {
 
 function book(s, services, packages, q) {
   const embed = /^https:\/\/(cal\.com|app\.cal\.com|calendly\.com)\//.test(s.booking_url || '');
+  // Cal.com shows a clean, frameable calendar with embed=true.
+  const frameUrl = embed && /^https:\/\/(app\.)?cal\.com\//.test(s.booking_url)
+    ? `${s.booking_url}${s.booking_url.includes('?') ? '&' : '?'}embed=true&theme=light` : s.booking_url;
   return layout(s, {
     title: 'Book a discovery call', path: '/book',
     body: `${pageHero('Discovery call', 'Book a 30-minute discovery call', 'Tell us about one process you would like to improve. You leave with a clear recommendation and, if it fits, a fixed price for a pilot.')}
 <section class="section"><div class="wrap split-wide">
   <div>
-    ${embed ? `<div class="cal"><iframe src="${e(s.booking_url)}" title="Book a discovery call with ${e(s.firm_name)}" loading="lazy"></iframe></div>
+    ${embed ? `<div class="cal"><iframe src="${e(frameUrl)}" title="Book a discovery call with ${e(s.firm_name)}" loading="lazy"></iframe></div>
     <details class="alt-form"><summary>Can't see a time that suits you? Request one instead.</summary>${bookingForm(s, services, packages, q)}</details>` : bookingForm(s, services, packages, q)}
   </div>
   <aside class="aside"><div class="aside-card"><h2>In the call</h2>

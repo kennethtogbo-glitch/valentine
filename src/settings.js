@@ -13,7 +13,7 @@ const DEFAULTS = {
   address: 'Lome, Republic of Togo',
   office_hours: 'Monday – Friday, 8:00 – 18:00 GMT',
   // A Cal.com (or Calendly) booking link; when set, the booking page embeds it.
-  booking_url: '',
+  booking_url: 'https://cal.com/kenneth-togbo-tp8654/discovery-call',
   default_currency: 'USD',
   // yes = show package prices on the website; no = show "Fixed price, quoted after a call" instead.
   show_prices: 'yes',

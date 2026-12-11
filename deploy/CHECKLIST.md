@@ -54,8 +54,8 @@ Work through the sections in order. Items marked ★ block the launch; the rest 
 ## 5. Booking (Cal.com)
 
 - [ ] ★ Create a Cal.com account and connect your Google Calendar
-- [ ] ★ Create a "30-minute discovery call" event: Monday to Friday, with buffers, and a Google Meet link
-- [ ] ★ Paste the event link into **Site settings → booking link**. The /book page then shows your calendar
+- [ ] ★ Create a "30-minute discovery call" event: Monday to Friday, with buffers. In the event, set Location to Google Meet (it currently says Cal Video)
+- [ ] ★ Your Cal.com link is on the booking page (www.akouetepartners.com/book.html). **Done**
 - [ ] In Cal.com, add questions for company name and "Which process would you like to automate?"
 
 ## 6. CRM and social media leads
