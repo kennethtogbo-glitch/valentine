@@ -133,7 +133,7 @@ async function deck() {
 
   // 11 Why us
   s = add('CONTENT', 'Trust'); s.addText('Why Akouete & Partners', { placeholder: 'title' });
-  const why = [['Fixed price', 'You know the cost before we start'], ['Measured result', 'You see it before you scale'], ['Your tools', 'No new system for your team'], ['Local', 'Based in Lome, working across Africa'], ['Bilingual', 'French and English, with the same care'], ['We stay', 'Monthly support after launch']];
+  const why = [['Fixed price', 'You know the cost before we start'], ['Measured result', 'You see it before you scale'], ['Your tools', 'No new system for your team'], ['Local', 'Lome, Nairobi, Cairo and Abuja'], ['Bilingual', 'French and English, with the same care'], ['We stay', 'Monthly support after launch']];
   why.forEach(([t, d], i) => { const x = 0.5 + (i % 3) * 3.05, y = 1.3 + Math.floor(i / 3) * 1.8;
     s.addShape(pres.shapes.RECTANGLE, { x, y, w: 2.85, h: 1.6, fill: { color: 'EFEFF1' }, line: { color: 'EFEFF1' } });
     T(s, t, { x: x + 0.25, y: y + 0.25, w: 2.4, h: 0.45, fontSize: 20, bold: true, color: i % 2 ? '24346B' : '7A5C17' });

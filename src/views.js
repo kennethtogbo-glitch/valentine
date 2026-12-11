@@ -471,7 +471,7 @@ function about(s) {
 <section class="section"><div class="wrap split-wide">
   <article class="prose">${markdown(s.about)}</article>
   <aside class="aside"><div class="aside-card"><h2>At a glance</h2>
-    <dl class="facts"><dt>Based in</dt><dd>${e(String(s.address).split('\n').pop())}</dd><dt>Markets</dt><dd>Togo, Ghana, Nigeria and across Africa</dd><dt>Languages</dt><dd>French, English</dd><dt>Hours</dt><dd>${e(s.office_hours)}</dd></dl>
+    <dl class="facts"><dt>Offices</dt><dd>Lome, Nairobi, Cairo and Abuja</dd><dt>Markets</dt><dd>Togo, Ghana, Nigeria and across Africa</dd><dt>Languages</dt><dd>French, English</dd><dt>Hours</dt><dd>${e(s.office_hours)}</dd></dl>
   </div></aside>
 </div></section>${ctaBand()}`,
   });
