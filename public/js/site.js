@@ -1,4 +1,4 @@
-// AKOUETE & Partners — public site behaviour (progressive enhancement; no dependencies)
+// Akouete & Partners — public site behaviour (progressive enhancement; no dependencies)
 (function () {
   'use strict';
 

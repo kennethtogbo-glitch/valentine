@@ -1,4 +1,4 @@
-# AKOUETE & Partners — production stack: the app + Caddy (automatic HTTPS certificates).
+# Akouete & Partners — production stack: the app + Caddy (automatic HTTPS certificates).
 # Usage (on the server, in this folder):  docker compose up -d --build
 services:
   app:

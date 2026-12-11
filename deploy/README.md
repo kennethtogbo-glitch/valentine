@@ -1,4 +1,4 @@
-# Deployment guide: AKOUETE & Partners website and back office
+# Deployment guide: Akouete & Partners website and back office
 
 This pack puts the website and back office online on one small server, about USD 5–10 a month. HTTPS certificates are automatic.
 

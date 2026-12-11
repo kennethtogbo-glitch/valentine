@@ -70,7 +70,7 @@ function layout(s, { title, description, path = '/', body, ogType = 'website' })
   <div class="wrap header-inner">
     <a class="brand" href="/" aria-label="${e(s.firm_name)}, home">
       ${mark('brand-mark')}
-      <span class="word"><b>AKOUETE</b><span>&amp; Partners</span></span>
+      <span class="word"><b>Akouete</b><span>&amp; Partners</span></span>
     </a>
     <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav"><span class="sr-only">Menu</span><span aria-hidden="true"></span></button>
     <nav id="site-nav" class="site-nav" aria-label="Main">

@@ -1,4 +1,4 @@
-// AKOUETE & Partners — back office single-page app (vanilla JS, schema-driven from /api/admin/meta)
+// Akouete & Partners — back office single-page app (vanilla JS, schema-driven from /api/admin/meta)
 (function () {
   'use strict';
 

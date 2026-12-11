@@ -35,7 +35,7 @@ module.exports = {
     secure: env.SMTP_SECURE === '1',
     auth: env.SMTP_USER ? { user: env.SMTP_USER, pass: env.SMTP_PASS || '' } : undefined,
   } : null,
-  mailFrom: env.MAIL_FROM || 'AKOUETE & Partners <hello@akouetepartners.com>',
+  mailFrom: env.MAIL_FROM || 'Akouete & Partners <hello@akouetepartners.com>',
   // Seed admin (used only by `npm run seed` when no users exist)
   seedAdminEmail: env.ADMIN_EMAIL || 'admin@akouetepartners.com',
   seedAdminPassword: env.ADMIN_PASSWORD || '',

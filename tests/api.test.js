@@ -55,7 +55,7 @@ test('public pages render with security headers', async () => {
     assert.equal(r.status, 200, p);
   }
   const home = await req('GET', '/');
-  assert.match(home.data, /AKOUETE &amp; Partners/);
+  assert.match(home.data, /Akouete &amp; Partners/);
   assert.match((await req('GET', '/pricing')).data, /Pilot/);
   const pk = await req('GET', '/api/packages');
   assert.ok(pk.data.rows.length >= 3 && pk.data.rows.some((p) => p.billing_type === 'pilot'));

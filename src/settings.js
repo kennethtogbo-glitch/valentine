@@ -3,10 +3,10 @@ const db = require('./db');
 
 /** Editable firm details shown across the public site. */
 const DEFAULTS = {
-  firm_name: 'AKOUETE & Partners',
+  firm_name: 'Akouete & Partners',
   tagline: 'Clear counsel. Patient capital.',
   headline: 'AI agents and automated workflows for African businesses.',
-  intro: 'AKOUETE & Partners designs, builds and runs AI agents and automated workflows for companies across West Africa. We start with one costly, repetitive process, prove the result in a fixed-price two-week pilot, then scale what works.',
+  intro: 'Akouete & Partners designs, builds and runs AI agents and automated workflows for companies across West Africa. We start with one costly, repetitive process, prove the result in a fixed-price two-week pilot, then scale what works.',
   email: 'hello@akouetepartners.com',
   phone: '[+228 __ __ __ __]',
   whatsapp: '',
@@ -26,7 +26,7 @@ const DEFAULTS = {
   facebook_url: 'https://www.facebook.com/akouetepartners',
   // One per line: value|label  (shown on the home page hero; leave blank to hide)
   hero_stats: '2 weeks|From kickoff to a working pilot\nFixed price|Agreed before we start\nFR · EN|We work in both languages',
-  about: 'AKOUETE & Partners is a boutique advisory firm based in Lomé, Togo. Our first practice helps companies put AI to work: we find the processes where agents and automation pay back fastest, build them on proven tools, and train your team to run them.\n\nWe work in French and English with businesses in Togo, Ghana, Nigeria and across West Africa, and we price every engagement up front.',
+  about: 'Akouete & Partners is a boutique advisory firm based in Lomé, Togo. Our first practice helps companies put AI to work: we find the processes where agents and automation pay back fastest, build them on proven tools, and train your team to run them.\n\nWe work in French and English with businesses in Togo, Ghana, Nigeria and across West Africa, and we price every engagement up front.',
 };
 
 const KEYS = Object.keys(DEFAULTS);

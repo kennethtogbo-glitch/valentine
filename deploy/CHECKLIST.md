@@ -1,4 +1,4 @@
-# Launch checklist: AKOUETE & Partners
+# Launch checklist: Akouete & Partners
 
 Work through the sections in order. Items marked ★ block the launch; the rest can follow in the first weeks.
 

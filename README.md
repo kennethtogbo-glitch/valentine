@@ -1,6 +1,6 @@
-# AKOUETE & Partners: AI consulting website and back office
+# Akouete & Partners: AI consulting website and back office
 
-The website and back office for AKOUETE & Partners (Lomé, Togo). The firm sells AI agents and workflow automation, starting with a **fixed-price two-week pilot**.
+The website and back office for Akouete & Partners (Lomé, Togo). The firm sells AI agents and workflow automation, starting with a **fixed-price two-week pilot**.
 
 - **Public website** (pages built on the server, so search engines can read them; light and dark mode):
   - home, services, pricing (Pilot → Build → Run) and how-we-work (the 14-day pilot plan);

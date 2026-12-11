@@ -158,7 +158,7 @@ table.data tfoot td { font-weight: 700; border-top: 2px solid var(--line); }
 .tabs button.active { color: var(--ink); border-bottom-color: var(--gold); }
 .nowrap { white-space: nowrap; }
 
-/* AKOUETE fonts (self-hosted, OFL) */
+/* Akouete fonts (self-hosted, OFL) */
 @font-face { font-family: "Instrument Sans"; font-weight: 400; font-display: swap; src: url(/fonts/instrument-sans-latin-400-normal.woff2) format("woff2"); }
 @font-face { font-family: "Instrument Sans"; font-weight: 600; font-display: swap; src: url(/fonts/instrument-sans-latin-600-normal.woff2) format("woff2"); }
 @font-face { font-family: "Instrument Sans"; font-weight: 700; font-display: swap; src: url(/fonts/instrument-sans-latin-700-normal.woff2) format("woff2"); }
