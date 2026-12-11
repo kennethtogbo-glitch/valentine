@@ -51,7 +51,7 @@ China, the EU, the US, the Gulf and African development banks are all competing 
 {
   day: 74, slug: 'day-74-food-security', framework: 'The paradox',
   slides: [
-    { t: 'cover', title: 'Africa has *60%* of the world’s spare farmland. So why does it import food?', hook: 'The food paradox in 6 slides.' },
+    { t: 'cover', title: 'Africa has *60%* of the world’s spare farmland. So why does it import food?', hook: 'The food paradox, explained.' },
     { t: 'stat', value: '60%', label: 'of the world’s uncultivated arable land is in Africa', body: 'The land, the water and the young workforce are already here.', viz: { type: 'ring', pct: 60 }, src: 'African Development Bank' },
     { t: 'stat', value: '$110B', label: 'yearly food import bill projected for 2025', body: 'Wheat, rice, cooking oil and fertiliser, much of it from outside Africa.', viz: { type: 'icon', icon: 'ship' }, src: 'African Development Bank' },
     { t: 'stat', value: '1 in 5', label: 'Africans faces hunger', body: 'The highest share of any region in the world.', viz: { type: 'people', k: 1, n: 5 }, src: 'FAO, State of Food Security 2024' },

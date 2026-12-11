@@ -3,7 +3,7 @@ module.exports = [
 {
   day: 63, slug: 'day-63-afcfta-digital-trade-protocol', framework: 'Explainer: what it is, what it does, what’s next',
   slides: [
-    { t: 'cover', title: 'One digital rulebook for *54 countries*', hook: 'The AfCFTA Digital Trade Protocol, explained in 7 slides.' },
+    { t: 'cover', title: 'One digital rulebook for *54 countries*', hook: 'The AfCFTA Digital Trade Protocol, explained simply.' },
     { t: 'bars', title: 'Africa’s digital economy is about to *4x*', items: [['2025', 180, '$180B'], ['2050', 712, '$712B']], note: 'From 5.2% to 8.5% of GDP.', src: 'Google & IFC, e-Conomy Africa' },
     { t: 'versus', title: 'The problem it solves', left: { label: 'Today', items: ['54 different digital rulebooks', 'Paper trade documents', 'Data stuck at borders'] }, right: { label: 'With the protocol', items: ['One set of rules', 'E-invoices and e-signatures', 'Clear rules for data flows'] } },
     { t: 'icons', title: 'What it covers', items: [['doc', 'Paperless trade', 'E-contracts, e-invoicing, digital IDs'], ['lock', 'Data', 'Cross-border transfers and privacy'], ['shield', 'Trust', 'Cybersecurity and consumer protection'], ['people', 'Inclusion', 'MSMEs, youth and digital skills']] },
@@ -109,7 +109,7 @@ Africa shouldn’t just power the energy transition. It should own it.
 {
   day: 67, slug: 'day-67-africa-debt-crisis', framework: 'How the trap works, step by step',
   slides: [
-    { t: 'cover', title: 'Why Africa pays *more* to borrow than anyone else', hook: 'The debt trap, explained in 7 slides.' },
+    { t: 'cover', title: 'Why Africa pays *more* to borrow than anyone else', hook: 'The debt trap, explained simply.' },
     { t: 'stat', value: '$1.8T', label: 'Africa’s public debt', body: 'It has grown much faster than the economies paying it back.', viz: { type: 'icon', icon: 'coin' }, src: 'UNCTAD, A World of Debt' },
     { t: 'bars', title: 'Same loan, different price', items: [['Germany', 1, '1x'], ['United States', 2, '2x'], ['African countries (avg.)', 8, 'up to 8x']], note: 'Average borrowing costs compared with Germany.', src: 'UNCTAD' },
     { t: 'roadmap', title: 'The debt spiral', items: [['1', 'A shock hits: Covid, oil, war', ''], ['2', 'The currency falls', ''], ['3', 'Dollar debts become bigger', ''], ['4', 'Interest eats the budget', ''], ['5', 'Health and schools get cut', '']], plain: true },
