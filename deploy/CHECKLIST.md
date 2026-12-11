@@ -39,6 +39,7 @@ Work through the sections in order. Items marked ★ block the launch; the rest 
   - run `setup-server.sh`, fill in `.env`, then `docker compose up -d --build` (see README.md);
   - sign in at `/admin/`, change the admin password, add your team under **Users**;
   - run a backup (`bash backup.sh`) and test a restore once;
+  - in `.env`, add `HUBSPOT_TOKEN` (HubSpot private app with the `crm.objects.contacts.write` scope), `HUBSPOT_SOURCE_PROPERTY=lead_source` and `LEADS_API_KEY` (`openssl rand -hex 24`);
   - ask Claude to switch the website forms from email to the back office
 
 ## 4. Website content (back office → Site settings, Packages, Services)
@@ -60,19 +61,23 @@ Work through the sections in order. Items marked ★ block the launch; the rest 
 
 ## 6. CRM and social media leads
 
-- [ ] ★ Create a HubSpot (free) account. Make a private app with the `crm.objects.contacts.write` scope, then put its token in `HUBSPOT_TOKEN`
-- [ ] Set up HubSpot in the brand (logo, colours, XOF currency), the deal pipeline and a *Lead source* property (`lead_source`); add `HUBSPOT_SOURCE_PROPERTY=lead_source` to `.env`. See CRM-Setup-Guide.docx in the business kit
-- [ ] ★ Generate `LEADS_API_KEY` (`openssl rand -hex 24`) and add it to `.env`. Restart the app
-- [ ] ★ Facebook and Instagram:
-  - create a Meta Business account and page;
-  - create a lead form (name, email, phone, company, "what do you want to automate?");
-  - connect it in Make or Zapier: *Facebook Lead Ads → New lead* → HTTP POST to `/api/leads` with `source: facebook` or `instagram`
-- [ ] LinkedIn: build the same flow with a Lead Gen Form (`source: linkedin`)
-- [ ] TikTok or WhatsApp Business bot, if you use them (`source: tiktok` or `whatsapp`)
-- [ ] ★ Send one test lead from each platform. Check that:
-  - it appears in **Inquiries** with the right source;
-  - the alert email arrives;
-  - the contact appears in HubSpot
+- [x] ★ HubSpot account created: *Akouete & Partners*, EU data centre. **Done**
+- [x] HubSpot fields and pipeline set up by Claude: *Lead source*, *Package interest*, *Process to automate* and *Service interest* on contacts; *Service* on deals; the *Akouete & Partners – Sales* pipeline (Discovery call booked → Proposal sent → Contract sent → Won → Delivered / Lost). **Done**
+- [ ] HubSpot settings (gear icon → Account Defaults):
+  - time zone **Africa/Cairo**;
+  - Branding: upload `logo-horizontal.png` (Drive folder or business kit), primary colour **#141C33**, accent **#C9A24A**;
+  - keep **USD** as the main currency; add EUR, XOF, NGN and GHS under *Currencies* if your plan offers it
+- [ ] ★ Facebook and Instagram lead forms:
+  - create a Meta Business account; link the Facebook page and **@akouete_partners** on Instagram (send Claude the Facebook page link for the website);
+  - create an Instant Form: first name, last name, email, phone, company, "What do you want to automate?";
+  - in HubSpot, **Marketing → Ads → Connect account → Facebook**, then turn on lead sync for the form. Each lead becomes a HubSpot contact
+- [ ] LinkedIn: in HubSpot, **Marketing → Ads → Connect account → LinkedIn** (page linkedin.com/company/akouete-partners), and sync its Lead Gen Form the same way
+- [ ] ★ Cal.com bookings into HubSpot: in Cal.com, **Apps → HubSpot → Install**, signing in with the HubSpot account. Every booking creates the contact and logs the meeting
+- [ ] Website forms into HubSpot (today they open an email to clients@): once the back office runs at app.akouetepartners.com, ask Claude to switch the forms to it; it sends each lead to HubSpot with its source
+- [ ] TikTok or a WhatsApp Business bot, later, if you use them
+- [ ] ★ Send one test lead from Facebook, Instagram, LinkedIn and Cal.com. Check that:
+  - the contact appears in HubSpot, with *Lead source* set (set it by hand if it is empty);
+  - you get HubSpot's alert (profile → Notifications → turn on emails for new contacts and form submissions)
 - [ ] Agree who answers social leads, and how fast. Aim for under 1 hour in working hours, because these leads go cold quickly
 
 ## 7. Payments
