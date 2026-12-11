@@ -8,7 +8,7 @@ const FIRM = {
   legal: 'Akouete & Partners',
   tagline: 'Practical AI for African businesses',
   city: 'Lomé, Togo',
-  address: '[Street address], Lomé, Togo',
+  address: 'Lomé, Togo',
   phone: '+20 155 114 5805',
   whatsapp: '+20 155 114 5805',
   email: 'clients@akouetepartners.com',

@@ -179,7 +179,7 @@ async function cards() {
     { text: '+20 155 114 5805  ·  WhatsApp', options: { breakLine: true } },
     { text: '[name]@akouetepartners.com', options: { breakLine: true } },
     { text: FIRM.web, options: { breakLine: true } },
-    { text: '[Street address], Lomé, Togo' }], { x: B + mm(5), y: B + mm(30), w: mm(75), h: mm(17), fontSize: 7, color: '1E2235', lineSpacingMultiple: 1.25 });
+    { text: 'Lomé, Togo' }], { x: B + mm(5), y: B + mm(30), w: mm(75), h: mm(17), fontSize: 7, color: '1E2235', lineSpacingMultiple: 1.25 });
   s.addNotes('BACK. Replace the name, title, phone and email, then File > Export > PDF. Keep text inside the 5 mm safe zone. Duplicate this slide for each person.');
   const file = path.join(OUT, '02-Stationery', 'Business-Cards.pptx');
   await pres.writeFile({ fileName: file }); await applyTheme(file, THEME); return file;

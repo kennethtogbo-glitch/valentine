@@ -131,7 +131,7 @@ async function startHere() {
   <section class="page">    <h2>What's in each folder</h2><table><tr><th>Folder</th><th>Contents</th></tr>${idx.map(([f, c]) => `<tr><td>${f}</td><td>${c}</td></tr>`).join('')}</table>
     <h2 style="margin-top:18px">Before you use the kit</h2>
     <table><tr><th>Do this once</th><th>Where</th></tr>${[
-      ['Replace the placeholders: address, RCCM, NIF, phone, bank and mobile money numbers', 'Footer of Letterhead.docx and every Word template (double-click the footer); Quote-Invoice-Receipt.xlsx; Payment-Instructions.docx; email signature; business cards'],
+      ['Replace the placeholders: RCCM, NIF, phone, bank and mobile money numbers', 'Footer of Letterhead.docx and every Word template (double-click the footer); Quote-Invoice-Receipt.xlsx; Payment-Instructions.docx; email signature; business cards'],
       ['Have the six contracts reviewed by a lawyer in Togo (OHADA law), and translated into French for French-speaking clients', '04-Contracts'],
       ['Confirm the VAT rate and invoice wording with your accountant', 'Quote-Invoice-Receipt.xlsx'],
       ['Print business cards (85 × 55 mm, 3 mm bleed already included)', 'Business-Cards.pdf → any printer in Lomé'],

@@ -4,7 +4,7 @@ const DIR = '04-Contracts';
 const DRAFT = ['note', ['**Template.** Have it reviewed by a lawyer in Togo before first use, and again for clients in other countries. Text in [yellow brackets] must be filled in or deleted before sending.']];
 const PARTIES = (what) => [
   ['p', `This ${what} is made on [date] between:`],
-  ['p', `**${FIRM.legal}**, a limited liability company registered in Lomé, Togo under ${FIRM.rccm}, ${FIRM.nif}, whose office is at ${FIRM.address}, represented by [name, title]; and`],
+  ['p', `**${FIRM.legal}**, a limited liability company registered in Lomé, Togo under ${FIRM.rccm}, ${FIRM.nif}, with its office in ${FIRM.address}, represented by [name, title]; and`],
   ['p', '**[Client legal name]**, a [company type] registered in [country] under [registration number], whose office is at [address], represented by [name, title] (the **"Client"**).'],
   ['p', 'Each is a **"Party"** and together the **"Parties"**.'],
 ];
