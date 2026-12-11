@@ -14,6 +14,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 RAW, WJ, OUT = sys.argv[1:4]
+BROLL_SRC = sys.argv[4] if len(sys.argv) > 4 else None   # IMG_2948.MOV: silent tablet B-roll, same set
 HERE = os.path.dirname(os.path.abspath(__file__))
 FD = os.path.join(HERE, "fonts")
 A = os.path.join(HERE, "assets")
@@ -39,9 +40,14 @@ for i, w in enumerate(words):               # whisper slips, checked against the
     if lw == "spotter": w[0] = "exporter"
     if lw == "their" and i + 1 < len(words) and words[i + 1][0].lower().startswith("supporter"): w[0] = "the"
     if lw.startswith("supporters"): w[0] = "exporter"
+    if lw == "need" and i > 0 and words[i - 1][0].lower().startswith(("supporters", "exporter")): w[0] = "needs"
     if lw == "d" and i + 1 < len(words) and words[i + 1][0].startswith("'Ivoire"):
         w[0] = "d'Ivoire"; w[2] = words[i + 1][2]; words[i + 1][0] = ""
 words = [w for w in words if w[0]]
+# Lines dropped for grammar/logic (source seconds): "The buyer is happy with the quality of the good,",
+# "the buyer wants the good. First,", "and the other side wants to move first."
+DROP = [(45.70, 49.20), (50.20, 54.40), (65.75, 69.20)]
+words = [w for w in words if not any(a <= w[1] < b for a, b in DROP)]
 END_SRC = min(words[-1][2] + 0.35, 77.4)    # after "nothing moves." he reaches for the phone
 
 # ---------------------------------------------------------------- 2. keep ranges (cut blanks > 0.55 s)
@@ -162,7 +168,7 @@ im2 = canvas(); d2 = ImageDraw.Draw(im2); x0 = 90 + text_w(d2, "TRADE WITHOUT ",
 boxword(d2, x0, 140, "FINANCE", f, INK, WHITE); add(at("finance", 3), t_here - 0.05, save(im2, "g09b"))
 im3 = canvas(); d3 = ImageDraw.Draw(im3); boxword(d3, x, 280, "THEORY?", f, WHITE, RED); add(t_theory, t_here - 0.05, save(im3, "g09c"))
 # 10. the problem + route
-t_cashew = at("cashew"); t_egypt = at("egypt"); t_quality = at("quality"); t_first = at("first", 1)
+t_cashew = at("cashew"); t_egypt = at("egypt"); t_product = at("product")
 im = canvas(); d = ImageDraw.Draw(im); d.rectangle((90, 130, 90 + text_w(d, "THE PROBLEM", ANTON(64)) + 40, 222), fill=RED)
 d.text((110, 132), "THE PROBLEM", font=ANTON(64), fill=WHITE); add(t_here, t_cashew - 0.05, save(im, "g10a"))
 im = canvas(); d = ImageDraw.Draw(im)
@@ -172,13 +178,12 @@ d.text((130, 310), "cashew", font=CAV(64), fill=RED)
 d.text((640, 195), "BUYER", font=INTERB(30), fill=(120, 120, 120)); d.text((640, 235), "Egypt", font=INTER(58), fill=INK)
 d.line((470, 300, 590, 300), fill=RED, width=10); d.polygon([(600, 300), (572, 282), (572, 318)], fill=RED)
 d.text((130, 395), "4,000+ km across the continent", font=INTERB(30), fill=(110, 110, 110))
-add(t_cashew, t_quality - 0.3, save(im, "g10b"))
+add(t_cashew, t_product - 0.1, save(im, "g10b"))
 # 11. quality / product / demand ticks
 t_perfect = at("perfect", 2); t_wants = at("wants", 1)
-for i, (s, t) in enumerate([("Quality", t_quality), ("Product", t_perfect), ("Demand", t_wants)]):
-    im = canvas(); pill(im, 300, 120 + i * 112, 480, 96, s, "tick"); add(t, t_first - 0.05, save(im, f"g11_{i}"))
+im = canvas(); pill(im, 240, 200, 600, 100, "Product is perfect", "tick"); add(t_product, at("90") - 0.35, save(im, "g11_0"))
 # 12. 90 days vs cash today
-t_90 = at("90"); t_cash = at("cash"); t_farmers = at("farmers"); t_side = at("side")
+t_90 = at("90"); t_cash = at("cash"); t_farmers = at("farmers"); t_side = at("what")
 im = canvas(); d = ImageDraw.Draw(im); d.rounded_rectangle((70, 150, 520, 470), radius=26, fill=(255, 255, 255, 245))
 d.text((105, 170), "BUYER", font=INTERB(30), fill=(120, 120, 120)); d.text((105, 210), "pays in", font=INTER(50), fill=INK); d.text((105, 270), "90 DAYS", font=ANTON(120), fill=INK)
 add(t_90 - 0.3, t_farmers - 0.05, save(im, "g12a"))
@@ -195,7 +200,6 @@ for (s, k), (x, y) in zip(chips, pos):
     add(at(k), t_side - 0.3, save(im, "g13_" + k))
 # 14. who moves first?
 t_what = at("what"); t_middle = at("middle"); t_nothing = at("nothing")
-add(t_side - 0.25, t_what - 0.05, giant("WHO MOVES FIRST?", "g14"))
 # 15. buyer — ? — seller, then NOTHING MOVES
 im = canvas(); pill(im, 70, 260, 300, 96, "Buyer", size=42); pill(im, 710, 260, 300, 96, "Seller", size=42)
 d = ImageDraw.Draw(im)
@@ -316,6 +320,17 @@ fc = [f"[0:v]select='{sel}',setpts=N/FRAME_RATE/TB,{CROP},scale={W}:{H}:flags=la
       f"[0:a]aselect='{sel}',asetpts=N/SR/TB,highpass=f=65,equalizer=f=140:t=q:w=0.8:g=3.5,equalizer=f=380:t=q:w=1.2:g=-1.5,"
       f"equalizer=f=3300:t=q:w=1.4:g=-2,deesser=i=0.25,acompressor=threshold=-24dB:ratio=2.2:attack=18:release=250:knee=6:makeup=2,aresample={SR}[voice]"]
 last = "v0"
+BR = []
+if BROLL_SRC:    # cutaways: voice continues, picture cuts to the tablet B-roll
+    TM = "zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p"
+    for k, (a, b, ss) in enumerate([(at("welcome") - 0.1, at("talking") - 0.05, 22.0),
+                                    (at("here's") - 0.1, at("product") - 0.15, 75.0),
+                                    (at("farmers") - 0.1, at("what") - 0.1, 140.0)]):
+        bp = os.path.join(OUT, f"broll{k}.mp4")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(ss), "-t", f"{b - a + 0.2:.3f}", "-i", BROLL_SRC, "-an", "-vf",
+                        f"{TM},crop=1350:2400:180:896,scale={W}:{H}:flags=lanczos,eq=contrast=1.06:saturation=1.14:gamma=1.04:brightness=0.015,"
+                        f"colortemperature=temperature=5100:mix=0.6,fps={FPS},format=yuv420p", "-c:v", "libx264", "-crf", "14", bp], check=True)
+        BR.append((a, b, bp))
 for i, (t0, t1, png, anim) in enumerate(EV, start=1):
     d = 0.18
     al = f"[{i}:v]format=rgba,fade=t=in:st={t0:.3f}:d={d}:alpha=1,fade=t=out:st={max(t0, t1 - 0.15):.3f}:d=0.15:alpha=1"
@@ -340,6 +355,12 @@ fc.append(f"[duck]volume=-21dB[mus]")
 fc.append(f"[{n+2}:a]volume=-6dB[fx]")
 fc.append(f"[vp][mus][fx]amix=inputs=3:normalize=0:duration=first,alimiter=limit=0.89[aout]")
 inputs += ["-loop", "1", "-framerate", str(FPS), "-t", f"{TOT:.3f}", "-i", END_PNG, "-i", os.path.join(OUT, "music.wav"), "-i", os.path.join(OUT, "sfx.wav")]
+for k, (a, b, bp) in enumerate(BR):
+    inputs += ["-i", bp]; j = n + 3 + k
+    fc.insert(2 + 2 * k, f"[{j}:v]setpts=PTS-STARTPTS+{a:.3f}/TB[br{k}]")
+    fc.insert(3 + 2 * k, f"[{'v0' if k == 0 else f'vb{k-1}'}][br{k}]overlay=enable='between(t,{a:.3f},{b:.3f})':eof_action=pass[vb{k}]")
+if BR:
+    fc = [x.replace("[v0][o1]", f"[vb{len(BR)-1}][o1]", 1) for x in fc]
 open(os.path.join(OUT, "filter.txt"), "w").write(";\n".join(fc))
 MASTER = os.path.join(OUT, "ep2_master.mov")
 subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex_script", os.path.join(OUT, "filter.txt"),
