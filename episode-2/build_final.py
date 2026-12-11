@@ -69,19 +69,20 @@ for pi, p in enumerate(CFG["parts"]):
     if p.get("sil"):                     # tighten: cut detected silences inside kept ranges, leaving 0.17 s each side
         for a, b in [tuple(map(float, l.split())) for l in open(p["sil"]) if l.strip()]:
             if b - a < 0.5: continue
-            a, b = a + 0.17, b - 0.17; nk = []
+            keep_ = p.get("sil_keep", 0.17); a, b = a + keep_, b - keep_; nk = []
             for s_, e_ in kp:
                 if b <= s_ or a >= e_: nk.append([s_, e_]); continue
                 if a - s_ > 0.25: nk.append([s_, a])
                 if e_ - b > 0.25: nk.append([b, e_])
             kp = nk
-    kp = [[s_, s_ + max(1, round((e_ - s_) * FPS)) / FPS] for s_, e_ in kp]   # whole frames: no A/V drift on concat
-    def s2o(t, kp=kp):
+    SP = float(p.get("speed", 1.0))      # playback speed for this part (pitch kept)
+    kp = [[s_, s_ + max(1, round((e_ - s_) / SP * FPS)) / FPS * SP] for s_, e_ in kp]   # whole output frames: no A/V drift
+    def s2o(t, kp=kp, SP=SP):
         o = 0.0
         for s_, e_ in kp:
             if t < s_: return o
-            if t <= e_: return o + t - s_
-            o += e_ - s_
+            if t <= e_: return o + (t - s_) / SP
+            o += (e_ - s_) / SP
         return o
     if pi > 0:                           # chapter card: transition into the next part
         card = os.path.join(G, f"chapter{pi}.png"); im = Image.new("RGB", (W, H), RED); d = ImageDraw.Draw(im)
@@ -102,17 +103,17 @@ for pi, p in enumerate(CFG["parts"]):
     for k, (s_, e_) in enumerate([] if reuse else kp):    # one ffmpeg per cut: keeps memory low on long parts
         # slow zoom on the talking shot, alternating direction on every cut (also hides jump cuts):
         # even segments push in from 1.00, odd segments pull out from 1.08
-        dur = e_ - s_; dz = min(0.05, 0.012 * dur)
+        dur = (e_ - s_) / SP; dz = min(0.05, 0.012 * dur)
         z0, z1 = (1.0, 1.0 + dz) if k % 2 == 0 else (1.08, 1.08 - dz)
         zx = f"({z0:.4f}+({z1 - z0:.4f})*min(t/{dur:.3f},1))"
-        vf = (f"{pre}{crop_at(p['crop'], 1.0)},scale={W}:{H}:flags=lanczos,"
+        vf = (f"setpts=PTS/{SP},{pre}{crop_at(p['crop'], 1.0)},scale={W}:{H}:flags=lanczos,"
               f"scale=w='trunc({W}*{zx}/2)*2':h='trunc({H}*{zx}/2)*2':eval=frame:flags=bicubic,"
               f"crop={W}:{H}:'(iw-{W})/2':'(ih-{H})*0.3',"
               f"unsharp=5:5:0.5,{GRADE},fps={FPS},format=yuv420p,setsar=1")
-        af = (f"aformat=sample_rates={SR}:channel_layouts=stereo,"
-              f"afade=t=in:d=0.012,afade=t=out:st={max(0, dur - 0.02):.3f}:d=0.02")
+        af = ((f"atempo={SP}," if SP != 1.0 else "") + f"aformat=sample_rates={SR}:channel_layouts=stereo,"
+              f"apad,atrim=0:{dur:.5f},afade=t=in:d=0.012,afade=t=out:st={max(0, dur - 0.02):.3f}:d=0.02")
         sp = os.path.join(OUT, f"p{pi}_seg{k:03d}.mov"); segs.append(sp)
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{s_:.3f}", "-i", p["src"], "-t", f"{dur:.4f}", "-vf", vf, "-af", af,
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{s_:.3f}", "-t", f"{e_ - s_:.4f}", "-i", p["src"], "-vf", vf, "-af", af,
                         "-frames:v", str(round(dur * FPS)), "-c:v", "libx264", "-crf", "14", "-preset", "medium", "-threads", "4",
                         "-c:a", "pcm_s16le", sp], check=True)
     if not reuse:
@@ -122,7 +123,7 @@ for pi, p in enumerate(CFG["parts"]):
      for x in segs: os.remove(x)
     AROLL.append(pp)
     for w in ws: words.append([w[0], off + s2o(w[1]), off + s2o(w[2])])
-    off += sum(e_ - s_ for s_, e_ in kp)
+    off += sum(e_ - s_ for s_, e_ in kp) / SP
 DUR = off
 RAW = os.path.join(OUT, "aroll.mov")
 fca = "".join(f"[{k}:v][{k}:a]" for k in range(len(AROLL))) + f"concat=n={len(AROLL)}:v=1:a=1[v][a]"
