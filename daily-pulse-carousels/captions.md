@@ -2,7 +2,7 @@
 
 Folders are numbered in the recommended posting order (strongest first). Each folder holds the slides in order, 1080 × 1350 (4:5), the right size for both Instagram and Facebook feeds. Each carousel has 9–10 slides: upload the whole folder as one post on Instagram, and as one multi-photo post on Facebook, then paste the caption. See PLAYBOOK.md for when and how to post.
 
-**About the virality estimates:** they are my judgement, scored on the five things that drive reach for educational carousels (hook, shareability, save value, comment trigger, audience breadth). They assume about 10,000 engaged followers and the playbook. With a smaller audience, the odds fall roughly in proportion. No one can guarantee a post goes viral.
+**About the virality estimates:** they are my judgement, scored on the five things that drive reach for educational carousels (hook, shareability, save value, comment trigger, audience breadth). They are set for an account of 760 followers. The breakout target (100+ likes, 20+ shares, 15+ comments) is realistic at that size. The viral target (2,000 likes, 300 shares, 100 comments) needs about 30–60 times your follower count in reach, which only happens when non-followers share the post. No one can guarantee a post goes viral.
 
 ---
 
@@ -11,7 +11,9 @@ Folders are numbered in the recommended posting order (strongest first). Each fo
 - **Folder:** `01-illicit-financial-flows/` (10 slides)
 - **Format:** Follow the money
 - **Comment keyword:** STOP
-- **Virality estimate:** **25%** chance of 2,000 likes + 300 shares + 100 comments · hook ●●●●● · shareability ●●●●● · save value ●●●●○ · comment trigger ●●●●○ · audience breadth ●●●●●
+- **Breakout chance (760 followers):** **35%** for 100+ likes, 20+ shares, 15+ comments
+- **Viral target chance:** **4%** for 2,000 likes + 300 shares + 100 comments
+- **Scores:** hook ●●●●● · shareability ●●●●● · save value ●●●●○ · comment trigger ●●●●○ · audience breadth ●●●●●
 - **Why:** Outrage plus a myth-buster (“Africa survives on aid”). People send this to prove a point.
 - **Alt text:** The Daily Pulse by Kenneth Togbo: Africa loses more money than it receives in aid
 
@@ -44,7 +46,9 @@ The Daily Pulse by Africa’s Talk. Views my own.
 - **Folder:** `02-demographic-dividend/` (10 slides)
 - **Format:** Countdown to 2050
 - **Comment keyword:** YOUTH
-- **Virality estimate:** **22%** chance of 2,000 likes + 300 shares + 100 comments · hook ●●●●● · shareability ●●●●● · save value ●●●●○ · comment trigger ●●●●○ · audience breadth ●●●●●
+- **Breakout chance (760 followers):** **30%** for 100+ likes, 20+ shares, 15+ comments
+- **Viral target chance:** **4%** for 2,000 likes + 300 shares + 100 comments
+- **Scores:** hook ●●●●● · shareability ●●●●● · save value ●●●●○ · comment trigger ●●●●○ · audience breadth ●●●●●
 - **Why:** Pride and opportunity. Broad audience, especially young Africans and the diaspora.
 - **Alt text:** The Daily Pulse by Kenneth Togbo: By 2050, 1 in 4 people on Earth will be African
 
@@ -76,7 +80,9 @@ The Daily Pulse by Africa’s Talk. Views my own.
 - **Folder:** `03-cfa-franc/` (9 slides)
 - **Format:** Debate: for vs against, you decide
 - **Comment keyword:** CFA
-- **Virality estimate:** **20%** chance of 2,000 likes + 300 shares + 100 comments · hook ●●●●○ · shareability ●●●●○ · save value ●●●○○ · comment trigger ●●●●● · audience breadth ●●●●○
+- **Breakout chance (760 followers):** **30%** for 100+ likes, 20+ shares, 15+ comments
+- **Viral target chance:** **3%** for 2,000 likes + 300 shares + 100 comments
+- **Scores:** hook ●●●●○ · shareability ●●●●○ · save value ●●●○○ · comment trigger ●●●●● · audience breadth ●●●●○
 - **Why:** The most divisive topic. A/B/C vote makes commenting effortless. Best chance for 100+ comments.
 - **Alt text:** The Daily Pulse by Kenneth Togbo: The CFA franc: colonial relic or regional anchor?
 
@@ -107,7 +113,9 @@ The Daily Pulse by Africa’s Talk. Views my own.
 - **Folder:** `04-africa-energy-transition/` (10 slides)
 - **Format:** Paradox: rich in sun, short of power
 - **Comment keyword:** ENERGY
-- **Virality estimate:** **18%** chance of 2,000 likes + 300 shares + 100 comments · hook ●●●●● · shareability ●●●●○ · save value ●●●●○ · comment trigger ●●●●○ · audience breadth ●●●●●
+- **Breakout chance (760 followers):** **25%** for 100+ likes, 20+ shares, 15+ comments
+- **Viral target chance:** **3%** for 2,000 likes + 300 shares + 100 comments
+- **Scores:** hook ●●●●● · shareability ●●●●○ · save value ●●●●○ · comment trigger ●●●●○ · audience breadth ●●●●●
 - **Why:** Instant paradox (“sunniest continent, still in the dark”). Everyone who has lived a power cut relates.
 - **Alt text:** The Daily Pulse by Kenneth Togbo: The sunniest continent is still in the dark
 
@@ -138,7 +146,9 @@ The Daily Pulse by Africa’s Talk. Views my own.
 - **Folder:** `05-bretton-woods-and-africa/` (10 slides)
 - **Format:** Who was in the room
 - **Comment keyword:** VOTE
-- **Virality estimate:** **18%** chance of 2,000 likes + 300 shares + 100 comments · hook ●●●●● · shareability ●●●●○ · save value ●●●●○ · comment trigger ●●●●○ · audience breadth ●●●●○
+- **Breakout chance (760 followers):** **25%** for 100+ likes, 20+ shares, 15+ comments
+- **Viral target chance:** **3%** for 2,000 likes + 300 shares + 100 comments
+- **Scores:** hook ●●●●● · shareability ●●●●○ · save value ●●●●○ · comment trigger ●●●●○ · audience breadth ●●●●○
 - **Why:** “4 of 44” is a jaw-drop number with a fairness angle.
 - **Alt text:** The Daily Pulse by Kenneth Togbo: 44 countries built the world’s financial system. 4 were African.
 
@@ -171,7 +181,9 @@ The Daily Pulse by Africa’s Talk. Views my own.
 - **Folder:** `06-food-security/` (10 slides)
 - **Format:** The paradox
 - **Comment keyword:** FOOD
-- **Virality estimate:** **16%** chance of 2,000 likes + 300 shares + 100 comments · hook ●●●●● · shareability ●●●●○ · save value ●●●●○ · comment trigger ●●●●○ · audience breadth ●●●●○
+- **Breakout chance (760 followers):** **22%** for 100+ likes, 20+ shares, 15+ comments
+- **Viral target chance:** **3%** for 2,000 likes + 300 shares + 100 comments
+- **Scores:** hook ●●●●● · shareability ●●●●○ · save value ●●●●○ · comment trigger ●●●●○ · audience breadth ●●●●○
 - **Why:** Paradox hook. Food prices are personal for everyone.
 - **Alt text:** The Daily Pulse by Kenneth Togbo: Africa has 60% of the world’s spare farmland. So why does it import food?
 
@@ -203,7 +215,9 @@ The Daily Pulse by Africa’s Talk. Views my own.
 - **Folder:** `07-climate-finance/` (10 slides)
 - **Format:** The climate bill
 - **Comment keyword:** CLIMATE
-- **Virality estimate:** **15%** chance of 2,000 likes + 300 shares + 100 comments · hook ●●●●○ · shareability ●●●●○ · save value ●●●●○ · comment trigger ●●●●○ · audience breadth ●●●●○
+- **Breakout chance (760 followers):** **20%** for 100+ likes, 20+ shares, 15+ comments
+- **Viral target chance:** **3%** for 2,000 likes + 300 shares + 100 comments
+- **Scores:** hook ●●●●○ · shareability ●●●●○ · save value ●●●●○ · comment trigger ●●●●○ · audience breadth ●●●●○
 - **Why:** Injustice framing with a strong visual (the unpaid bill). Peaks around COP season.
 - **Alt text:** The Daily Pulse by Kenneth Togbo: Africa caused less than 4% of the problem. It’s paying the highest price.
 
@@ -235,7 +249,9 @@ The Daily Pulse by Africa’s Talk. Views my own.
 - **Folder:** `08-africa-debt-crisis/` (10 slides)
 - **Format:** How the trap works, step by step
 - **Comment keyword:** DEBT
-- **Virality estimate:** **14%** chance of 2,000 likes + 300 shares + 100 comments · hook ●●●●○ · shareability ●●●●○ · save value ●●●●○ · comment trigger ●●●●○ · audience breadth ●●●●○
+- **Breakout chance (760 followers):** **20%** for 100+ likes, 20+ shares, 15+ comments
+- **Viral target chance:** **2%** for 2,000 likes + 300 shares + 100 comments
+- **Scores:** hook ●●●●○ · shareability ●●●●○ · save value ●●●●○ · comment trigger ●●●●○ · audience breadth ●●●●○
 - **Why:** “Same loan, different price” is simple and shareable, but debt is a heavier read.
 - **Alt text:** The Daily Pulse by Kenneth Togbo: Why Africa pays more to borrow than anyone else
 
@@ -273,7 +289,9 @@ The Daily Pulse by Africa’s Talk. Views my own.
 - **Folder:** `09-informal-economy/` (10 slides)
 - **Format:** The invisible engine
 - **Comment keyword:** INFORMAL
-- **Virality estimate:** **12%** chance of 2,000 likes + 300 shares + 100 comments · hook ●●●●○ · shareability ●●●●○ · save value ●●●○○ · comment trigger ●●●●○ · audience breadth ●●●●○
+- **Breakout chance (760 followers):** **17%** for 100+ likes, 20+ shares, 15+ comments
+- **Viral target chance:** **2%** for 2,000 likes + 300 shares + 100 comments
+- **Scores:** hook ●●●●○ · shareability ●●●●○ · save value ●●●○○ · comment trigger ●●●●○ · audience breadth ●●●●○
 - **Why:** Relatable (everyone knows a trader or moto driver) and reframes informality as resilience.
 - **Alt text:** The Daily Pulse by Kenneth Togbo: 85% of African workers are invisible to the system
 
@@ -305,7 +323,9 @@ The Daily Pulse by Africa’s Talk. Views my own.
 - **Folder:** `10-cbdcs-stablecoins-crypto/` (10 slides)
 - **Format:** Comparison table: 3 kinds of digital money
 - **Comment keyword:** MONEY
-- **Virality estimate:** **11%** chance of 2,000 likes + 300 shares + 100 comments · hook ●●●●○ · shareability ●●●●○ · save value ●●●●○ · comment trigger ●●●●○ · audience breadth ●●●○○
+- **Breakout chance (760 followers):** **15%** for 100+ likes, 20+ shares, 15+ comments
+- **Viral target chance:** **2%** for 2,000 likes + 300 shares + 100 comments
+- **Scores:** hook ●●●●○ · shareability ●●●●○ · save value ●●●●○ · comment trigger ●●●●○ · audience breadth ●●●○○
 - **Why:** Crypto audiences share heavily, but the topic splits people off quickly.
 - **Alt text:** The Daily Pulse by Kenneth Togbo: eNaira, USDT or Bitcoin: which money wins Africa?
 
@@ -338,7 +358,9 @@ The Daily Pulse by Africa’s Talk. Views my own.
 - **Folder:** `11-tech-and-startups/` (10 slides)
 - **Format:** Boom, bust and what’s next
 - **Comment keyword:** TECH
-- **Virality estimate:** **8%** chance of 2,000 likes + 300 shares + 100 comments · hook ●●●●○ · shareability ●●●○○ · save value ●●●○○ · comment trigger ●●●○○ · audience breadth ●●●○○
+- **Breakout chance (760 followers):** **12%** for 100+ likes, 20+ shares, 15+ comments
+- **Viral target chance:** **1%** for 2,000 likes + 300 shares + 100 comments
+- **Scores:** hook ●●●●○ · shareability ●●●○○ · save value ●●●○○ · comment trigger ●●●○○ · audience breadth ●●●○○
 - **Why:** Founders and tech people will share it. Narrower audience.
 - **Alt text:** The Daily Pulse by Kenneth Togbo: African startups raised $6.5B in 2022. Then the money dried up.
 
@@ -372,7 +394,9 @@ The Daily Pulse by Africa’s Talk. Views my own.
 - **Folder:** `12-african-central-banks/` (10 slides)
 - **Format:** Central banking 101 with data
 - **Comment keyword:** BANK
-- **Virality estimate:** **7%** chance of 2,000 likes + 300 shares + 100 comments · hook ●●●○○ · shareability ●●●○○ · save value ●●●●○ · comment trigger ●●●○○ · audience breadth ●●●○○
+- **Breakout chance (760 followers):** **10%** for 100+ likes, 20+ shares, 15+ comments
+- **Viral target chance:** **1%** for 2,000 likes + 300 shares + 100 comments
+- **Scores:** hook ●●●○○ · shareability ●●●○○ · save value ●●●●○ · comment trigger ●●●○○ · audience breadth ●●●○○
 - **Why:** Useful explainer, but central banking feels technical.
 - **Alt text:** The Daily Pulse by Kenneth Togbo: 54 countries. 42 currencies. One big headache.
 
@@ -408,7 +432,9 @@ The Daily Pulse by Africa’s Talk. Views my own.
 - **Folder:** `13-infrastructure-gap/` (10 slides)
 - **Format:** The bill: needed vs spent
 - **Comment keyword:** BUILD
-- **Virality estimate:** **7%** chance of 2,000 likes + 300 shares + 100 comments · hook ●●●○○ · shareability ●●●○○ · save value ●●●○○ · comment trigger ●●●●○ · audience breadth ●●●○○
+- **Breakout chance (760 followers):** **10%** for 100+ likes, 20+ shares, 15+ comments
+- **Viral target chance:** **1%** for 2,000 likes + 300 shares + 100 comments
+- **Scores:** hook ●●●○○ · shareability ●●●○○ · save value ●●●○○ · comment trigger ●●●●○ · audience breadth ●●●○○
 - **Why:** Good “what to build first” debate, but infrastructure numbers are abstract.
 - **Alt text:** The Daily Pulse by Kenneth Togbo: You can’t build a free trade area on dirt roads
 
@@ -440,7 +466,9 @@ The Daily Pulse by Africa’s Talk. Views my own.
 - **Folder:** `14-sovereign-wealth-funds/` (10 slides)
 - **Format:** The playbook
 - **Comment keyword:** FUND
-- **Virality estimate:** **6%** chance of 2,000 likes + 300 shares + 100 comments · hook ●●●○○ · shareability ●●●○○ · save value ●●●●○ · comment trigger ●●●○○ · audience breadth ●●●○○
+- **Breakout chance (760 followers):** **9%** for 100+ likes, 20+ shares, 15+ comments
+- **Viral target chance:** **1%** for 2,000 likes + 300 shares + 100 comments
+- **Scores:** hook ●●●○○ · shareability ●●●○○ · save value ●●●●○ · comment trigger ●●●○○ · audience breadth ●●●○○
 - **Why:** Strong playbook to save. The topic is niche.
 - **Alt text:** The Daily Pulse by Kenneth Togbo: How to turn oil and minerals into wealth that lasts
 
@@ -476,7 +504,9 @@ The Daily Pulse by Africa’s Talk. Views my own.
 - **Folder:** `15-agenda-2063/` (10 slides)
 - **Format:** Report card
 - **Comment keyword:** 2063
-- **Virality estimate:** **6%** chance of 2,000 likes + 300 shares + 100 comments · hook ●●●○○ · shareability ●●●○○ · save value ●●●○○ · comment trigger ●●●○○ · audience breadth ●●●○○
+- **Breakout chance (760 followers):** **9%** for 100+ likes, 20+ shares, 15+ comments
+- **Viral target chance:** **1%** for 2,000 likes + 300 shares + 100 comments
+- **Scores:** hook ●●●○○ · shareability ●●●○○ · save value ●●●○○ · comment trigger ●●●○○ · audience breadth ●●●○○
 - **Why:** Report cards get comments. Agenda 2063 is not widely known.
 - **Alt text:** The Daily Pulse by Kenneth Togbo: Africa’s 50-year plan: the report card
 
@@ -514,7 +544,9 @@ The Daily Pulse by Africa’s Talk. Views my own.
 - **Folder:** `16-afcfta-digital-trade-protocol/` (10 slides)
 - **Format:** Explainer: what it is, what it does, what’s next
 - **Comment keyword:** DIGITAL
-- **Virality estimate:** **5%** chance of 2,000 likes + 300 shares + 100 comments · hook ●●●○○ · shareability ●●●○○ · save value ●●●●○ · comment trigger ●●○○○ · audience breadth ●●○○○
+- **Breakout chance (760 followers):** **8%** for 100+ likes, 20+ shares, 15+ comments
+- **Viral target chance:** **1%** for 2,000 likes + 300 shares + 100 comments
+- **Scores:** hook ●●●○○ · shareability ●●●○○ · save value ●●●●○ · comment trigger ●●○○○ · audience breadth ●●○○○
 - **Why:** Valuable for traders and founders, but policy-heavy.
 - **Alt text:** The Daily Pulse by Kenneth Togbo: One digital rulebook for 54 countries
 
@@ -549,7 +581,9 @@ The Daily Pulse by Africa’s Talk. Views my own.
 - **Folder:** `17-abuja-treaty/` (10 slides)
 - **Format:** Roadmap progress check
 - **Comment keyword:** ABUJA
-- **Virality estimate:** **4%** chance of 2,000 likes + 300 shares + 100 comments · hook ●●●○○ · shareability ●●○○○ · save value ●●●○○ · comment trigger ●●●○○ · audience breadth ●●○○○
+- **Breakout chance (760 followers):** **6%** for 100+ likes, 20+ shares, 15+ comments
+- **Viral target chance:** **<1%** for 2,000 likes + 300 shares + 100 comments
+- **Scores:** hook ●●●○○ · shareability ●●○○○ · save value ●●●○○ · comment trigger ●●●○○ · audience breadth ●●○○○
 - **Why:** History with a deadline twist. Mostly policy readers.
 - **Alt text:** The Daily Pulse by Kenneth Togbo: In 1991, Africa set a 34-year deadline
 
@@ -584,7 +618,9 @@ The Daily Pulse by Africa’s Talk. Views my own.
 - **Folder:** `18-cotonou-to-samoa/` (10 slides)
 - **Format:** History timeline: 60 years of EU–Africa deals
 - **Comment keyword:** EUROPE
-- **Virality estimate:** **3%** chance of 2,000 likes + 300 shares + 100 comments · hook ●●○○○ · shareability ●●○○○ · save value ●●●○○ · comment trigger ●●○○○ · audience breadth ●●○○○
+- **Breakout chance (760 followers):** **5%** for 100+ likes, 20+ shares, 15+ comments
+- **Viral target chance:** **<1%** for 2,000 likes + 300 shares + 100 comments
+- **Scores:** hook ●●○○○ · shareability ●●○○○ · save value ●●●○○ · comment trigger ●●○○○ · audience breadth ●●○○○
 - **Why:** Most niche topic. Post it for authority, not reach.
 - **Alt text:** The Daily Pulse by Kenneth Togbo: 60 years of Africa–Europe deals, in one timeline
 

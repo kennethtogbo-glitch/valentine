@@ -31,4 +31,4 @@
 If saves are high but sends are low, the next post needs a stronger "send to" angle. Double down on the topics that win.
 
 ## Honest note on the targets
-2,000 likes, 300 shares and 100 comments on one post is a breakout result. No layout or caption can guarantee it. It depends most on how many people already see your posts. The per-post estimates in captions.md assume about 10,000 engaged followers. With fewer, aim first for posts that beat your own average by 3–5×, and the reach compounds.
+2,000 likes, 300 shares and 100 comments on one post is a viral result. No layout or caption can guarantee it. With 760 followers, it needs the post to reach 30–60 times your audience, which only happens when non-followers share it. captions.md gives each post two numbers: a realistic breakout for your size (100+ likes, 20+ shares, 15+ comments) and the viral target. Aim for breakouts first: each one shows the post to new people and grows the audience the next post reaches.
