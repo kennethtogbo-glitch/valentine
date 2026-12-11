@@ -113,3 +113,7 @@ src/
 public/            site CSS/JS, admin SPA (public/admin)
 tests/             end-to-end API tests (node:test)
 ```
+
+## Business kit
+
+`business-kit/` generates the firm's documents (brand, stationery, sales deck, brochure, contracts, invoices, onboarding and support templates) in the Akouete & Partners brand. Run `business-kit/build.sh` (needs Node, Python with openpyxl, LibreOffice and Chromium); the zip is written to `dist/Akouete-Partners-Business-Kit.zip`.

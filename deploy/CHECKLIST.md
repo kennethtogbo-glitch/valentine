@@ -4,7 +4,7 @@ Work through the sections in order. Items marked ★ block the launch; the rest 
 
 ## 1. Company and legal
 
-- [ ] ★ Register the Togo SARL at the CFE in Lomé, and get your tax number (NIF) from the OTR
+- [ ] ★ Register the company at the CFE in Lomé, and get your tax number (NIF) from the OTR
 - [ ] ★ Open a business bank account in the company's name
 - [ ] Open mobile money merchant accounts: Flooz (Moov Africa) and Mixx by Yas (Togocom, formerly T-Money)
 - [ ] ★ Prepare three contract templates:
@@ -42,7 +42,7 @@ Work through the sections in order. Items marked ★ block the launch; the rest 
 
 - [ ] ★ Your real phone and WhatsApp numbers (the site still shows `[+228 __ __ __ __]`)
 - [ ] ★ Final prices for Starter, Pilot, Build and Run, or set **Show prices** to *No*
-- [ ] ★ Correct links to LinkedIn, Instagram and Facebook
+- [ ] ★ Correct links to LinkedIn, Instagram, Facebook and TikTok (handle @akouetepartners everywhere)
 - [ ] Review the About text and the four service descriptions
 - [ ] Publish the two draft articles under **Insights**, after editing them
 - [ ] Add team members with photos. The Team page appears once one is published
@@ -58,6 +58,7 @@ Work through the sections in order. Items marked ★ block the launch; the rest 
 ## 6. CRM and social media leads
 
 - [ ] ★ Create a HubSpot (free) account. Make a private app with the `crm.objects.contacts.write` scope, then put its token in `HUBSPOT_TOKEN`
+- [ ] Set up HubSpot in the brand (logo, colours, XOF currency), the deal pipeline and a *Lead source* property (`lead_source`); add `HUBSPOT_SOURCE_PROPERTY=lead_source` to `.env`. See CRM-Setup-Guide.docx in the business kit
 - [ ] ★ Generate `LEADS_API_KEY` (`openssl rand -hex 24`) and add it to `.env`. Restart the app
 - [ ] ★ Facebook and Instagram:
   - create a Meta Business account and page;

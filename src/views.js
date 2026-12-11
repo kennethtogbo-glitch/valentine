@@ -43,6 +43,7 @@ function layout(s, { title, description, path = '/', body, ogType = 'website' })
     s.linkedin_url && ['LinkedIn', s.linkedin_url],
     s.instagram_url && ['Instagram', s.instagram_url],
     s.facebook_url && ['Facebook', s.facebook_url],
+    s.tiktok_url && ['TikTok', s.tiktok_url],
   ].filter(Boolean).map(([n, u]) => `<a href="${e(u)}" rel="noopener" target="_blank">${n}</a>`).join(' · ');
   return `<!doctype html>
 <html lang="en">

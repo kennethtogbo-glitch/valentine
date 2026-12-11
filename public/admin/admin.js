@@ -928,7 +928,7 @@
     ['payment_instructions', 'Payment instructions printed on invoices (mobile money numbers, bank details)', 'text'],
     ['booking_url', 'Cal.com or Calendly booking link (embedded on /book)'], ['email', 'Public email'], ['phone', 'Phone'], ['whatsapp', 'WhatsApp number'],
     ['address', 'Address', 'text'], ['office_hours', 'Office hours'], ['default_currency', 'Default currency (USD, XOF, GHS, NGN, EUR)'],
-    ['linkedin_url', 'LinkedIn URL'], ['instagram_url', 'Instagram URL'], ['facebook_url', 'Facebook URL'],
+    ['linkedin_url', 'LinkedIn URL'], ['instagram_url', 'Instagram URL'], ['facebook_url', 'Facebook URL'], ['tiktok_url', 'TikTok URL'],
   ];
   function settingsView() {
     crumbs([['Site settings']]);

@@ -3,3 +3,6 @@ data/*.db
 data/*.db-*
 .env
 dist/
+business-kit/node_modules/
+business-kit/out/
+business-kit/workflow.png

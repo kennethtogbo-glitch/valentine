@@ -474,8 +474,9 @@ router.get('/invoices/:id/print', wrap((req, res) => {
   const m = (c) => escapeHtml(formatMoney(c, inv.currency));
   res.type('html').send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(inv.number)}</title>
 <link rel="stylesheet" href="/admin/invoice.css"></head><body><main class="invoice">
+<div class="band"><img src="/img/logo-white.png" width="210" height="45" alt="${escapeHtml(s.firm_name)}"><h2>Invoice</h2></div>
 <header><div><h1>${escapeHtml(s.firm_name)}</h1><p>${escapeHtml(s.address).replace(/\n/g, '<br>')}<br>${escapeHtml(s.email)} · ${escapeHtml(s.phone)}</p></div>
-<div class="meta"><h2>Invoice</h2><dl><dt>Number</dt><dd>${escapeHtml(inv.number)}</dd><dt>Issued</dt><dd>${escapeHtml(formatDate(inv.issued_on))}</dd>
+<div class="meta"><dl><dt>Number</dt><dd>${escapeHtml(inv.number)}</dd><dt>Issued</dt><dd>${escapeHtml(formatDate(inv.issued_on))}</dd>
 <dt>Due</dt><dd>${escapeHtml(formatDate(inv.due_on))}</dd>${inv.engagement_reference ? `<dt>Engagement</dt><dd>${escapeHtml(inv.engagement_reference)}</dd>` : ''}
 <dt>Status</dt><dd class="status-${escapeHtml(inv.status)}">${escapeHtml(inv.status.toUpperCase())}</dd></dl></div></header>
 <section class="bill-to"><h3>Bill to</h3><p><strong>${escapeHtml(client.name)}</strong>${client.contact_name ? `<br>Attn: ${escapeHtml(client.contact_name)}` : ''}

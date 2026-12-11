@@ -104,7 +104,7 @@ function seedDemo() {
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Launch — Dec', ?, ?, ?)`);
   const today = (n) => { const x = new Date(); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
   [
-    ['Example Logistique SARL', 'example-logistique.example', 'Logistics', 'TG', 'Lomé', 'Afi Example', 'Directrice générale', 'afi@example-logistique.example', 'A', 'call_booked', today(-4), today(2)],
+    ['Example Logistique', 'example-logistique.example', 'Logistics', 'TG', 'Lomé', 'Afi Example', 'Directrice générale', 'afi@example-logistique.example', 'A', 'call_booked', today(-4), today(2)],
     ['Sample Agro Ltd', 'sample-agro.example', 'Agribusiness', 'GH', 'Accra', 'Kwame Sample', 'COO', 'kwame@sample-agro.example', 'A', 'replied', today(-3), today(0)],
     ['Demo Pharmacies', 'demo-pharma.example', 'Retail health', 'TG', 'Lomé', 'Kossi Demo', 'Owner', 'kossi@demo-pharma.example', 'B', 'contacted', today(-2), today(3)],
     ['Placeholder Microfinance', 'placeholder-mf.example', 'Financial services', 'NG', 'Lagos', 'Ada Placeholder', 'Head of Operations', 'ada@placeholder-mf.example', 'A', 'contacted', today(-1), today(4)],
@@ -146,7 +146,7 @@ function seedDemo() {
   d.prepare('INSERT INTO invoice_items (invoice_id, description, quantity, unit_price_cents) VALUES (?, ?, 1, ?)').run(inv, `AP-${year}-0001 · Pilot (50% at kickoff)`, 75000);
 
   const appt = d.prepare(`INSERT INTO appointments (name, email, company, service_id, package_id, scheduled_at, duration_minutes, mode, status, assigned_to) VALUES (?, ?, ?, ?, ?, datetime('now', ?), 30, ?, ?, ?)`);
-  appt.run('Afi Example', 'afi@example-logistique.example', 'Example Logistique SARL', svc[1], pkg.pilot, '+2 days', 'video', 'confirmed', admin);
+  appt.run('Afi Example', 'afi@example-logistique.example', 'Example Logistique', svc[1], pkg.pilot, '+2 days', 'video', 'confirmed', admin);
   appt.run('Grace Example', 'grace@example.com', 'Example Distribution', svc[0], pkg.pilot, '+3 days', 'phone', 'requested', null);
 
   d.prepare('INSERT INTO subscribers (email, unsubscribe_token) VALUES (?, ?)').run('reader@example.com', randomToken(24));

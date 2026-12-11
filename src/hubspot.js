@@ -6,13 +6,15 @@
  */
 const config = require('./config');
 
-async function syncContact({ email, name, phone, company, source, lead }) {
+async function syncContact({ email, name, phone, company, source, lead, leadSource }) {
   if (!config.hubspotToken || (!email && !phone)) return { skipped: true };
   const [firstname, ...rest] = String(name || '').trim().split(/\s+/);
   const properties = { firstname: firstname || '', lastname: rest.join(' '), phone: phone || '', company: company || '' };
   if (email) properties.email = email;
   // New leads (social media, website forms) start as "lead" / "NEW" so they show up in HubSpot's lead views.
   if (lead) { properties.lifecyclestage = 'lead'; properties.hs_lead_status = 'NEW'; }
+  // Where the lead came from (website, facebook, instagram, linkedin, tiktok…), if that property exists in HubSpot.
+  if (config.hubspotSourceProperty && leadSource) properties[config.hubspotSourceProperty] = leadSource;
   try {
     const res = await fetch('https://api.hubapi.com/crm/v3/objects/contacts', {
       method: 'POST',

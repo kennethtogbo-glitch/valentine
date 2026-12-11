@@ -175,7 +175,7 @@ api.post('/inquiries', formLimiter, wrap((req, res) => {
   const s = site();
   mailer.queue(config.notifyEmail, `New inquiry #${id}: ${data.name}${data.company ? ` (${data.company})` : ''}`,
     `${data.name} <${data.email}>${data.phone ? `\nPhone: ${data.phone}` : ''}\nService: ${service ? service.title : 'Not specified'}\nPackage: ${pkg ? pkg.name : 'Not specified'}\n\n${data.message}\n\nReview: ${config.siteUrl}/admin/#/inquiries/${id}`);
-  hubspot.syncContact({ email: data.email, name: data.name, phone: data.phone, company: data.company, source: 'Website inquiry', lead: true });
+  hubspot.syncContact({ email: data.email, name: data.name, phone: data.phone, company: data.company, source: 'Website inquiry', lead: true, leadSource: 'website' });
   mailer.queue(data.email, `We've received your message — ${s.firm_name}`,
     `Dear ${data.name},\n\nThank you for contacting ${s.firm_name}. We will reply within two working days.\n\nIf you would rather talk now, book a 30-minute discovery call: ${s.booking_url || config.siteUrl + '/book'}\n\nKind regards,\n${s.firm_name}\n${s.phone}`);
   res.status(201).json({ ok: true, id });
@@ -285,7 +285,7 @@ api.post('/leads', leadLimiter, wrap((req, res) => {
     mailer.queue(data.email, `Thank you for your interest — ${s.firm_name}`,
       `Hello ${name},\n\nThank you for getting in touch with ${s.firm_name}. We will contact you within one working day.\n\nIf you would like to talk sooner, book a 30-minute discovery call: ${s.booking_url || config.siteUrl + '/book'}\n\nKind regards,\n${s.firm_name}\n${s.phone}`);
   }
-  hubspot.syncContact({ email: data.email, name, phone: data.phone, company: data.company, source: `Lead (${source})`, lead: true });
+  hubspot.syncContact({ email: data.email, name, phone: data.phone, company: data.company, source: `Lead (${source})`, lead: true, leadSource: source });
   res.status(201).json({ ok: true, id, source });
 }));
 
@@ -312,7 +312,7 @@ api.post('/appointments', formLimiter, wrap((req, res) => {
   const pkg = validPackageId(data.package_id);
   const r = db.get().prepare(`INSERT INTO appointments (name, email, phone, company, service_id, package_id, scheduled_at, duration_minutes, mode, notes)
     VALUES (?, ?, ?, ?, ?, ?, ?, 30, ?, ?)`).run(data.name, data.email, data.phone ?? null, data.company ?? null, service ? service.id : null, pkg ? pkg.id : null, data.scheduled_at, data.mode, data.notes ?? null);
-  hubspot.syncContact({ email: data.email, name: data.name, phone: data.phone, company: data.company, source: 'Discovery call request' });
+  hubspot.syncContact({ email: data.email, name: data.name, phone: data.phone, company: data.company, source: 'Discovery call request', leadSource: 'website' });
   const id = Number(r.lastInsertRowid);
   const s = site();
   const whenText = `${formatDate(data.scheduled_at, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })} UTC`;

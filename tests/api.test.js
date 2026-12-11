@@ -413,3 +413,12 @@ test('dashboard returns operational summary', async () => {
   const meta = await req('GET', '/api/admin/meta', { cookie: admin });
   assert.ok(meta.data.resources.invoices.fields.client_id);
 });
+
+test('emails are sent with a branded HTML version that escapes the text', () => {
+  const { brandedHtml } = require('../src/mailer');
+  const html = brandedHtml('Hello', 'Dear Ama,\n\nThanks <script>x</script>');
+  assert.match(html, /background:#141C33/);
+  assert.match(html, /\/img\/logo-white\.png/);
+  assert.match(html, /&lt;script&gt;/);
+  assert.doesNotMatch(html, /<script>/);
+});

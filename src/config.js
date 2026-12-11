@@ -26,6 +26,8 @@ module.exports = {
   trustProxy: env.TRUST_PROXY === '1',
   notifyEmail: env.NOTIFY_EMAIL || 'hello@akouetepartners.com',
   hubspotToken: env.HUBSPOT_TOKEN || '',
+  // Optional: internal name of a HubSpot contact property (e.g. lead_source) that receives the lead's source.
+  hubspotSourceProperty: /^[a-z][a-z0-9_]{0,99}$/.test(env.HUBSPOT_SOURCE_PROPERTY || '') ? env.HUBSPOT_SOURCE_PROPERTY : '',
   // Shared secret for /api/leads (social media automation: Make, Zapier, n8n, Meta/LinkedIn lead forms).
   // At least 24 characters; the endpoint stays switched off until it is set.
   leadsApiKey: (env.LEADS_API_KEY || '').length >= 24 ? env.LEADS_API_KEY : '',

@@ -5,6 +5,22 @@
  */
 const db = require('./db');
 const config = require('./config');
+const { escapeHtml } = require('./util');
+
+// Branded HTML version of a plain-text email: navy letterhead band, logo, brand footer.
+// The plain text is always sent too, for clients that do not show HTML.
+function brandedHtml(subject, body) {
+  const site = config.siteUrl;
+  const paras = escapeHtml(body).split(/\n{2,}/).map((p) => `<p style="margin:0 0 14px">${p.replace(/\n/g, '<br>')}</p>`).join('');
+  return `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(subject)}</title></head>
+<body style="margin:0;padding:0;background:#EFEFF1">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EFEFF1"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#FFFFFF;font-family:Arial,Helvetica,sans-serif;color:#1E2235;font-size:15px;line-height:1.55">
+<tr><td style="background:#141C33;border-bottom:3px solid #C4A052;padding:20px 28px"><a href="${site}"><img src="${site}/img/logo-white.png" width="168" height="36" alt="Akouete &amp; Partners" style="display:block;border:0"></a></td></tr>
+<tr><td style="padding:28px">${paras}</td></tr>
+<tr><td style="padding:16px 28px;border-top:1px solid #D9DCE3;font-size:12px;color:#555B70">Akouete &amp; Partners · Lomé, Togo · <a href="${site}" style="color:#2F55C0;text-decoration:none">${escapeHtml(site.replace(/^https?:\/\//, ''))}</a></td></tr>
+</table></td></tr></table></body></html>`;
+}
 
 let transport;
 function getTransport() {
@@ -23,7 +39,7 @@ function queue(to, subject, body) {
 async function deliver(msg) {
   const t = getTransport();
   if (!t) return { delivered: false };
-  await t.sendMail({ from: config.mailFrom, to: msg.to_address, subject: msg.subject, text: msg.body });
+  await t.sendMail({ from: config.mailFrom, to: msg.to_address, subject: msg.subject, text: msg.body, html: brandedHtml(msg.subject, msg.body) });
   return { delivered: true };
 }
 
@@ -39,4 +55,4 @@ async function processOutbox(limit = 20) {
   }
 }
 
-module.exports = { queue, processOutbox };
+module.exports = { queue, processOutbox, brandedHtml };

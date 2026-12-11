@@ -1,7 +1,7 @@
 :root {
   --ink: #141C33; --ink-2: #24346B; --gold: #C4A052; --text: #1b2030; --muted: #646a7d; --line: #e3e5ec;
   --bg: #f5f5f2; --card: #fff; --danger: #b42318; --ok: #1d7a46; --warn: #a15c07; --info: #1f5fa8;
-  --radius: 10px; --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --radius: 10px; --sans: "Lato", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 * { box-sizing: border-box; }
 body { margin: 0; font: 14.5px/1.5 var(--sans); color: var(--text); background: var(--bg); }
@@ -35,7 +35,7 @@ h2 { font-size: 1.05rem; margin: 0 0 .75rem; color: var(--ink); }
 .mark i { font-style: normal; color: var(--gold); }
 .login-brand { display: flex; gap: .7rem; align-items: center; }
 .login-brand span:not(.mark) { display: block; color: var(--muted); font-size: .85rem; }
-.mark { display: grid; grid-auto-flow: column; place-items: center; place-content: center; width: 46px; height: 34px; border-radius: 6px; background: var(--ink); color: #fff; font: 700 .9rem/1 system-ui, sans-serif; letter-spacing: .02em; box-shadow: inset 0 0 0 2px var(--gold); flex: none; }
+.mark { display: grid; grid-auto-flow: column; place-items: center; place-content: center; width: 46px; height: 34px; border-radius: 6px; background: var(--ink); color: #fff; font: 700 .9rem/1 "Lato", system-ui, sans-serif; letter-spacing: .02em; box-shadow: inset 0 0 0 2px var(--gold); flex: none; }
 .error { color: var(--danger); margin: 0; min-height: 1.2em; font-size: .9rem; }
 
 /* layout */
@@ -158,17 +158,19 @@ table.data tfoot td { font-weight: 700; border-top: 2px solid var(--line); }
 .tabs button.active { color: var(--ink); border-bottom-color: var(--gold); }
 .nowrap { white-space: nowrap; }
 
-/* Akouete fonts (self-hosted, OFL) */
-@font-face { font-family: "Instrument Sans"; font-weight: 400; font-display: swap; src: url(/fonts/instrument-sans-latin-400-normal.woff2) format("woff2"); }
-@font-face { font-family: "Instrument Sans"; font-weight: 600; font-display: swap; src: url(/fonts/instrument-sans-latin-600-normal.woff2) format("woff2"); }
-@font-face { font-family: "Instrument Sans"; font-weight: 700; font-display: swap; src: url(/fonts/instrument-sans-latin-700-normal.woff2) format("woff2"); }
-@font-face { font-family: "Instrument Serif"; font-weight: 400; font-display: swap; src: url(/fonts/instrument-serif-latin-400-normal.woff2) format("woff2"); }
-h1 { font: 400 1.9rem/1.15 "Instrument Serif", Georgia, serif; letter-spacing: -.01em; }
+/* Brand font: Lato (self-hosted, OFL) */
+@font-face { font-family: "Lato"; font-style: normal; font-weight: 300; font-display: swap; src: url(/fonts/lato-latin-300-normal.woff2) format("woff2"); }
+@font-face { font-family: "Lato"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/lato-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Lato"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/lato-latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+0100-02AF, U+1E00-1E9F, U+20A0-20C0, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Lato"; font-style: italic; font-weight: 400; font-display: swap; src: url(/fonts/lato-latin-400-italic.woff2) format("woff2"); }
+@font-face { font-family: "Lato"; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/lato-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Lato"; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/lato-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+0100-02AF, U+1E00-1E9F, U+20A0-20C0, U+2C60-2C7F, U+A720-A7FF; }
+h1 { font: 700 1.6rem/1.2 "Lato", system-ui, sans-serif; letter-spacing: 0; color: var(--ink); }
 
 /* launch goal */
 .card.goal { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1rem; background: var(--ink); color: #fff; border-color: var(--ink); }
 .card.goal .label { color: #c3c8da; font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; }
-.card.goal .value { font: 400 2rem/1.1 "Instrument Serif", Georgia, serif; color: var(--gold); }
+.card.goal .value { font: 300 2rem/1.1 "Lato", system-ui, sans-serif; color: var(--gold); }
 .goal-track { flex: 1; min-width: 180px; height: 10px; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; }
 .goal-fill { height: 100%; background: var(--gold); border-radius: 999px; }
 
