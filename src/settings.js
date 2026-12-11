@@ -10,7 +10,7 @@ const DEFAULTS = {
   email: 'clients@akouetepartners.com',
   phone: '+20 155 114 5805',
   whatsapp: '+20 155 114 5805',
-  address: 'Lomé, Togo',
+  address: 'Lome, Republic of Togo',
   office_hours: 'Monday – Friday, 8:00 – 18:00 GMT',
   // A Cal.com (or Calendly) booking link; when set, the booking page embeds it.
   booking_url: '',
@@ -27,7 +27,7 @@ const DEFAULTS = {
   tiktok_url: 'https://www.tiktok.com/@akouetepartners',
   // One per line: value|label  (shown on the home page hero; leave blank to hide)
   hero_stats: '2 weeks|From kickoff to a working pilot\nFixed price|Agreed before we start\nFR · EN|We work in both languages',
-  about: 'Akouete & Partners is a boutique advisory firm based in Lomé, Togo. Our first practice helps companies put AI to work: we find the processes where agents and automation pay back fastest, build them on proven tools, and train your team to run them.\n\nWe work in French and English with businesses in Togo, Ghana, Nigeria and across West Africa, and we price every engagement up front.',
+  about: 'Akouete & Partners is a boutique advisory firm based in Lome, Republic of Togo. Our first practice helps companies put AI to work: we find the processes where agents and automation pay back fastest, build them on proven tools, and train your team to run them.\n\nWe work in French and English with businesses in Togo, Ghana, Nigeria and across West Africa, and we price every engagement up front.',
 };
 
 const KEYS = Object.keys(DEFAULTS);

@@ -133,7 +133,7 @@ async function deck() {
 
   // 11 Why us
   s = add('CONTENT', 'Trust'); s.addText('Why Akouete & Partners', { placeholder: 'title' });
-  const why = [['Fixed price', 'You know the cost before we start'], ['Measured result', 'You see it before you scale'], ['Your tools', 'No new system for your team'], ['Local', 'Based in Lomé, working across West Africa'], ['Bilingual', 'French and English, with the same care'], ['We stay', 'Monthly support after launch']];
+  const why = [['Fixed price', 'You know the cost before we start'], ['Measured result', 'You see it before you scale'], ['Your tools', 'No new system for your team'], ['Local', 'Based in Lome, working across West Africa'], ['Bilingual', 'French and English, with the same care'], ['We stay', 'Monthly support after launch']];
   why.forEach(([t, d], i) => { const x = 0.5 + (i % 3) * 3.05, y = 1.3 + Math.floor(i / 3) * 1.8;
     s.addShape(pres.shapes.RECTANGLE, { x, y, w: 2.85, h: 1.6, fill: { color: 'EFEFF1' }, line: { color: 'EFEFF1' } });
     T(s, t, { x: x + 0.25, y: y + 0.25, w: 2.4, h: 0.45, fontSize: 20, bold: true, color: i % 2 ? '24346B' : '7A5C17' });
@@ -179,7 +179,7 @@ async function cards() {
     { text: '+20 155 114 5805  ·  WhatsApp', options: { breakLine: true } },
     { text: '[name]@akouetepartners.com', options: { breakLine: true } },
     { text: FIRM.web, options: { breakLine: true } },
-    { text: 'Lomé, Togo' }], { x: B + mm(5), y: B + mm(30), w: mm(75), h: mm(17), fontSize: 7, color: '1E2235', lineSpacingMultiple: 1.25 });
+    { text: 'Lome, Republic of Togo' }], { x: B + mm(5), y: B + mm(30), w: mm(75), h: mm(17), fontSize: 7, color: '1E2235', lineSpacingMultiple: 1.25 });
   s.addNotes('BACK. Replace the name, title, phone and email, then File > Export > PDF. Keep text inside the 5 mm safe zone. Duplicate this slide for each person.');
   const file = path.join(OUT, '02-Stationery', 'Business-Cards.pptx');
   await pres.writeFile({ fileName: file }); await applyTheme(file, THEME); return file;

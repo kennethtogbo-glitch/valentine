@@ -48,7 +48,7 @@ const POSTS = [
     `The best first AI project is rarely the most ambitious one. It is the process your team repeats every day, follows roughly the same steps each time, and would happily stop doing.\n\n## Three questions to find it\n\n1. Which task takes the most hours each week across the team?\n2. Which task has clear inputs and outputs, such as a message, a form or an invoice?\n3. Which mistakes cost you money or customers today?\n\nWhere the three answers overlap, you have your pilot.`],
   ['WhatsApp is your customer service channel. Treat it like one.',
     'Customers in West Africa already expect answers on WhatsApp. An AI assistant can give them in seconds.',
-    `For many businesses in Lomé, Accra and Lagos, WhatsApp is the main way customers get in touch. Messages arrive at all hours, and many go unanswered.\n\n## What an assistant can do\n\n- Answer price, stock and delivery questions instantly\n- Collect order details and payment confirmations\n- Pass complex requests to a person, with a summary\n\n> Start with the twenty questions customers ask most. That usually covers most of the volume.`],
+    `For many businesses in Lome, Accra and Lagos, WhatsApp is the main way customers get in touch. Messages arrive at all hours, and many go unanswered.\n\n## What an assistant can do\n\n- Answer price, stock and delivery questions instantly\n- Collect order details and payment confirmations\n- Pass complex requests to a person, with a summary\n\n> Start with the twenty questions customers ask most. That usually covers most of the volume.`],
 ];
 
 function seedContent() {
@@ -104,9 +104,9 @@ function seedDemo() {
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Launch — Dec', ?, ?, ?)`);
   const today = (n) => { const x = new Date(); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
   [
-    ['Example Logistique', 'example-logistique.example', 'Logistics', 'TG', 'Lomé', 'Afi Example', 'Directrice générale', 'afi@example-logistique.example', 'A', 'call_booked', today(-4), today(2)],
+    ['Example Logistique', 'example-logistique.example', 'Logistics', 'TG', 'Lome', 'Afi Example', 'Directrice générale', 'afi@example-logistique.example', 'A', 'call_booked', today(-4), today(2)],
     ['Sample Agro Ltd', 'sample-agro.example', 'Agribusiness', 'GH', 'Accra', 'Kwame Sample', 'COO', 'kwame@sample-agro.example', 'A', 'replied', today(-3), today(0)],
-    ['Demo Pharmacies', 'demo-pharma.example', 'Retail health', 'TG', 'Lomé', 'Kossi Demo', 'Owner', 'kossi@demo-pharma.example', 'B', 'contacted', today(-2), today(3)],
+    ['Demo Pharmacies', 'demo-pharma.example', 'Retail health', 'TG', 'Lome', 'Kossi Demo', 'Owner', 'kossi@demo-pharma.example', 'B', 'contacted', today(-2), today(3)],
     ['Placeholder Microfinance', 'placeholder-mf.example', 'Financial services', 'NG', 'Lagos', 'Ada Placeholder', 'Head of Operations', 'ada@placeholder-mf.example', 'A', 'contacted', today(-1), today(4)],
     ['Test Hotels Group', 'test-hotels.example', 'Hospitality', 'TG', 'Kpalimé', 'Yawa Test', 'GM', 'yawa@test-hotels.example', 'B', 'queued', null, null],
     ['Example Imports', 'example-imports.example', 'Trade', 'BJ', 'Cotonou', null, null, null, 'C', 'new', null, null],

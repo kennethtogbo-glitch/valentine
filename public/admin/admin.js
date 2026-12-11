@@ -499,7 +499,7 @@
 
   function importProspects() {
     var file = h('input', { type: 'file', accept: '.csv,text/csv' });
-    var campaign = h('input', { placeholder: 'e.g. Launch — Lomé retail' });
+    var campaign = h('input', { placeholder: 'e.g. Launch — Lome retail' });
     var preview = h('div', { class: 'small muted' }, 'Choose a CSV file. The first row must contain column names.');
     var parsed = null;
     file.addEventListener('change', function () {

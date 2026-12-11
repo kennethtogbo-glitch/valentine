@@ -42,7 +42,7 @@ async function brochure(qr) {
   const body = `
   <section class="page navy cover">${lines(700, 600)}
     <div>${monogram({ fg: '#fff', w: 150 })}</div>
-    <div><p class="eyebrow">AI consulting · Lomé, Togo</p><h1 class="big">Practical AI for African businesses</h1>
+    <div><p class="eyebrow">AI consulting · Lome, Republic of Togo</p><h1 class="big">Practical AI for African businesses</h1>
       <p class="lede" style="max-width:135mm">We automate one costly, repetitive process in two weeks, for a fixed price, and measure the result before you scale.</p></div>
     <div style="font-size:9.5pt;color:#C3CAE0">${FIRM.web} · ${FIRM.email} · ${FIRM.phone}</div>
   </section>
@@ -63,7 +63,7 @@ async function brochure(qr) {
     <p class="muted" style="font-size:9pt;margin-top:10px">Prices exclude taxes where they apply. AI and messaging usage fees are paid at cost. Starter and Pilot: 50% at the start, 50% at hand-over. Pay by bank transfer, mobile money (Flooz, Mixx by Yas, MTN MoMo, Orange Money, Wave) or card.</p>
     <div class="foot"><span>Akouete & Partners</span><span>3</span></div></section>
   <section class="page grey"><p class="eyebrow">Why us</p><h2>Why Akouete & Partners</h2>
-    <div class="why">${[['Fixed price, measured result', 'You know the cost before we start and see the result before you scale.'], ['Built on your tools', 'WhatsApp, Google or Microsoft, your accounting software: no new system to learn.'], ['Local and bilingual', 'Based in Lomé, working across West Africa in French and English.'], ['Your data stays yours', 'NDA and data agreement as standard. We use AI providers that do not train on your data, and keep a person in the loop where it matters.'], ['We stay after launch', 'Our Run plan monitors, fixes and improves your workflows every month.'], ['Practical, not hype', 'We start where AI pays back fastest, and tell you when it is not the right tool.']].map(([t, d]) => `<div><h3>${t}</h3><p class="muted" style="margin:0">${d}</p></div>`).join('')}</div>
+    <div class="why">${[['Fixed price, measured result', 'You know the cost before we start and see the result before you scale.'], ['Built on your tools', 'WhatsApp, Google or Microsoft, your accounting software: no new system to learn.'], ['Local and bilingual', 'Based in Lome, working across West Africa in French and English.'], ['Your data stays yours', 'NDA and data agreement as standard. We use AI providers that do not train on your data, and keep a person in the loop where it matters.'], ['We stay after launch', 'Our Run plan monitors, fixes and improves your workflows every month.'], ['Practical, not hype', 'We start where AI pays back fastest, and tell you when it is not the right tool.']].map(([t, d]) => `<div><h3>${t}</h3><p class="muted" style="margin:0">${d}</p></div>`).join('')}</div>
     <h3>Who we work with</h3><p class="muted" style="margin-bottom:20px">Retail and distribution, pharmacies and clinics, logistics and transport, schools, microfinance and insurance, hotels, professional services.</p>
     <h3>How to start</h3><div class="start"><div><b>1</b>A 30-minute call about the process that costs you most</div><div><b>2</b>A fixed-price proposal within 24 hours</div><div><b>3</b>A two-week pilot with a measured result</div></div>
     <div class="cta"><div style="flex:1"><p class="eyebrow" style="color:#C4A052">Next step</p><h2 style="color:#fff;margin-bottom:6px">Book a 30-minute discovery call</h2>
@@ -134,7 +134,7 @@ async function startHere() {
       ['Replace the placeholders: RCCM, NIF, phone, bank and mobile money numbers', 'Footer of Letterhead.docx and every Word template (double-click the footer); Quote-Invoice-Receipt.xlsx; Payment-Instructions.docx; email signature; business cards'],
       ['Have the six contracts reviewed by a lawyer in Togo (OHADA law), and translated into French for French-speaking clients', '04-Contracts'],
       ['Confirm the VAT rate and invoice wording with your accountant', 'Quote-Invoice-Receipt.xlsx'],
-      ['Print business cards (85 × 55 mm, 3 mm bleed already included)', 'Business-Cards.pdf → any printer in Lomé'],
+      ['Print business cards (85 × 55 mm, 3 mm bleed already included)', 'Business-Cards.pdf → any printer in Lome'],
       ['Install the email signature for every mailbox', 'Email-Signature/How-to-install.html'],
       ['Create the LinkedIn, Facebook, Instagram and TikTok pages as Akouete & Partners, handle @akouetepartners; upload the images and paste the bios', 'Social-Media-Profiles.docx'],
       ['Set up HubSpot in the brand, create the deal pipeline and connect it to the website', 'CRM-Setup-Guide.docx'],
@@ -168,7 +168,7 @@ function signature() {
 <td style="padding-left:16px;vertical-align:middle"><div style="font-size:15px;font-weight:bold;color:#141C33">[Full name]</div>
 <div style="color:#555B70">[Title] · Akouete &amp; Partners</div>
 <div style="margin-top:6px"><a href="tel:+201551145805" style="color:#1E2235;text-decoration:none">+20 155 114 5805</a> · <a href="https://wa.me/201551145805" style="color:#1E2235;text-decoration:none">WhatsApp</a></div>
-<div><a href="${FIRM.url}" style="color:#2F55C0;text-decoration:none">${FIRM.web}</a> · Lomé, Togo</div>
+<div><a href="${FIRM.url}" style="color:#2F55C0;text-decoration:none">${FIRM.web}</a> · Lome, Republic of Togo</div>
 <div style="margin-top:6px"><a href="${FIRM.url}/book" style="color:#7A5C17;font-weight:bold;text-decoration:none">Book a discovery call →</a></div></td></tr></table>`;
   fs.writeFileSync(path.join(dir, 'signature.html'), `<!doctype html><html><head><meta charset="utf-8"><title>Email signature</title></head><body>\n${sig}\n</body></html>\n`);
   const how = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Install the email signature</title>

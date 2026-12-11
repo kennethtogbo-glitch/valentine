@@ -1,6 +1,6 @@
 # Akouete & Partners: AI consulting website and back office
 
-The website and back office for Akouete & Partners (Lomé, Togo). The firm sells AI agents and workflow automation, starting with a **fixed-price two-week pilot**.
+The website and back office for Akouete & Partners (Lome, Republic of Togo). The firm sells AI agents and workflow automation, starting with a **fixed-price two-week pilot**.
 
 - **Public website** (pages built on the server, so search engines can read them; light and dark mode):
   - home, services, pricing (Pilot → Build → Run) and how-we-work (the 14-day pilot plan);
@@ -95,7 +95,7 @@ Run it behind HTTPS (a reverse proxy or your platform's load balancer) with `NOD
 - **Contact details.** clients@akouetepartners.com and +20 155 114 5805 (phone and WhatsApp). Change them, and your social links, in *Site settings*.
 - **Articles are drafts.** The two sample insights are not published, and the Team page stays hidden until you add a person under *Website → People*.
 - **Privacy notice.** The text is generic. Have it reviewed against Togo's personal-data law before launch.
-- **French version.** The site is in English only. French pages are the obvious next step for the Lomé market.
+- **French version.** The site is in English only. French pages are the obvious next step for the Lome market.
 
 ## Project layout
 

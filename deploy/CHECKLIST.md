@@ -4,7 +4,7 @@ Work through the sections in order. Items marked ★ block the launch; the rest 
 
 ## 1. Company and legal
 
-- [ ] ★ Register the company at the CFE in Lomé, and get your tax number (NIF) from the OTR
+- [ ] ★ Register the company at the CFE in Lome, and get your tax number (NIF) from the OTR
 - [ ] ★ Open a business bank account in the company's name
 - [ ] Open mobile money merchant accounts: Flooz (Moov Africa) and Mixx by Yas (Togocom, formerly T-Money)
 - [ ] ★ Prepare three contract templates:
@@ -111,7 +111,7 @@ Work through the sections in order. Items marked ★ block the launch; the rest 
   - check that the dashboard goal moves forward
 - [ ] Delete the test records afterwards
 - [ ] Add the site to Google Search Console and submit `https://www.akouetepartners.com/sitemap.xml`
-- [ ] Create a Google Business Profile for Lomé
+- [ ] Create a Google Business Profile for Lome
 
 ## 10. First 30 days: daily routine
 

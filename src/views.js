@@ -301,7 +301,7 @@ function home(s, { services, packages, posts }) {
     body: `
 <section class="hero dark-band">${heroArt()}<div class="wrap hero-inner">
   <div class="hero-copy">
-    ${tag('AI consulting · Lomé, Togo')}
+    ${tag('AI consulting · Lome, Republic of Togo')}
     <h1>${e(s.headline)}</h1>
     <p class="lede ruled">${e(s.intro)}</p>
     <div class="hero-actions"><a class="btn btn-arrow" href="/book">Book a discovery call</a><a class="btn btn-ghost-light" href="/pricing">See pricing</a></div>
@@ -525,7 +525,7 @@ function bookingForm(s, services, packages, q) {
       <div class="radio-row">
         <label><input type="radio" name="mode" value="video" checked> Video call</label>
         <label><input type="radio" name="mode" value="phone"> Phone / WhatsApp</label>
-        <label><input type="radio" name="mode" value="in_person"> In person (Lomé)</label>
+        <label><input type="radio" name="mode" value="in_person"> In person (Lome)</label>
       </div></fieldset>
     <div class="field"><label for="b-notes">Which process would you like to discuss?</label><textarea id="b-notes" name="notes" rows="4" maxlength="3000"></textarea></div>
     <div class="field checkbox"><input id="b-consent" name="consent" type="checkbox" required><label for="b-consent">I agree to the <a href="/privacy">privacy notice</a>. *</label></div>
