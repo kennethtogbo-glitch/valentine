@@ -11,7 +11,7 @@ seedIfEmpty();
 
 const app = createApp();
 const server = app.listen(config.port, config.host, () => {
-  console.log(`AMANI & Partners running at ${config.siteUrl} (${config.env})`);
+  console.log(`AKOUETE & Partners running at ${config.siteUrl} (${config.env})`);
   console.log(`Back office: ${config.siteUrl}/admin/`);
 });
 

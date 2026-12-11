@@ -1,4 +1,4 @@
-// AMANI & Partners — public site behaviour (progressive enhancement; no dependencies)
+// AKOUETE & Partners — public site behaviour (progressive enhancement; no dependencies)
 (function () {
   'use strict';
 
@@ -25,7 +25,7 @@
       });
     };
     var saved = null;
-    try { saved = localStorage.getItem('amani-currency'); } catch (e) { /* storage unavailable */ }
+    try { saved = localStorage.getItem('akouete-currency'); } catch (e) { /* storage unavailable */ }
     if (saved) showCurrency(saved);
     switches.forEach(function (sw) {
       sw.addEventListener('click', function (ev) {
@@ -33,7 +33,7 @@
         if (!b) return;
         var code = b.getAttribute('data-cur');
         showCurrency(code);
-        try { localStorage.setItem('amani-currency', code); } catch (e) { /* ignore */ }
+        try { localStorage.setItem('akouete-currency', code); } catch (e) { /* ignore */ }
       });
     });
   }

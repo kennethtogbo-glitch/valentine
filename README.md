@@ -1,6 +1,6 @@
-# AMANI & Partners: AI consulting website and back office
+# AKOUETE & Partners: AI consulting website and back office
 
-The website and back office for AMANI & Partners (Lomé, Togo). The firm sells AI agents and workflow automation, starting with a **fixed-price two-week pilot**.
+The website and back office for AKOUETE & Partners (Lomé, Togo). The firm sells AI agents and workflow automation, starting with a **fixed-price two-week pilot**.
 
 - **Public website** (pages built on the server, so search engines can read them; light and dark mode):
   - home, services, pricing (Pilot → Build → Run) and how-we-work (the 14-day pilot plan);
@@ -13,7 +13,7 @@ The website and back office for AMANI & Partners (Lomé, Togo). The firm sells A
 | **Dashboard** | Progress toward the launch goal of **3 paying clients**. Also: prospects contacted this week, follow-ups due, the outreach funnel, discovery calls, active engagements, your tasks and money still owed to you |
 | **Outreach list** | Import the cold-outreach list from CSV (thousands of rows, English or French headers, comma or semicolon). Duplicates are skipped by email or company domain. Tier companies A/B/C, tag campaigns and track each company's stage (new → contacted → replied → call booked → proposal → won/lost). Select many rows to update them at once. One click turns a won prospect into a client with a pilot engagement |
 | **Pipeline** | Website inquiries, **social media leads** (Facebook, Instagram, LinkedIn, TikTok and WhatsApp, sent by your automation tool) and discovery-call requests. Each lead shows its source and campaign, and the dashboard compares leads by source. An inquiry converts into a client and an engagement |
-| **Delivery** | Clients, engagements (references like `AMN-2026-0001`; a pilot's end date is set 14 days after it starts), tasks and internal notes |
+| **Delivery** | Clients, engagements (references like `AP-2026-0001`; a pilot's end date is set 14 days after it starts), tasks and internal notes |
 | **Billing** | Invoice an engagement's agreed price, either 50% at kickoff and 50% at hand-over or 100% at once. You can also invoice unbilled time for hourly work. Each invoice carries a payment link (Stripe or mobile money) and has a printable/PDF version |
 | **Website CMS** | Edit packages and prices, services, people, insights (Markdown) and site settings without touching code |
 | **System** | Users and roles (admin/staff), an outbox of every email, a full audit log, and CSV export of any list |
@@ -21,7 +21,7 @@ The website and back office for AMANI & Partners (Lomé, Togo). The firm sells A
 ## Stack
 
 - Node.js 22.5 or later with Express 4. Nodemailer sends email over SMTP.
-- The database is SQLite through Node's built-in `node:sqlite`. There is no native build step, and everything lives in one file (`data/amani.db`).
+- The database is SQLite through Node's built-in `node:sqlite`. There is no native build step, and everything lives in one file (`data/akouete.db`).
 - Plain HTML, CSS and JS with no front-end build step.
   - The admin UI builds its lists and forms from `src/resources.js`, so a field added there shows up everywhere.
   - The fonts (Instrument Serif and Instrument Sans) are served from the site itself.
@@ -38,14 +38,14 @@ npm start                     # http://localhost:3000 · back office at /admin/
 On first start the app creates its content and the first admin account. If `ADMIN_PASSWORD` is blank, a random password is printed in the console once. To add more users, use **Users** in the back office or run:
 
 ```bash
-npm run create-admin -- "Full Name" person@amanipartners.com 'a-long-password' admin
+npm run create-admin -- "Full Name" person@akouetepartners.com 'a-long-password' admin
 ```
 
 Run the tests with `npm test`.
 
 ## Connecting the launch-plan tools
 
-- **Cal.com:** paste your booking link (for example `https://cal.com/amani/discovery`) into *Site settings → booking link*, and `/book` embeds it. Without a link, `/book` shows a request form, and the requests appear under *Discovery calls*.
+- **Cal.com:** paste your booking link (for example `https://cal.com/akouete/discovery`) into *Site settings → booking link*, and `/book` embeds it. Without a link, `/book` shows a request form, and the requests appear under *Discovery calls*.
 - **Google Workspace email:** set `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`, `SMTP_SECURE=1`, plus `SMTP_USER` and an app password in `SMTP_PASS`.
   - The app sends you an alert for each new inquiry and booking, and sends the visitor a confirmation.
   - Without SMTP, messages wait in *System → Outbox*.
@@ -82,12 +82,12 @@ Run the tests with `npm test`.
 Everything needed is in [`deploy/`](deploy/): a step-by-step guide, a launch checklist ([deploy/CHECKLIST.md](deploy/CHECKLIST.md)), a Docker + Caddy (automatic HTTPS) setup, server setup, backups and updates. The short version:
 
 ```bash
-docker build -t amani-partners .
-docker run -p 3000:3000 -v amani-data:/app/data \
-  -e SITE_URL=https://amanipartners.com -e TRUST_PROXY=1 amani-partners
+docker build -t akouete-partners .
+docker run -p 3000:3000 -v akouete-data:/app/data \
+  -e SITE_URL=https://www.akouetepartners.com -e TRUST_PROXY=1 akouete-partners
 ```
 
-Run it behind HTTPS (a reverse proxy or your platform's load balancer) with `NODE_ENV=production` and `TRUST_PROXY=1`. To back up, copy `data/amani.db`, or use `sqlite3 data/amani.db ".backup backup.db"` while it is running.
+Run it behind HTTPS (a reverse proxy or your platform's load balancer) with `NODE_ENV=production` and `TRUST_PROXY=1`. To back up, copy `data/akouete.db`, or use `sqlite3 data/akouete.db ".backup backup.db"` while it is running.
 
 ## Before going live
 

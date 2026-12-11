@@ -1,4 +1,4 @@
-# Launch checklist: AMANI & Partners
+# Launch checklist: AKOUETE & Partners
 
 Work through the sections in order. Items marked ★ block the launch; the rest can follow in the first weeks.
 
@@ -17,14 +17,14 @@ Work through the sections in order. Items marked ★ block the launch; the rest 
 
 ## 2. Domain and email
 
-- [ ] ★ Buy the domain (amanipartners.com, or the closest one available)
+- [ ] ★ Buy the domain akouetepartners.com (available in December 2026). Optionally also buy akouete.partners and point it at the main site
 - [ ] ★ Set up Google Workspace on that domain. Create `hello@`, plus one mailbox per person
 - [ ] ★ Add the email security records in DNS. Google Workspace shows the exact values:
   - SPF
   - DKIM (switch it on in the Google Admin console)
   - DMARC
 - [ ] ★ Create an app password for `hello@`. The website uses it to send emails (SMTP_PASS)
-- [ ] **Cold outreach domain:** buy a second domain for cold emails (for example amani-partners.com), with its own mailboxes. This protects the main domain's reputation if emails are marked as spam
+- [ ] **Cold outreach domain:** buy a second domain for cold emails (for example akouete-partners.com), with its own mailboxes. This protects the main domain's reputation if emails are marked as spam
 - [ ] Warm up the outreach mailboxes for 2–3 weeks before sending volume. Keep each mailbox to about 30–50 emails a day
 
 ## 3. Server and website
@@ -32,10 +32,10 @@ Work through the sections in order. Items marked ★ block the launch; the rest 
 - [ ] ★ Rent a small VPS: Ubuntu 24.04, 1–2 GB of RAM, about USD 5–10 a month
 - [ ] ★ Point DNS at it: an A record for `@` and for `www`, both set to the server's IP
 - [ ] ★ Run `setup-server.sh`, fill in `.env`, then run `docker compose up -d --build` (see README.md)
-- [ ] ★ Open https://amanipartners.com and check the padlock shows
+- [ ] ★ Open https://www.akouetepartners.com and check the padlock shows. Also check that akouetepartners.com (without www) redirects to it
 - [ ] ★ Sign in at `/admin/` and change the admin password. Add your team under **Users**
 - [ ] ★ Run a backup (`bash backup.sh`) and test a restore once
-- [ ] Set up an uptime monitor (UptimeRobot's free plan) on `https://amanipartners.com/api/health`
+- [ ] Set up an uptime monitor (UptimeRobot's free plan) on `https://www.akouetepartners.com/api/health`
 - [ ] Turn on two-step verification on Google, HubSpot, Meta, LinkedIn, the bank and the server host
 
 ## 4. Website content (back office → Site settings, Packages, Services)
@@ -109,7 +109,7 @@ Work through the sections in order. Items marked ★ block the launch; the rest 
   - mark it paid;
   - check that the dashboard goal moves forward
 - [ ] Delete the test records afterwards
-- [ ] Add the site to Google Search Console and submit `https://amanipartners.com/sitemap.xml`
+- [ ] Add the site to Google Search Console and submit `https://www.akouetepartners.com/sitemap.xml`
 - [ ] Create a Google Business Profile for Lomé
 
 ## 10. First 30 days: daily routine

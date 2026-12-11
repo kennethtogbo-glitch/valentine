@@ -90,7 +90,7 @@ function seedDemo() {
   const d = db.get();
   const users = d.prepare('SELECT id FROM users ORDER BY id').all().map((r) => r.id);
   if (users.length < 2) {
-    d.prepare("INSERT INTO users (name, email, password_hash, role) VALUES ('Demo Consultant', 'consultant@amanipartners.example', ?, 'staff')")
+    d.prepare("INSERT INTO users (name, email, password_hash, role) VALUES ('Demo Consultant', 'consultant@akouetepartners.example', ?, 'staff')")
       .run(hashPassword(randomToken(12)));
     users.push(Number(d.prepare('SELECT max(id) AS id FROM users').get().id));
   }
@@ -129,8 +129,8 @@ function seedDemo() {
 
   const eng = d.prepare(`INSERT INTO engagements (reference, title, client_id, service_id, package_id, lead_id, billing_type, price_cents, currency, status, opened_on, target_end_on, description)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'USD', ?, date('now', ?), date('now', ?), ?)`);
-  const e1 = Number(eng.run(`AMN-${year}-0001`, 'WhatsApp customer service pilot', c1, svc[0], pkg.pilot, admin, 'pilot', 150000, 'active', '-6 days', '+8 days', 'Assistant answering price and stock questions in French and English; hand-over to the sales desk.').lastInsertRowid);
-  const e2 = Number(eng.run(`AMN-${year}-0002`, 'Invoice processing automation', c2, svc[2], pkg.build, staff, 'fixed', 400000, 'proposal', '-1 days', '+35 days', 'Supplier invoices read and posted to the accounting system with approval.').lastInsertRowid);
+  const e1 = Number(eng.run(`AP-${year}-0001`, 'WhatsApp customer service pilot', c1, svc[0], pkg.pilot, admin, 'pilot', 150000, 'active', '-6 days', '+8 days', 'Assistant answering price and stock questions in French and English; hand-over to the sales desk.').lastInsertRowid);
+  const e2 = Number(eng.run(`AP-${year}-0002`, 'Invoice processing automation', c2, svc[2], pkg.build, staff, 'fixed', 400000, 'proposal', '-1 days', '+35 days', 'Supplier invoices read and posted to the accounting system with approval.').lastInsertRowid);
 
   const task = d.prepare(`INSERT INTO tasks (title, engagement_id, assigned_to, due_on, priority, status) VALUES (?, ?, ?, date('now', ?), ?, ?)`);
   task.run('Collect the 20 most common customer questions', e1, admin, '-1 days', 'high', 'in_progress');
@@ -143,7 +143,7 @@ function seedDemo() {
 
   const inv = Number(d.prepare(`INSERT INTO invoices (number, client_id, engagement_id, issued_on, due_on, currency, status, payment_method, paid_on)
     VALUES (?, ?, ?, date('now','-6 days'), date('now','+8 days'), 'USD', 'paid', 'stripe', date('now','-4 days'))`).run(`INV-${year}-0001`, c1, e1).lastInsertRowid);
-  d.prepare('INSERT INTO invoice_items (invoice_id, description, quantity, unit_price_cents) VALUES (?, ?, 1, ?)').run(inv, `AMN-${year}-0001 · Pilot (50% at kickoff)`, 75000);
+  d.prepare('INSERT INTO invoice_items (invoice_id, description, quantity, unit_price_cents) VALUES (?, ?, 1, ?)').run(inv, `AP-${year}-0001 · Pilot (50% at kickoff)`, 75000);
 
   const appt = d.prepare(`INSERT INTO appointments (name, email, company, service_id, package_id, scheduled_at, duration_minutes, mode, status, assigned_to) VALUES (?, ?, ?, ?, ?, datetime('now', ?), 30, ?, ?, ?)`);
   appt.run('Afi Example', 'afi@example-logistique.example', 'Example Logistique SARL', svc[1], pkg.pilot, '+2 days', 'video', 'confirmed', admin);

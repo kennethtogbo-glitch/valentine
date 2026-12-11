@@ -3,11 +3,11 @@ const db = require('./db');
 
 /** Editable firm details shown across the public site. */
 const DEFAULTS = {
-  firm_name: 'AMANI & Partners',
+  firm_name: 'AKOUETE & Partners',
   tagline: 'Clear counsel. Patient capital.',
   headline: 'AI agents and automated workflows for African businesses.',
-  intro: 'AMANI & Partners designs, builds and runs AI agents and automated workflows for companies across West Africa. We start with one costly, repetitive process, prove the result in a fixed-price two-week pilot, then scale what works.',
-  email: 'hello@amanipartners.com',
+  intro: 'AKOUETE & Partners designs, builds and runs AI agents and automated workflows for companies across West Africa. We start with one costly, repetitive process, prove the result in a fixed-price two-week pilot, then scale what works.',
+  email: 'hello@akouetepartners.com',
   phone: '[+228 __ __ __ __]',
   whatsapp: '',
   address: 'Lomé, Togo',
@@ -21,12 +21,12 @@ const DEFAULTS = {
   price_currency: 'XOF',
   // Printed on every invoice. Replace the blanks with your real details.
   payment_instructions: 'Mobile money: Flooz [+228 __ __ __ __] · Mixx by Yas [+228 __ __ __ __]\nBank transfer (FCFA): [Bank name], account [__________], IBAN [__________], SWIFT [________]\nPlease quote the invoice number as the payment reference.',
-  linkedin_url: 'https://www.linkedin.com/company/amani-partners',
-  instagram_url: 'https://www.instagram.com/amanipartners',
-  facebook_url: 'https://www.facebook.com/amanipartners',
+  linkedin_url: 'https://www.linkedin.com/company/akouete-partners',
+  instagram_url: 'https://www.instagram.com/akouetepartners',
+  facebook_url: 'https://www.facebook.com/akouetepartners',
   // One per line: value|label  (shown on the home page hero; leave blank to hide)
   hero_stats: '2 weeks|From kickoff to a working pilot\nFixed price|Agreed before we start\nFR · EN|We work in both languages',
-  about: 'AMANI & Partners is a boutique advisory firm based in Lomé, Togo. Our first practice helps companies put AI to work: we find the processes where agents and automation pay back fastest, build them on proven tools, and train your team to run them.\n\nWe work in French and English with businesses in Togo, Ghana, Nigeria and across West Africa, and we price every engagement up front.',
+  about: 'AKOUETE & Partners is a boutique advisory firm based in Lomé, Togo. Our first practice helps companies put AI to work: we find the processes where agents and automation pay back fastest, build them on proven tools, and train your team to run them.\n\nWe work in French and English with businesses in Togo, Ghana, Nigeria and across West Africa, and we price every engagement up front.',
 };
 
 const KEYS = Object.keys(DEFAULTS);

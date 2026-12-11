@@ -21,10 +21,10 @@ module.exports = {
   port: Number(env.PORT) || 3000,
   host: env.HOST || '0.0.0.0',
   siteUrl: (env.SITE_URL || 'http://localhost:3000').replace(/\/$/, ''),
-  dbFile: env.DB_FILE || path.join(__dirname, '..', 'data', 'amani.db'),
+  dbFile: env.DB_FILE || path.join(__dirname, '..', 'data', 'akouete.db'),
   sessionDays: Number(env.SESSION_DAYS) || 7,
   trustProxy: env.TRUST_PROXY === '1',
-  notifyEmail: env.NOTIFY_EMAIL || 'hello@amanipartners.com',
+  notifyEmail: env.NOTIFY_EMAIL || 'hello@akouetepartners.com',
   hubspotToken: env.HUBSPOT_TOKEN || '',
   // Shared secret for /api/leads (social media automation: Make, Zapier, n8n, Meta/LinkedIn lead forms).
   // At least 24 characters; the endpoint stays switched off until it is set.
@@ -35,8 +35,8 @@ module.exports = {
     secure: env.SMTP_SECURE === '1',
     auth: env.SMTP_USER ? { user: env.SMTP_USER, pass: env.SMTP_PASS || '' } : undefined,
   } : null,
-  mailFrom: env.MAIL_FROM || 'AMANI & Partners <hello@amanipartners.com>',
+  mailFrom: env.MAIL_FROM || 'AKOUETE & Partners <hello@akouetepartners.com>',
   // Seed admin (used only by `npm run seed` when no users exist)
-  seedAdminEmail: env.ADMIN_EMAIL || 'admin@amanipartners.com',
+  seedAdminEmail: env.ADMIN_EMAIL || 'admin@akouetepartners.com',
   seedAdminPassword: env.ADMIN_PASSWORD || '',
 };

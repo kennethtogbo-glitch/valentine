@@ -165,7 +165,7 @@ const resources = {
     order: 't.opened_on DESC, t.id DESC',
     display: 'title',
     beforeCreate(data) {
-      if (!data.reference) data.reference = nextSequence('engagements', 'reference', 'AMN');
+      if (!data.reference) data.reference = nextSequence('engagements', 'reference', 'AP');
       if (!data.opened_on) data.opened_on = new Date().toISOString().slice(0, 10);
       if (!data.target_end_on && data.billing_type === 'pilot') data.target_end_on = addDays(data.opened_on, 14);
     },

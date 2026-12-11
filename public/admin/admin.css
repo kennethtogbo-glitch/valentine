@@ -32,9 +32,10 @@ h2 { font-size: 1.05rem; margin: 0 0 .75rem; color: var(--ink); }
 .login-card h1 { margin: 1rem 0 .5rem; }
 .login-card label { font-weight: 600; font-size: .88rem; margin-top: .3rem; }
 .login-card .btn { justify-content: center; padding: .7rem; margin-top: .5rem; }
+.mark i { font-style: normal; color: var(--gold); }
 .login-brand { display: flex; gap: .7rem; align-items: center; }
 .login-brand span:not(.mark) { display: block; color: var(--muted); font-size: .85rem; }
-.mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: #fff; font: 400 1.25rem/1 "Instrument Serif", Georgia, serif; box-shadow: inset 0 0 0 2px var(--gold); flex: none; }
+.mark { display: grid; grid-auto-flow: column; place-items: center; place-content: center; width: 46px; height: 34px; border-radius: 6px; background: var(--ink); color: #fff; font: 700 .9rem/1 system-ui, sans-serif; letter-spacing: .02em; box-shadow: inset 0 0 0 2px var(--gold); flex: none; }
 .error { color: var(--danger); margin: 0; min-height: 1.2em; font-size: .9rem; }
 
 /* layout */
@@ -157,7 +158,7 @@ table.data tfoot td { font-weight: 700; border-top: 2px solid var(--line); }
 .tabs button.active { color: var(--ink); border-bottom-color: var(--gold); }
 .nowrap { white-space: nowrap; }
 
-/* AMANI fonts (self-hosted, OFL) */
+/* AKOUETE fonts (self-hosted, OFL) */
 @font-face { font-family: "Instrument Sans"; font-weight: 400; font-display: swap; src: url(/fonts/instrument-sans-latin-400-normal.woff2) format("woff2"); }
 @font-face { font-family: "Instrument Sans"; font-weight: 600; font-display: swap; src: url(/fonts/instrument-sans-latin-600-normal.woff2) format("woff2"); }
 @font-face { font-family: "Instrument Sans"; font-weight: 700; font-display: swap; src: url(/fonts/instrument-sans-latin-700-normal.woff2) format("woff2"); }

@@ -55,7 +55,7 @@ test('public pages render with security headers', async () => {
     assert.equal(r.status, 200, p);
   }
   const home = await req('GET', '/');
-  assert.match(home.data, /AMANI &amp; Partners/);
+  assert.match(home.data, /AKOUETE &amp; Partners/);
   assert.match((await req('GET', '/pricing')).data, /Pilot/);
   const pk = await req('GET', '/api/packages');
   assert.ok(pk.data.rows.length >= 3 && pk.data.rows.some((p) => p.billing_type === 'pilot'));
@@ -230,7 +230,7 @@ test('full workflow: inquiry → client + engagement → time → invoice', asyn
   assert.equal(r.status, 409, 'cannot convert twice');
 
   r = await req('GET', `/api/admin/engagements/${engagement_id}`, { cookie });
-  assert.match(r.data.reference, /^AMN-\d{4}-\d{4}$/);
+  assert.match(r.data.reference, /^AP-\d{4}-\d{4}$/);
   assert.equal(r.data.client_id, client_id);
 
   r = await req('PATCH', `/api/admin/engagements/${engagement_id}`, { cookie, body: { hourly_rate_cents: 20000 } });

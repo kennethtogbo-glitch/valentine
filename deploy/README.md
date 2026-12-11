@@ -1,4 +1,4 @@
-# Deployment guide: AMANI & Partners website and back office
+# Deployment guide: AKOUETE & Partners website and back office
 
 This pack puts the website and back office online on one small server, about USD 5–10 a month. HTTPS certificates are automatic.
 
@@ -7,7 +7,7 @@ This pack puts the website and back office online on one small server, about USD
 | `CHECKLIST.md` | Everything to put in place before and after launch: business, technical and marketing |
 | `setup-server.sh` | Prepares a fresh Ubuntu server: Docker, firewall, security updates, daily backups |
 | `docker-compose.yml` | Runs the app and Caddy, which handles HTTPS |
-| `Caddyfile` | Your domain name. Edit it if your domain isn't amanipartners.com |
+| `Caddyfile` | Your domain name. Edit it if your domain isn't www.akouetepartners.com |
 | `env.production.example` | Template for your secrets and settings. Copy it to `.env` |
 | `backup.sh` | Database backup. Runs every night and keeps 30 days |
 | `update.sh` | Installs a new version: backup, rebuild, restart, health check |
@@ -16,15 +16,15 @@ This pack puts the website and back office online on one small server, about USD
 
 1. **Create a server:** a VPS running **Ubuntu 24.04** with 1–2 GB of RAM, for example Hetzner, DigitalOcean or Contabo. Add your SSH key when you create it.
 2. **Point the domain at it:** at your domain registrar, add two DNS **A records** with the server's IP address:
-   - `amanipartners.com`
-   - `www.amanipartners.com`
+   - `akouetepartners.com`
+   - `www.akouetepartners.com`
 
 ## 2. Prepare the server (once)
 
 From your computer, upload the pack:
 
 ```bash
-scp amani-partners-deploy-pack.zip root@YOUR_SERVER_IP:/root/
+scp akouete-partners-deploy-pack.zip root@YOUR_SERVER_IP:/root/
 ```
 
 Then on the server:
@@ -32,16 +32,16 @@ Then on the server:
 ```bash
 ssh root@YOUR_SERVER_IP
 apt-get update && apt-get install -y unzip
-unzip /root/amani-partners-deploy-pack.zip -d /opt && mv /opt/amani-partners /opt/amani
-sudo bash /opt/amani/deploy/setup-server.sh
+unzip /root/akouete-partners-deploy-pack.zip -d /opt && mv /opt/akouete-partners /opt/akouete
+sudo bash /opt/akouete/deploy/setup-server.sh
 ```
 
-(Once the code is on GitHub, you can use `git clone` into `/opt/amani` instead, and `update.sh` will pull new versions.)
+(Once the code is on GitHub, you can use `git clone` into `/opt/akouete` instead, and `update.sh` will pull new versions.)
 
 ## 3. Configure
 
 ```bash
-cd /opt/amani/deploy
+cd /opt/akouete/deploy
 cp env.production.example .env
 openssl rand -hex 24          # copy the output into LEADS_API_KEY
 nano .env                     # fill in ADMIN_PASSWORD, SMTP_PASS, HUBSPOT_TOKEN, LEADS_API_KEY
@@ -52,31 +52,31 @@ nano Caddyfile                # only if your domain is different
 
 ```bash
 docker compose up -d --build
-docker compose logs -f app    # wait for "running at https://amanipartners.com", then Ctrl+C
+docker compose logs -f app    # wait for "running at https://www.akouetepartners.com", then Ctrl+C
 ```
 
-1. Open https://amanipartners.com. The certificate can take a minute to arrive on the first visit.
-2. Sign in at https://amanipartners.com/admin/ with `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+1. Open https://www.akouetepartners.com. The certificate can take a minute to arrive on the first visit.
+2. Sign in at https://www.akouetepartners.com/admin/ with `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
 3. Change the password straight away under **My account**.
 4. Open **Site settings → Connections**. Every line should say **Connected**.
 
 ## Everyday operations
 
-| Task | Command (in `/opt/amani/deploy`) |
+| Task | Command (in `/opt/akouete/deploy`) |
 |---|---|
 | See logs | `docker compose logs -f app` |
 | Restart | `docker compose restart app` |
 | Install a new version | `bash update.sh` |
-| Back up now | `bash backup.sh` (files go to `/var/backups/amani`) |
-| Add an admin from the command line | `docker compose exec app node src/cli/create-admin.js "Name" email@amanipartners.com 'long-password' admin` |
+| Back up now | `bash backup.sh` (files go to `/var/backups/akouete`) |
+| Add an admin from the command line | `docker compose exec app node src/cli/create-admin.js "Name" email@akouetepartners.com 'long-password' admin` |
 
 ### Restore a backup
 
 ```bash
-cd /opt/amani/deploy
-gunzip -k /var/backups/amani/amani-2027-01-15_0230.db.gz
+cd /opt/akouete/deploy
+gunzip -k /var/backups/akouete/akouete-2027-01-15_0230.db.gz
 docker compose stop app
-docker compose cp /var/backups/amani/amani-2027-01-15_0230.db app:/app/data/amani.db
+docker compose cp /var/backups/akouete/akouete-2027-01-15_0230.db app:/app/data/akouete.db
 docker compose start app
 ```
 
@@ -87,7 +87,7 @@ Test a restore once before launch, so you know it works.
 Your automation tool (Make, Zapier or n8n) sends each new lead to:
 
 ```
-POST https://amanipartners.com/api/leads
+POST https://www.akouetepartners.com/api/leads
 Authorization: Bearer <LEADS_API_KEY>
 Content-Type: application/json
 
@@ -108,7 +108,7 @@ Content-Type: application/json
 **Test it from the server:**
 
 ```bash
-curl -X POST https://amanipartners.com/api/leads \
+curl -X POST https://www.akouetepartners.com/api/leads \
   -H "Authorization: Bearer $(grep LEADS_API_KEY .env | cut -d= -f2)" \
   -H "Content-Type: application/json" \
   -d '{"full_name":"Test Lead","email":"test@example.com","source":"facebook","lead_id":"test-1"}'

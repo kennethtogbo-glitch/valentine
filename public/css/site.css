@@ -1,4 +1,4 @@
-/* AMANI & Partners — public site.
+/* AKOUETE & Partners — public site.
    Style: corporate group site — full-bleed dark heroes, bold Lato headings, italic label tags,
    thin brass rules, square brass buttons, mosaic tiles on light grey. Brand: indigo + brass. */
 @font-face { font-family: "Lato"; font-style: normal; font-weight: 300; font-display: swap; src: url(/fonts/lato-latin-300-normal.woff2) format("woff2"); }
@@ -79,18 +79,19 @@ p { margin: 0 0 1em; }
 .more::after { content: "→"; }
 
 /* Mark */
-.mark path, .brand-mark path, .footer-mark path { fill: none; stroke-width: 9; }
-.brand-mark .o { stroke: #fff; }
-.brand-mark .i, .footer-mark .i { stroke: var(--brass); }
-.footer-mark .o { stroke: var(--on-band); }
+.brand-mark text, .footer-mark text { font: 700 40px var(--sans); letter-spacing: 1px; }
+.brand-mark .f, .footer-mark .f { fill: none; stroke: var(--brass); stroke-width: 3; }
+.brand-mark .o { fill: #fff; }
+.brand-mark .i, .footer-mark .i { fill: var(--brass); }
+.footer-mark .o { fill: var(--on-band); }
 
 /* Header: transparent over the dark hero, solid once scrolled */
 .site-header { position: fixed; top: 0; left: 0; right: 0; z-index: 50; color: #fff; background: linear-gradient(rgba(8,12,26,.55), rgba(8,12,26,0)); transition: background .25s, color .25s, box-shadow .25s; }
 .site-header.scrolled { background: var(--bg); color: var(--text); box-shadow: 0 1px 0 var(--line), 0 8px 24px -16px rgba(0,0,0,.25); }
-.site-header.scrolled .brand-mark .o { stroke: var(--mark); }
+.site-header.scrolled .brand-mark .o { fill: var(--mark); }
 .header-inner { display: flex; align-items: center; justify-content: space-between; height: 80px; gap: 24px; }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-.brand-mark { width: 38px; height: 38px; }
+.brand-mark { width: 66px; height: 35px; flex: none; }
 .word { display: flex; flex-direction: column; line-height: 1; }
 .word b { font-weight: 700; font-size: 22px; letter-spacing: .16em; }
 .word span { font-size: 12px; letter-spacing: .1em; opacity: .8; margin-top: 4px; }
@@ -113,7 +114,7 @@ p { margin: 0 0 1em; }
 @media (max-width: 1020px) {
   .nav-toggle { display: block; }
   .site-header:has(.site-nav.open) { background: var(--navy); color: #fff; }
-  .site-header:has(.site-nav.open) .brand-mark .o { stroke: #fff; }
+  .site-header:has(.site-nav.open) .brand-mark .o { fill: #fff; }
   .site-nav { position: absolute; top: 80px; left: 0; right: 0; background: var(--navy); color: #fff;
     flex-direction: column; align-items: stretch; padding: 12px 24px 24px; gap: 16px; display: none; }
   .site-nav.open { display: flex; }
@@ -330,8 +331,8 @@ textarea { resize: vertical; min-height: 130px; }
 .site-footer a { color: #EDEEF2; }
 .site-footer h2 { font: 400 13px/1 var(--sans); color: var(--brass); margin-bottom: 16px; letter-spacing: .08em; text-transform: uppercase; }
 .site-footer address { font-style: normal; margin-bottom: 1em; }
-.footer-brand { font: 700 22px/1.2 var(--sans); letter-spacing: .04em; color: #EDEEF2; display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
-.footer-mark { width: 28px; height: 28px; }
+.footer-brand { font: 700 18px/1.2 var(--sans); letter-spacing: .03em; white-space: nowrap; color: #EDEEF2; display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.footer-mark { width: 52px; height: 28px; flex: none; }
 .footer-tag { font: italic 400 17px/1.4 var(--sans); color: #C3CAE0; }
 .footer-small { font-size: 15px; }
 .footer-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1.4fr; gap: 32px; padding-bottom: 48px; }

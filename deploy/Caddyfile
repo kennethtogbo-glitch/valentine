@@ -1,10 +1,11 @@
-# Caddy gets and renews the HTTPS certificate by itself once DNS points at this server.
+# Caddy gets and renews the HTTPS certificates by itself once DNS points at this server.
+# The site lives at www.akouetepartners.com; the bare domain redirects to it.
 # Replace the domain if yours is different.
-amanipartners.com {
+www.akouetepartners.com {
 	encode zstd gzip
 	reverse_proxy app:3000
 }
 
-www.amanipartners.com {
-	redir https://amanipartners.com{uri} permanent
+akouetepartners.com {
+	redir https://www.akouetepartners.com{uri} permanent
 }

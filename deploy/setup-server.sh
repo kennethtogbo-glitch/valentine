@@ -27,10 +27,10 @@ echo "==> Automatic security updates"
 dpkg-reconfigure -f noninteractive unattended-upgrades
 
 echo "==> Daily database backup at 02:30"
-APP_DIR="${APP_DIR:-/opt/amani}"
-mkdir -p /var/backups/amani
-cat > /etc/cron.d/amani-backup <<CRON
-30 2 * * * root bash ${APP_DIR}/deploy/backup.sh >> /var/log/amani-backup.log 2>&1
+APP_DIR="${APP_DIR:-/opt/akouete}"
+mkdir -p /var/backups/akouete
+cat > /etc/cron.d/akouete-backup <<CRON
+30 2 * * * root bash ${APP_DIR}/deploy/backup.sh >> /var/log/akouete-backup.log 2>&1
 CRON
 
 echo

@@ -3,10 +3,10 @@
 const config = require('./config');
 const { escapeHtml: e, markdown, formatDate } = require('./util');
 
-/* The AMANI mark: two converging chevrons forming an A. */
+/* The A&P monogram: "A" and "P" in the text colour, the ampersand in brass, inside a thin frame. */
 function mark(cls = 'mark', label) {
-  return `<svg class="${cls}" viewBox="0 0 100 100" ${label ? `role="img" aria-label="${e(label)}"` : 'aria-hidden="true"'}>
-    <path class="o" pathLength="1" d="M12 90 L50 10 L88 90"/><path class="i" pathLength="1" d="M33 90 L50 54 L67 90"/></svg>`;
+  return `<svg class="${cls}" viewBox="0 0 120 64" ${label ? `role="img" aria-label="${e(label)}"` : 'aria-hidden="true"'}>
+    <rect class="f" x="2" y="2" width="116" height="60"/><text class="o" x="60" y="45" text-anchor="middle">A<tspan class="i">&amp;</tspan>P</text></svg>`;
 }
 
 function initials(name) {
@@ -70,7 +70,7 @@ function layout(s, { title, description, path = '/', body, ogType = 'website' })
   <div class="wrap header-inner">
     <a class="brand" href="/" aria-label="${e(s.firm_name)}, home">
       ${mark('brand-mark')}
-      <span class="word"><b>AMANI</b><span>&amp; Partners</span></span>
+      <span class="word"><b>AKOUETE</b><span>&amp; Partners</span></span>
     </a>
     <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav"><span class="sr-only">Menu</span><span aria-hidden="true"></span></button>
     <nav id="site-nav" class="site-nav" aria-label="Main">

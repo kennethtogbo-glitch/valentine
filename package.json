@@ -1,8 +1,8 @@
 {
-  "name": "amani-partners",
+  "name": "akouete-partners",
   "version": "1.0.0",
   "private": true,
-  "description": "Amani & Partners — public website and back-office operations platform",
+  "description": "Akouete & Partners — public website and back-office operations platform",
   "main": "src/server.js",
   "type": "commonjs",
   "engines": {
