@@ -47,6 +47,10 @@ def load_words(js):
         if lw == "need" and i > 0 and ws[i - 1][0].lower().startswith(("supporters", "exporter")): w[0] = "needs"
         if lw == "d" and i + 1 < len(ws) and ws[i + 1][0].startswith("'Ivoire"):
             w[0] = "d'Ivoire"; w[2] = ws[i + 1][2]; ws[i + 1][0] = ""
+        if lw == "letting": w[0] = w[0].replace("letting", "lading")
+        if lw == "pre" and i + 1 < len(ws) and ws[i + 1][0].startswith("-"):
+            w[0] = "pre" + ws[i + 1][0]; w[2] = ws[i + 1][2]; ws[i + 1][0] = ""
+        if lw == "advance" and i + 1 < len(ws) and ws[i + 1][0] == "a": w[0] = "advances"; ws[i + 1][0] = ""
     return [w for w in ws if w[0]]
 def keep_ranges(ws, end_src):
     kp = [[max(0, ws[0][1] - 0.12), None]]
@@ -62,6 +66,16 @@ for pi, p in enumerate(CFG["parts"]):
     ws = load_words(p["json"])
     ws = [w for w in ws if not any(a <= w[1] < b for a, b in p.get("drop", []))]
     end_src = min(ws[-1][2] + 0.35, p.get("end", 1e9)); kp = keep_ranges(ws, end_src)
+    if p.get("sil"):                     # tighten: cut detected silences inside kept ranges, leaving 0.17 s each side
+        for a, b in [tuple(map(float, l.split())) for l in open(p["sil"]) if l.strip()]:
+            if b - a < 0.5: continue
+            a, b = a + 0.17, b - 0.17; nk = []
+            for s_, e_ in kp:
+                if b <= s_ or a >= e_: nk.append([s_, e_]); continue
+                if a - s_ > 0.25: nk.append([s_, a])
+                if e_ - b > 0.25: nk.append([b, e_])
+            kp = nk
+    kp = [[s_, s_ + max(1, round((e_ - s_) * FPS)) / FPS] for s_, e_ in kp]   # whole frames: no A/V drift on concat
     def s2o(t, kp=kp):
         o = 0.0
         for s_, e_ in kp:
@@ -83,22 +97,32 @@ for pi, p in enumerate(CFG["parts"]):
         AROLL.append(cp_); CHAPTERS.append((off, CH_D)); off += CH_D
     PART_START.append(off)
     pre = (TM + ",") if p.get("hlg") else ""
-    fcp = []
-    for k, (s_, e_) in enumerate(kp):
-        z = 1.0 if k % 2 == 0 else 1.06   # alternate punch-in on every cut: hides jump cuts
-        fcp.append(f"[0:v]trim=start={s_:.3f}:end={e_:.3f},setpts=PTS-STARTPTS,{pre}{crop_at(p['crop'], z)},scale={W}:{H}:flags=lanczos,"
-                   f"unsharp=5:5:0.5,{GRADE},fps={FPS},format=yuv420p,setsar=1[v{k}]")
-        fcp.append(f"[0:a]atrim=start={s_:.3f}:end={e_:.3f},asetpts=PTS-STARTPTS,aformat=sample_rates={SR}:channel_layouts=stereo,"
-                   f"afade=t=in:d=0.012,afade=t=out:st={max(0, e_ - s_ - 0.02):.3f}:d=0.02[a{k}]")
-    fcp.append("".join(f"[v{k}][a{k}]" for k in range(len(kp))) + f"concat=n={len(kp)}:v=1:a=1[pv][pa0]")
-    fcp.append(f"[pa0]{VOICE},aresample={SR}[pa]")
-    open(os.path.join(OUT, f"part{pi}.txt"), "w").write(";\n".join(fcp))
-    pp = os.path.join(OUT, f"part{pi}.mov")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", p["src"], "-filter_complex_script", os.path.join(OUT, f"part{pi}.txt"),
-                    "-map", "[pv]", "-map", "[pa]", "-c:v", "libx264", "-crf", "14", "-preset", "medium", "-c:a", "pcm_s16le", pp], check=True)
+    segs = []; pp = os.path.join(OUT, f"part{pi}.mov")
+    reuse = os.environ.get("REUSE") == "1" and os.path.exists(pp)
+    for k, (s_, e_) in enumerate([] if reuse else kp):    # one ffmpeg per cut: keeps memory low on long parts
+        # slow zoom on the talking shot, alternating direction on every cut (also hides jump cuts):
+        # even segments push in from 1.00, odd segments pull out from 1.08
+        dur = e_ - s_; dz = min(0.05, 0.012 * dur)
+        z0, z1 = (1.0, 1.0 + dz) if k % 2 == 0 else (1.08, 1.08 - dz)
+        zx = f"({z0:.4f}+({z1 - z0:.4f})*min(t/{dur:.3f},1))"
+        vf = (f"{pre}{crop_at(p['crop'], 1.0)},scale={W}:{H}:flags=lanczos,"
+              f"scale=w='trunc({W}*{zx}/2)*2':h='trunc({H}*{zx}/2)*2':eval=frame:flags=bicubic,"
+              f"crop={W}:{H}:'(iw-{W})/2':'(ih-{H})*0.3',"
+              f"unsharp=5:5:0.5,{GRADE},fps={FPS},format=yuv420p,setsar=1")
+        af = (f"aformat=sample_rates={SR}:channel_layouts=stereo,"
+              f"afade=t=in:d=0.012,afade=t=out:st={max(0, dur - 0.02):.3f}:d=0.02")
+        sp = os.path.join(OUT, f"p{pi}_seg{k:03d}.mov"); segs.append(sp)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{s_:.3f}", "-i", p["src"], "-t", f"{dur:.4f}", "-vf", vf, "-af", af,
+                        "-frames:v", str(round(dur * FPS)), "-c:v", "libx264", "-crf", "14", "-preset", "medium", "-threads", "4",
+                        "-c:a", "pcm_s16le", sp], check=True)
+    if not reuse:
+     lst = os.path.join(OUT, f"part{pi}_list.txt"); open(lst, "w").write("".join(f"file '{x}'\n" for x in segs))
+     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c:v", "copy",
+                    "-af", f"{VOICE},aresample={SR}", "-c:a", "pcm_s16le", pp], check=True)
+     for x in segs: os.remove(x)
     AROLL.append(pp)
     for w in ws: words.append([w[0], off + s2o(w[1]), off + s2o(w[2])])
-    off += s2o(end_src)
+    off += sum(e_ - s_ for s_, e_ in kp)
 DUR = off
 RAW = os.path.join(OUT, "aroll.mov")
 fca = "".join(f"[{k}:v][{k}:a]" for k in range(len(AROLL))) + f"concat=n={len(AROLL)}:v=1:a=1[v][a]"
@@ -268,6 +292,10 @@ def P2G(fn):
 P2END = DUR
 def nxt(*cands):            # first word time after t among candidates, else P2END
     return min([c for c in cands if c is not None] + [P2END])
+def aft(w, t):              # first Part 2 occurrence of w at or after time t
+    for x in words:
+        if P2 is not None and x[1] >= max(P2, t) and x[0].lower().strip(",.?!\"") == w.lower(): return x[1]
+    return None
 def tryat(w, n=1):
     try: return at2(w, n)
     except KeyError: return None
@@ -285,7 +313,7 @@ def g_tf():
     t = at2("finance"); add(t, nxt(tryat("job"), tryat("its")) , giant("TRADE FINANCE", "p2_tf", WHITE))
 def g_risk():
     t = at2("risk"); im = canvas(); d = ImageDraw.Draw(im)
-    pill(im, 260, 200, 560, 100, "Risk  →  off your back", "tick"); add(t, nxt(tryat("first")), save(im, "p2_risk"))
+    pill(im, 260, 200, 560, 100, "Risk: off your back", "tick"); add(t, nxt(tryat("first")), save(im, "p2_risk"))
 def g_lc():
     t0 = at2("letter"); t1 = nxt(tryat("second"))
     im = canvas(); d = ImageDraw.Draw(im); d.rounded_rectangle((70, 130, 1010, 480), radius=26, fill=(255, 255, 255, 245))
@@ -296,19 +324,19 @@ def g_lc():
     d.rounded_rectangle((680, 330, 970, 430), radius=18, fill=WHITE, outline=INK, width=4); d.text((722, 356), "Exporter", font=INTER(40), fill=INK)
     add(t0, t1 - 0.05, save(im, "p2_lc"))
 def g_pre():
-    t0 = at2("pre"); t1 = nxt(tryat("now"), tryat("tips"))
+    t0 = tryat("pre-shipment") or at2("pre"); t1 = nxt(aft("now", t0), aft("tips", t0))
     im = canvas(); d = ImageDraw.Draw(im); d.text((90, 140), "TOOL 2", font=INTERB(30), fill=CREAM)
     d.text((90, 175), "PRE-SHIPMENT FINANCE", font=ANTON(84), fill=WHITE); add(t0 - 0.1, t1 - 0.05, save(im, "p2_pre"))
-    im = canvas(); d = ImageDraw.Draw(im); d.text((90, 300), "$ cash today  →", font=INTER(50), fill=GOLD)
+    im = canvas(); d = ImageDraw.Draw(im); d.text((90, 300), "$ cash today", font=INTER(50), fill=GOLD)
     add(at2("cash") if tryat("cash") else t0 + 2, t1 - 0.05, save(im, "p2_pre_cash"))
     for k, (w, x) in enumerate([("farmers", 480), ("trucks", 700), ("port", 880)]):
-        tw_ = tryat(w)
-        if tw_ is None: continue
+        tw_ = aft(w, t0)
+        if tw_ is None or tw_ >= t1: continue
         im = canvas(); d = ImageDraw.Draw(im); f_ = INTER(40); lab = w.capitalize(); L = text_w(d, lab, f_)
         d.rounded_rectangle((x - 10, 380, x + L + 34, 450), radius=35, fill=WHITE); d.text((x + 12, 390), lab, font=f_, fill=INK)
         add(tw_, t1 - 0.05, save(im, f"p2_chip_{w}"))
 def g_tips():
-    t0 = at2("tips"); t_one = tryat("one"); t1 = t_one or t0 + 4
+    t0 = at2("tips"); t_one = aft("question", t0) or aft("one", t0); t1 = t_one or t0 + 4
     im = canvas(); d = ImageDraw.Draw(im); d.rectangle((0, 150, W, 450), fill=RED)
     s1 = "TIPS OF THE DAY"; d.text(((W - text_w(d, s1, ANTON(120))) // 2, 165), s1, font=ANTON(120), fill=WHITE)
     s2 = "ASK YOUR BANK"; d.text(((W - text_w(d, s2, ANTON(84))) // 2, 315), s2, font=ANTON(84), fill=INK)
@@ -325,22 +353,22 @@ def qcard(num, q, sub, name, t0, t1, t_sub):
     if t_sub is not None:
         im = canvas(); d = ImageDraw.Draw(im); d.text((215, 400), sub, font=CAV(46), fill=RED); add(t_sub, t1, save(im, name + "_sub"))
 def g_q1():
-    t0 = at2("one"); t1 = nxt(tryat("two")) - 0.05
-    qcard("1", ["\"Can you CONFIRM my", "buyer's letter of credit?\""], "→ your bank pays you, even if theirs doesn't", "p2_q1", t0, t1, tryat("confirms"))
+    tq = aft("question", at2("tips")); t0 = tq if tq else at2("one"); t1 = nxt(aft("question", t0 + 0.5)) - 0.05
+    qcard("1", ["\"Can you CONFIRM my", "buyer's letter of credit?\""], "= your bank pays you, even if theirs doesn't", "p2_q1", t0, t1, aft("confirms", t0))
 def g_q2():
-    t0 = at2("two"); t1 = nxt(tryat("more"), tryat("thing")) - 0.05
-    qcard("2", ["\"Can you finance my production", "against a CONFIRMED ORDER?\""], "= pre-shipment finance", "p2_q2", t0, t1, tryat("that"))
+    t0 = aft("question", aft("question", at2("tips")) + 0.5) or at2("two"); t1 = nxt(aft("more", t0), aft("thing", t0)) - 0.05
+    qcard("2", ["\"Can you finance my production", "against a CONFIRMED ORDER?\""], "= pre-shipment finance", "p2_q2", t0, t1, aft("that", t0))
 def g_docs():
-    t0 = at2("documents"); t1 = nxt(tryat("let's"), tryat("back")) - 0.1
+    t0 = tryat("documentation") or at2("documents"); t1 = nxt(tryat("let's"), tryat("back")) - 0.1
     for k, (lab, w) in enumerate([("Invoice", "invoice"), ("Bill of lading", "bill"), ("Certificate of origin", None)]):
         im = canvas(); pill(im, 250, 190 + k * 100, 580, 86, lab, "tick", size=40)
-        add((tryat(w) if w else None) or t0 + 0.3 * k, t1, save(im, f"p2_doc{k}"))
-    tm = tryat("mistake")
+        add(t0 + 0.35 * k, t1, save(im, f"p2_doc{k}"))
+    tm = aft("mistake", t0)
     if tm:
         im = canvas(); d = ImageDraw.Draw(im); d.text((250, 500), "one mistake = payment delayed", font=CAV(52), fill=(255, 120, 100))
         add(tm, t1, save(im, "p2_doc_warn"))
 def g_route2():
-    t0 = at2("back") if tryat("back") else at2("cashew"); t_moves = at2("moves"); t1 = t_moves - 0.05
+    t0 = at2("back") if tryat("back") else at2("cashew"); t_moves = aft("moved", t0) or aft("moves", t0); t1 = t_moves - 0.05
     im = canvas(); d = ImageDraw.Draw(im); d.rounded_rectangle((90, 130, 990, 360), radius=26, fill=(255, 255, 255, 245))
     d.text((130, 150), "EXPORTER", font=INTERB(30), fill=(120, 120, 120)); d.text((130, 190), "Côte d'Ivoire", font=INTER(58), fill=INK)
     d.text((640, 150), "BUYER", font=INTERB(30), fill=(120, 120, 120)); d.text((640, 190), "Egypt", font=INTER(58), fill=INK)
@@ -348,14 +376,14 @@ def g_route2():
     d.text((130, 275), "cashew", font=CAV(60), fill=RED)
     add(t0, t1, save(im, "p2_route"))
     for k, (lab, w) in enumerate([("LC opened", "opens"), ("Pre-shipment finance", "gives"), ("Paid", "paid"), ("90 days for the buyer", "ninety")]):
-        tw_ = tryat(w) or (tryat("90") if w == "ninety" else None)
+        tw_ = aft(w, t0) or (aft("90", t0) if w == "ninety" else None)
         if tw_ is None: continue
         im = canvas(); d = ImageDraw.Draw(im); x = 110 + (k % 2) * 450; y = 380 + (k // 2) * 80
         d.rounded_rectangle((x, y, x + 430, y + 66), radius=33, fill=GREEN); d.text((x + 24, y + 10), "✓ " if False else "", font=INTER(36), fill=WHITE)
         d.text((x + 24, y + 12), lab, font=INTER(36), fill=WHITE); add(tw_, t1, save(im, f"p2_route_{k}"))
     im = canvas(); d = ImageDraw.Draw(im); f_ = ANTON(170); s_ = "THE DEAL MOVES"; tw_ = text_w(d, s_, f_)
     if tw_ > W - 80: f_ = ANTON(int(170 * (W - 80) / tw_)); tw_ = text_w(d, s_, f_)
-    d.text(((W - tw_) // 2, 180), s_, font=f_, fill=(60, 200, 110)); add(t_moves - 0.2, nxt(tryat("but", 1) if False else None, tryat("problem")) - 0.2, save(im, "p2_moves"))
+    d.text(((W - tw_) // 2, 180), s_, font=f_, fill=(60, 200, 110)); add(t_moves + 0.1, nxt(tryat("but", 1) if False else None, tryat("problem")) - 0.2, save(im, "p2_moves"))
 def g_gap():
     t0 = at2("problem"); t1 = nxt(tryat("remember")) - 0.05
     im = canvas(); d = ImageDraw.Draw(im); d.rectangle((90, 130, 90 + text_w(d, "THE REAL GAP", ANTON(80)) + 40, 240), fill=RED)
