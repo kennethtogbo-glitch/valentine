@@ -160,7 +160,7 @@ module.exports = [
       ['h1', 'Page names and handles'],
       ['p', 'Use the **same name and handle everywhere**, so clients find you on every platform: name **Akouete & Partners**, handle **@akouetepartners**. Check each one is free before creating the page; if one is taken, use the first backup on **every** platform.'],
       ['table', { cols: [0.16, 0.28, 0.32, 0.24], header: ['Platform', 'Page name', 'Handle and link', 'Backups (in order)'], rows: [
-        ['LinkedIn', 'Akouete & Partners', 'linkedin.com/company/akouetepartners', 'akouete-partners · akouetepartners-tg'],
+        ['LinkedIn', 'Akouete & Partners', 'linkedin.com/company/akouete-partners', 'akouete-partners · akouetepartners-tg'],
         ['Facebook', 'Akouete & Partners', '@akouetepartners · facebook.com/akouetepartners', '@akouete.partners · @akouetepartners.tg'],
         ['Instagram', 'Akouete & Partners · IA & automatisation', '@akouetepartners · instagram.com/akouetepartners', '@akouete.partners · @akouetepartners_tg'],
         ['TikTok', 'Akouete & Partners', '@akouetepartners · tiktok.com/@akouetepartners', '@akouete.partners · @akouetepartners_tg']] }],
