@@ -18,25 +18,28 @@ Work through the sections in order. Items marked ★ block the launch; the rest 
 ## 2. Domain and email
 
 - [ ] ★ Buy the domain akouetepartners.com (available in December 2026). Optionally also buy akouete.partners and point it at the main site
-- [ ] ★ Set up Google Workspace on that domain. Create `hello@`, plus one mailbox per person
+- [ ] ★ Set up Google Workspace on that domain. Create `clients@`, plus one mailbox per person
 - [ ] ★ Add the email security records in DNS. Google Workspace shows the exact values:
   - SPF
   - DKIM (switch it on in the Google Admin console)
   - DMARC
-- [ ] ★ Create an app password for `hello@`. The website uses it to send emails (SMTP_PASS)
+- [ ] ★ Create an app password for `clients@`. The back office uses it to send emails (SMTP_PASS), once it runs
 - [ ] **Cold outreach domain:** buy a second domain for cold emails (for example akouete-partners.com), with its own mailboxes. This protects the main domain's reputation if emails are marked as spam
 - [ ] Warm up the outreach mailboxes for 2–3 weeks before sending volume. Keep each mailbox to about 30–50 emails a day
 
-## 3. Server and website
+## 3. Website (Wix) and back office
 
-- [ ] ★ Rent a small VPS: Ubuntu 24.04, 1–2 GB of RAM, about USD 5–10 a month
-- [ ] ★ Point DNS at it: an A record for `@` and for `www`, both set to the server's IP
-- [ ] ★ Run `setup-server.sh`, fill in `.env`, then run `docker compose up -d --build` (see README.md)
-- [ ] ★ Open https://www.akouetepartners.com and check the padlock shows. Also check that akouetepartners.com (without www) redirects to it
-- [ ] ★ Sign in at `/admin/` and change the admin password. Add your team under **Users**
-- [ ] ★ Run a backup (`bash backup.sh`) and test a restore once
-- [ ] Set up an uptime monitor (UptimeRobot's free plan) on `https://www.akouetepartners.com/api/health`
-- [ ] Turn on two-step verification on Google, HubSpot, Meta, LinkedIn, the bank and the server host
+- [x] ★ Website live on Wix at https://www.akouetepartners.com with the padlock; akouetepartners.com (without www) redirects to it. **Done**
+- [ ] ★ In Wix, turn on auto-renew for the domain akouetepartners.com and for the Core plan, so neither the address nor the site lapses
+- [ ] ★ Turn on two-step verification on Wix, Google, HubSpot, Meta, LinkedIn and the bank
+- [ ] Set up an uptime monitor (UptimeRobot's free plan) on `https://www.akouetepartners.com`
+- [ ] Later, for the back office (CRM, invoices, outreach list) at app.akouetepartners.com:
+  - rent a small VPS (Ubuntu 24.04, 1–2 GB RAM, about USD 5–10 a month);
+  - in Wix DNS, add an A record for `app` pointing to the server's IP (leave `@` and `www` on Wix);
+  - run `setup-server.sh`, fill in `.env`, then `docker compose up -d --build` (see README.md);
+  - sign in at `/admin/`, change the admin password, add your team under **Users**;
+  - run a backup (`bash backup.sh`) and test a restore once;
+  - ask Claude to switch the website forms from email to the back office
 
 ## 4. Website content (back office → Site settings, Packages, Services)
 
@@ -99,7 +102,7 @@ Work through the sections in order. Items marked ★ block the launch; the rest 
 ## 9. Go-live tests (on the live site)
 
 - [ ] Home, Services, Pricing, How we work, Contact and Book all load on a phone and a laptop
-- [ ] Contact form: you receive the alert, and the visitor gets the confirmation email
+- [ ] Contact, booking and newsletter forms open a pre-filled email to clients@akouetepartners.com, and it arrives when sent
 - [ ] A booking through Cal.com appears in your calendar
 - [ ] A test social lead arrives (see section 6)
 - [ ] Newsletter sign-up, then unsubscribe from the link in the email

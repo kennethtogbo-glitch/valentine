@@ -147,11 +147,14 @@ test('prices can be hidden from the website', async () => {
   assert.equal(integ.data.leads_webhook.configured, true);
 });
 
-test('pricing shows US dollars only; conversion and invoices use the chosen currency', async () => {
+test('pricing shows USD first, then EUR, FCFA, naira and cedis; conversion and invoices use the chosen currency', async () => {
   const page = (await req('GET', '/pricing')).data;
-  assert.doesNotMatch(page, /class="cur-switch"/, 'no currency switch with one currency');
-  assert.match(page, /<span class="amt" data-cur="USD"><span class="n">USD\u00a01,500<\/span><\/span>/);
-  assert.doesNotMatch(page, /FCFA|₦|GH₵|€/);
+  assert.match(page, /class="cur-switch"/);
+  const order = [...page.match(/<div class="cur-switch"[\s\S]*?<\/div>/)[0].matchAll(/data-cur="([A-Z]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(order, ['USD', 'EUR', 'XOF', 'NGN', 'GHS']);
+  assert.match(page, /<span class="amt" data-cur="USD"><span class="n">USD\u00a01,500<\/span><\/span>/, 'USD visible by default');
+  assert.match(page, /<span class="amt" data-cur="XOF" hidden><span class="n">900\u202f000\u00a0FCFA<\/span><\/span>/);
+  assert.match(page, /data-cur="NGN" hidden><small>From<\/small> <span class="n">₦900,000<\/span> <small>\/ month<\/small>/);
 
   const admin = await login('admin@test.io', 'admin-password-1');
   const pilot = db.get().prepare("SELECT id FROM packages WHERE slug = 'pilot'").get();
