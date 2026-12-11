@@ -23,7 +23,7 @@ const noBorders = { top: none, bottom: none, left: none, right: none, insideHori
 const thin = { style: D.BorderStyle.SINGLE, size: 4, color: C.line };
 
 function cell(content, width, o = {}) {
-  const paras = (Array.isArray(content) ? content : [content]).map((c) => (c instanceof D.Paragraph ? c :
+  const paras = (Array.isArray(content) ? content : typeof content === 'string' ? content.split('\n').filter((x) => x !== '') : [content]).map((c) => (c instanceof D.Paragraph ? c :
     P(c, { run: { bold: o.bold, color: o.color, size: o.size }, spacing: { after: 40 } })));
   return new D.TableCell({ children: paras, width: { size: width, type: D.WidthType.DXA },
     shading: o.fill ? { type: D.ShadingType.CLEAR, color: 'auto', fill: o.fill } : undefined,
