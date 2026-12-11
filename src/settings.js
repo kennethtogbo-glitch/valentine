@@ -17,8 +17,8 @@ const DEFAULTS = {
   default_currency: 'USD',
   // yes = show package prices on the website; no = show "Fixed price, quoted after a call" instead.
   show_prices: 'yes',
-  // Currency shown first on the website: XOF (FCFA), NGN, GHS, USD or EUR. Visitors can switch.
-  price_currency: 'XOF',
+  // Currency shown on the website. Only USD is shown for now (see CURRENCIES in views.js).
+  price_currency: 'USD',
   // Printed on every invoice. Replace the blanks with your real details.
   payment_instructions: 'Mobile money: Flooz [+228 __ __ __ __] · Mixx by Yas [+228 __ __ __ __]\nBank transfer (FCFA): [Bank name], account [__________], IBAN [__________], SWIFT [________]\nPlease quote the invoice number as the payment reference.',
   linkedin_url: 'https://www.linkedin.com/company/akouetepartners',

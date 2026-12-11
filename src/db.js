@@ -259,6 +259,8 @@ CREATE TABLE IF NOT EXISTS notes (
 CREATE TABLE IF NOT EXISTS subscribers (
   id INTEGER PRIMARY KEY,
   email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  first_name TEXT,
+  last_name TEXT,
   status TEXT NOT NULL DEFAULT 'subscribed' CHECK (status IN ('subscribed','unsubscribed')),
   unsubscribe_token TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
@@ -305,6 +307,20 @@ CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
 
 let db;
 
+/* Columns added after a database was first created. CREATE TABLE IF NOT EXISTS
+   leaves existing tables alone, so add any missing column here. */
+const ADDED_COLUMNS = [
+  ['subscribers', 'first_name', 'TEXT'],
+  ['subscribers', 'last_name', 'TEXT'],
+];
+
+function migrate(d) {
+  for (const [table, column, type] of ADDED_COLUMNS) {
+    const cols = d.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);
+    if (!cols.includes(column)) d.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+  }
+}
+
 function open(file = config.dbFile) {
   if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true });
   db = new DatabaseSync(file);
@@ -312,6 +328,7 @@ function open(file = config.dbFile) {
   if (file !== ':memory:') db.exec('PRAGMA journal_mode = WAL;');
   db.exec('PRAGMA busy_timeout = 5000;');
   db.exec(SCHEMA);
+  migrate(db);
   return db;
 }
 

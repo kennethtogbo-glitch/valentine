@@ -106,6 +106,10 @@ ${body}
       <h2>Practical AI, by email</h2>
       <p class="footer-small">One short note a month on what is working with AI in African businesses.</p>
       <form class="subscribe-form" data-endpoint="/api/subscribe" novalidate>
+        <div class="sub-names">
+          <label for="sub-first" class="sr-only">First name</label><input id="sub-first" name="first_name" placeholder="First name" required maxlength="60" autocomplete="given-name">
+          <label for="sub-last" class="sr-only">Last name</label><input id="sub-last" name="last_name" placeholder="Last name" required maxlength="60" autocomplete="family-name">
+        </div>
         <label for="sub-email" class="sr-only">Email address</label>
         <div class="inline-field">
           <input id="sub-email" name="email" type="email" placeholder="you@company.com" required autocomplete="email">
@@ -182,14 +186,13 @@ function showPrices(s) {
   return String(s.show_prices || 'yes').toLowerCase() !== 'no';
 }
 
-/* Prices in several currencies. Each package stores round list prices per currency
-   (not live conversions); visitors switch with the currency buttons, FCFA first by default. */
+/* Prices per currency. Each package stores round list prices per currency (not live
+   conversions); with more than one currency below, visitors get a switch. */
+// Prices are shown in US dollars only for now. To bring back local currencies, add rows here
+// (e.g. ['XOF', 'FCFA', (n) => `${n.toLocaleString('fr-FR')}\u00a0FCFA`]): the switch appears
+// automatically once two or more currencies have prices.
 const CURRENCIES = [
-  ['XOF', 'FCFA', (n) => `${n.toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, '\u202f')}\u00a0FCFA`],
-  ['NGN', 'Naira', (n) => `₦${n.toLocaleString('en-US')}`],
-  ['GHS', 'Cedi', (n) => `GH₵${n.toLocaleString('en-US')}`],
   ['USD', 'USD', (n) => `USD\u00a0${n.toLocaleString('en-US')}`],
-  ['EUR', 'Euro', (n) => `€${n.toLocaleString('en-US')}`],
 ];
 
 function packagePrices(p) {
@@ -200,7 +203,7 @@ function packagePrices(p) {
 }
 
 function displayCurrency(s, available) {
-  const want = String(s.price_currency || 'XOF').toUpperCase();
+  const want = String(s.price_currency || 'USD').toUpperCase();
   return available.includes(want) ? want : available[0];
 }
 
@@ -288,11 +291,6 @@ function ctaBand() {
   </div></section>`;
 }
 
-function options(rows, selected, labelKey, empty) {
-  return `<option value="">${e(empty)}</option>` + rows.map((r) =>
-    `<option value="${r.id}"${String(selected) === String(r.id) ? ' selected' : ''}>${e(r[labelKey])}</option>`).join('');
-}
-
 /* ---------------------------------------------------------------- pages */
 
 function home(s, { services, packages, posts }) {
@@ -375,17 +373,17 @@ const FAQ = [
   ['Which AI tools do you use?', 'We choose per job: models from Anthropic (Claude), OpenAI or Google, connected with automation platforms such as Make or n8n. You own the accounts and the workflows we build.'],
   ['What about our data?', 'We sign an NDA and a data processing agreement before we start, use the minimum data needed, and follow the data protection laws of Togo, Ghana and Nigeria.'],
   ['Do you work in French?', 'Yes. We work in French and English, and the assistants we build can answer customers in both.'],
-  ['How do we pay?', 'In FCFA, naira, cedis, US dollars or euros: by mobile money (such as Flooz, Mixx by Yas, MTN MoMo, Orange Money or Wave), bank transfer, or card. Starter and pilots are invoiced 50% at kickoff and 50% on hand-over.'],
+  ['How do we pay?', 'Prices are in US dollars. You can pay by mobile money (such as Flooz, Mixx by Yas, MTN MoMo, Orange Money or Wave), bank transfer, or card. Starter and pilots are invoiced 50% at kickoff and 50% on hand-over.'],
 ];
 
 function pricing(s, packages) {
   return layout(s, {
     title: 'Pricing', path: '/pricing', description: 'Fixed-price AI pilots, builds and monthly support.',
     body: `${showPrices(s)
-    ? pageHero('Pricing', 'Simple, fixed prices', 'Start with the all-in Starter, or test a bigger workflow with a two-week pilot. Prices in FCFA, naira, cedis, US dollars or euros.')
+    ? pageHero('Pricing', 'Simple, fixed prices', 'Start with the all-in Starter, or test a bigger workflow with a two-week pilot. All prices in US dollars.')
     : pageHero('Packages', 'Start small, scale what works', 'Every package has a fixed price, agreed in writing after a 30-minute discovery call. No hourly surprises.')}
 <section class="section"><div class="wrap">${currencySwitch(s, packages)}${packageCards(packages, s) || '<p class="muted">Pricing is being updated. Book a call for a quote.</p>'}
-<p class="muted small center">Prices exclude VAT where it applies. You are invoiced in the currency you choose, and can pay by mobile money, bank transfer or card.</p></div></section>
+<p class="muted small center">Prices are in US dollars and exclude VAT where it applies. You can pay by bank transfer, card or mobile money.</p></div></section>
 <section class="section section-tint"><div class="wrap split">
   <div><p class="eyebrow">Questions</p><h2>Before you ask</h2></div>
   <dl class="faq">${FAQ.map(([q, a]) => `<div><dt>${e(q)}</dt><dd>${e(a)}</dd></div>`).join('')}</dl>
@@ -477,6 +475,18 @@ function about(s) {
   });
 }
 
+function nameFields(prefix) {
+  return `<div class="field"><label for="${prefix}-first">First name *</label><input id="${prefix}-first" name="first_name" required maxlength="60" autocomplete="given-name"></div>
+      <div class="field"><label for="${prefix}-last">Last name *</label><input id="${prefix}-last" name="last_name" required maxlength="60" autocomplete="family-name"></div>`;
+}
+
+/* A required dropdown: the visitor must pick a value; "Not sure yet" is a valid answer. */
+function choiceOptions(list, selected, labelKey) {
+  const sel = Number(selected) || 0;
+  return `<option value="" disabled${sel ? '' : ' selected'}>Choose one</option><option value="unsure">Not sure yet</option>`
+    + list.map((x) => `<option value="${x.id}"${x.id === sel ? ' selected' : ''}>${e(x[labelKey])}</option>`).join('');
+}
+
 function contact(s, services, packages, q) {
   return layout(s, {
     title: 'Contact', path: '/contact',
@@ -484,12 +494,12 @@ function contact(s, services, packages, q) {
 <section class="section"><div class="wrap split-wide">
   <form class="form card" data-endpoint="/api/inquiries" novalidate>
     <div class="grid-2">
-      <div class="field"><label for="c-name">Your name *</label><input id="c-name" name="name" required maxlength="120" autocomplete="name"></div>
+      ${nameFields('c')}
       <div class="field"><label for="c-email">Work email *</label><input id="c-email" name="email" type="email" required autocomplete="email"></div>
-      <div class="field"><label for="c-company">Company</label><input id="c-company" name="company" maxlength="160" autocomplete="organization"></div>
-      <div class="field"><label for="c-phone">Phone / WhatsApp</label><input id="c-phone" name="phone" type="tel" autocomplete="tel"></div>
-      <div class="field"><label for="c-service">What you're interested in</label><select id="c-service" name="service_id">${options(services, q.service, 'title', 'Not sure yet')}</select></div>
-      <div class="field"><label for="c-package">Package</label><select id="c-package" name="package_id">${options(packages, q.package, 'name', 'Not sure yet')}</select></div>
+      <div class="field"><label for="c-company">Company *</label><input id="c-company" name="company" required maxlength="160" autocomplete="organization"></div>
+      <div class="field"><label for="c-phone">Phone / WhatsApp *</label><input id="c-phone" name="phone" type="tel" required maxlength="30" autocomplete="tel"></div>
+      <div class="field"><label for="c-service">What you're interested in *</label><select id="c-service" name="service_id" required>${choiceOptions(services, q.service, 'title')}</select></div>
+      <div class="field"><label for="c-package">Package *</label><select id="c-package" name="package_id" required>${choiceOptions(packages, q.package, 'name')}</select></div>
     </div>
     <div class="field"><label for="c-message">Which process would you like to improve? *</label><textarea id="c-message" name="message" rows="6" required maxlength="5000" placeholder="For example: we answer 200 WhatsApp messages a day by hand, mostly about prices and delivery times."></textarea></div>
     <div class="field checkbox"><input id="c-consent" name="consent" type="checkbox" required><label for="c-consent">I agree to ${e(s.firm_name)} using my details to reply to this message, as described in the <a href="/privacy">privacy notice</a>. *</label></div>
@@ -509,24 +519,24 @@ function contact(s, services, packages, q) {
 function bookingForm(s, services, packages, q) {
   return `<form class="form card" data-endpoint="/api/appointments" data-kind="booking" novalidate>
     <div class="grid-2">
-      <div class="field"><label for="b-name">Your name *</label><input id="b-name" name="name" required maxlength="120" autocomplete="name"></div>
+      ${nameFields('b')}
       <div class="field"><label for="b-email">Work email *</label><input id="b-email" name="email" type="email" required autocomplete="email"></div>
-      <div class="field"><label for="b-company">Company</label><input id="b-company" name="company" maxlength="160" autocomplete="organization"></div>
-      <div class="field"><label for="b-phone">Phone / WhatsApp</label><input id="b-phone" name="phone" type="tel" autocomplete="tel"></div>
-      <div class="field"><label for="b-service">Topic</label><select id="b-service" name="service_id">${options(services, q.service, 'title', 'Not sure yet')}</select></div>
-      <div class="field"><label for="b-package">Package</label><select id="b-package" name="package_id">${options(packages, q.package, 'name', 'Not sure yet')}</select></div>
+      <div class="field"><label for="b-company">Company *</label><input id="b-company" name="company" required maxlength="160" autocomplete="organization"></div>
+      <div class="field"><label for="b-phone">Phone / WhatsApp *</label><input id="b-phone" name="phone" type="tel" required maxlength="30" autocomplete="tel"></div>
+      <div class="field"><label for="b-service">Topic *</label><select id="b-service" name="service_id" required>${choiceOptions(services, q.service, 'title')}</select></div>
+      <div class="field"><label for="b-package">Package *</label><select id="b-package" name="package_id" required>${choiceOptions(packages, q.package, 'name')}</select></div>
       <div class="field"><label for="b-date">Preferred date *</label><input id="b-date" name="date" type="date" required></div>
       <div class="field"><label for="b-time">Preferred time *</label><select id="b-time" name="time" required>
         ${['09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00'].map((t) => `<option>${t}</option>`).join('')}
       </select><p class="hint">In your local time zone.</p></div>
     </div>
-    <fieldset class="field"><legend>Format</legend>
+    <fieldset class="field"><legend>Format *</legend>
       <div class="radio-row">
-        <label><input type="radio" name="mode" value="video" checked> Video call</label>
+        <label><input type="radio" name="mode" value="video" checked required> Video call</label>
         <label><input type="radio" name="mode" value="phone"> Phone / WhatsApp</label>
-        <label><input type="radio" name="mode" value="in_person"> In person (Lome)</label>
+        <label><input type="radio" name="mode" value="in_person"> In person</label>
       </div></fieldset>
-    <div class="field"><label for="b-notes">Which process would you like to discuss?</label><textarea id="b-notes" name="notes" rows="4" maxlength="3000"></textarea></div>
+    <div class="field"><label for="b-notes">Which process would you like to discuss? *</label><textarea id="b-notes" name="notes" rows="4" required maxlength="3000"></textarea></div>
     <div class="field checkbox"><input id="b-consent" name="consent" type="checkbox" required><label for="b-consent">I agree to the <a href="/privacy">privacy notice</a>. *</label></div>
     <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
     <button class="btn" type="submit">Request a call</button>

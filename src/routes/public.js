@@ -154,17 +154,46 @@ function validPackageId(id) {
   return id && one('SELECT id, name FROM packages WHERE id = ? AND published = 1', id);
 }
 
+/* Website forms send first and last name separately; records keep one full name.
+   Required dropdowns accept "unsure" (stored as no choice). */
+const NAME_FIELDS = {
+  first_name: { type: 'string', required: true, max: 60, label: 'First name' },
+  last_name: { type: 'string', required: true, max: 60, label: 'Last name' },
+};
+
+function fullName(data) {
+  return `${data.first_name} ${data.last_name}`.trim();
+}
+
+function choice(body, key, label, errors) {
+  const v = body[key];
+  if (v === undefined || v === null || String(v).trim() === '') {
+    errors[key] = `${label} is required`;
+    return;
+  }
+  if (String(v).trim() === 'unsure') delete body[key];
+}
+
+function formFields(body, spec, choices) {
+  const extra = {};
+  for (const [key, label] of choices) choice(body, key, label, extra);
+  const result = validate({ ...NAME_FIELDS, ...spec }, body);
+  Object.assign(result.errors, extra);
+  if (Object.keys(extra).length) result.ok = false;
+  if (result.ok) result.data.name = fullName(result.data);
+  return result;
+}
+
 api.post('/inquiries', formLimiter, wrap((req, res) => {
   if (isBot(req.body)) return res.status(201).json({ ok: true });
-  const { data, errors, ok } = validate({
-    name: { type: 'string', required: true, max: 120, label: 'Name' },
+  const { data, errors, ok } = formFields(req.body, {
     email: { type: 'email', required: true, label: 'Email' },
-    phone: { type: 'phone', label: 'Phone' },
-    company: { type: 'string', max: 160, label: 'Organisation' },
+    phone: { type: 'phone', required: true, label: 'Phone' },
+    company: { type: 'string', required: true, max: 160, label: 'Organisation' },
     service_id: { type: 'ref', label: 'Area of interest' },
     package_id: { type: 'ref', label: 'Package' },
     message: { type: 'text', required: true, min: 10, max: 5000, label: 'Message' },
-  }, req.body);
+  }, [['service_id', 'Area of interest'], ['package_id', 'Package']]);
   if (!ok) throw new HttpError(400, 'Please check the highlighted fields', errors);
   requireConsent(req.body);
   const service = validServiceId(data.service_id);
@@ -291,17 +320,16 @@ api.post('/leads', leadLimiter, wrap((req, res) => {
 
 api.post('/appointments', formLimiter, wrap((req, res) => {
   if (isBot(req.body)) return res.status(201).json({ ok: true });
-  const { data, errors, ok } = validate({
-    name: { type: 'string', required: true, max: 120, label: 'Name' },
+  const { data, errors, ok } = formFields(req.body, {
     email: { type: 'email', required: true, label: 'Email' },
-    phone: { type: 'phone', label: 'Phone' },
-    company: { type: 'string', max: 160, label: 'Company' },
+    phone: { type: 'phone', required: true, label: 'Phone' },
+    company: { type: 'string', required: true, max: 160, label: 'Company' },
     service_id: { type: 'ref', label: 'Topic' },
     package_id: { type: 'ref', label: 'Package' },
     scheduled_at: { type: 'datetime', required: true, label: 'Preferred date and time' },
-    mode: { type: 'enum', values: ['video', 'phone', 'in_person'], default: 'video', label: 'Format' },
-    notes: { type: 'text', max: 3000, label: 'Notes' },
-  }, req.body);
+    mode: { type: 'enum', values: ['video', 'phone', 'in_person'], required: true, label: 'Format' },
+    notes: { type: 'text', required: true, max: 3000, label: 'Notes' },
+  }, [['service_id', 'Topic'], ['package_id', 'Package']]);
   if (!ok) throw new HttpError(400, 'Please check the highlighted fields', errors);
   requireConsent(req.body);
   const when = new Date(data.scheduled_at.replace(' ', 'T') + 'Z');
@@ -325,15 +353,16 @@ api.post('/appointments', formLimiter, wrap((req, res) => {
 
 api.post('/subscribe', formLimiter, wrap((req, res) => {
   if (isBot(req.body)) return res.status(201).json({ ok: true });
-  const { data, errors, ok } = validate({ email: { type: 'email', required: true, label: 'Email' } }, req.body);
-  if (!ok) throw new HttpError(400, errors.email, errors);
+  const { data, errors, ok } = validate({ ...NAME_FIELDS, email: { type: 'email', required: true, label: 'Email' } }, req.body);
+  if (!ok) throw new HttpError(400, Object.values(errors)[0], errors);
   const existing = one('SELECT * FROM subscribers WHERE email = ?', data.email);
   if (existing) {
     if (existing.status !== 'subscribed') {
       db.get().prepare("UPDATE subscribers SET status = 'subscribed', updated_at = datetime('now') WHERE id = ?").run(existing.id);
     }
+    db.get().prepare("UPDATE subscribers SET first_name = ?, last_name = ?, updated_at = datetime('now') WHERE id = ?").run(data.first_name, data.last_name, existing.id);
   } else {
-    db.get().prepare('INSERT INTO subscribers (email, unsubscribe_token) VALUES (?, ?)').run(data.email, randomToken(24));
+    db.get().prepare('INSERT INTO subscribers (email, first_name, last_name, unsubscribe_token) VALUES (?, ?, ?, ?)').run(data.email, data.first_name, data.last_name, randomToken(24));
   }
   // Same response either way: don't reveal whether an address was already on the list.
   res.status(201).json({ ok: true });

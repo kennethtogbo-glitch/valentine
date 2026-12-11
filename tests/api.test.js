@@ -67,24 +67,29 @@ test('public pages render with security headers', async () => {
 
 test('contact form validates, stores the inquiry and queues emails', async () => {
   resetLimits();
-  let r = await req('POST', '/api/inquiries', { body: { name: '', email: 'bad', message: 'short' } });
+  let r = await req('POST', '/api/inquiries', { body: { first_name: '', email: 'bad', message: 'short' } });
   assert.equal(r.status, 400);
-  assert.ok(r.data.fields.name && r.data.fields.email && r.data.fields.message);
+  const f = r.data.fields;
+  assert.ok(f.first_name && f.last_name && f.email && f.message && f.company && f.phone && f.service_id && f.package_id, JSON.stringify(f));
 
-  r = await req('POST', '/api/inquiries', { body: { name: 'Jo', email: 'jo@example.com', message: 'Need help with a contract please' } });
+  const ok = { first_name: 'Jo <script>', last_name: 'Mensah', email: 'Jo@Example.com', company: 'Jo Co', phone: '+228 90 00 00 00',
+    service_id: 1, package_id: 'unsure', message: 'Need help with a contract please' };
+  r = await req('POST', '/api/inquiries', { body: ok });
   assert.equal(r.status, 400, 'consent is required');
 
-  r = await req('POST', '/api/inquiries', { body: { name: 'Jo <script>', email: 'Jo@Example.com', message: 'Need help with a contract please', consent: true, service_id: 1 } });
-  assert.equal(r.status, 201);
+  r = await req('POST', '/api/inquiries', { body: { ...ok, consent: true } });
+  assert.equal(r.status, 201, JSON.stringify(r.data));
   const row = db.get().prepare('SELECT * FROM inquiries WHERE id = ?').get(r.data.id);
   assert.equal(row.email, 'jo@example.com');
+  assert.equal(row.name, 'Jo <script> Mensah');
+  assert.equal(row.package_id, null, '"Not sure yet" stores no package');
   assert.equal(row.status, 'new');
   const mails = db.get().prepare('SELECT * FROM outbox').all();
   assert.ok(mails.length >= 2);
 
   // Honeypot: accepted silently, not stored
   const before = db.get().prepare('SELECT COUNT(*) n FROM inquiries').get().n;
-  r = await req('POST', '/api/inquiries', { body: { name: 'Bot', email: 'b@b.co', message: 'spam spam spam', consent: true, website: 'http://spam' } });
+  r = await req('POST', '/api/inquiries', { body: { ...ok, consent: true, website: 'http://spam' } });
   assert.equal(r.status, 201);
   assert.equal(db.get().prepare('SELECT COUNT(*) n FROM inquiries').get().n, before);
 });
@@ -142,12 +147,11 @@ test('prices can be hidden from the website', async () => {
   assert.equal(integ.data.leads_webhook.configured, true);
 });
 
-test('pricing shows local currencies, FCFA first; conversion and invoices use the chosen currency', async () => {
+test('pricing shows US dollars only; conversion and invoices use the chosen currency', async () => {
   const page = (await req('GET', '/pricing')).data;
-  assert.match(page, /class="cur-switch"/);
-  assert.match(page, /<span class="amt" data-cur="XOF"><span class="n">900\u202f000\u00a0FCFA<\/span><\/span>/, 'FCFA visible by default');
-  assert.match(page, /<span class="amt" data-cur="USD" hidden><span class="n">USD\u00a01,500<\/span>/);
-  assert.match(page, /data-cur="NGN" hidden><small>From<\/small> <span class="n">₦900,000<\/span> <small>\/ month<\/small>/);
+  assert.doesNotMatch(page, /class="cur-switch"/, 'no currency switch with one currency');
+  assert.match(page, /<span class="amt" data-cur="USD"><span class="n">USD\u00a01,500<\/span><\/span>/);
+  assert.doesNotMatch(page, /FCFA|₦|GH₵|€/);
 
   const admin = await login('admin@test.io', 'admin-password-1');
   const pilot = db.get().prepare("SELECT id FROM packages WHERE slug = 'pilot'").get();
@@ -172,19 +176,27 @@ test('pricing shows local currencies, FCFA first; conversion and invoices use th
 test('booking requires a future time', async () => {
   resetLimits();
   const past = new Date(Date.now() - 86400e3).toISOString();
-  let r = await req('POST', '/api/appointments', { body: { name: 'A', email: 'a@example.com', scheduled_at: past, consent: true } });
+  const base = { first_name: 'Ama', last_name: 'Doe', email: 'a@example.com', company: 'A Co', phone: '+228 90 00 00 00',
+    service_id: 'unsure', package_id: 'unsure', mode: 'phone', notes: 'Invoices', consent: true };
+  let r = await req('POST', '/api/appointments', { body: { ...base, scheduled_at: past } });
   assert.equal(r.status, 400);
   const future = new Date(Date.now() + 3 * 86400e3).toISOString();
-  r = await req('POST', '/api/appointments', { body: { name: 'A', email: 'a@example.com', scheduled_at: future, mode: 'phone', consent: true } });
-  assert.equal(r.status, 201);
+  r = await req('POST', '/api/appointments', { body: { ...base, notes: '', scheduled_at: future } });
+  assert.equal(r.status, 400, 'every field is required');
+  r = await req('POST', '/api/appointments', { body: { ...base, scheduled_at: future } });
+  assert.equal(r.status, 201, JSON.stringify(r.data));
+  assert.equal(db.get().prepare('SELECT name FROM appointments WHERE id = ?').get(r.data.id).name, 'Ama Doe');
 });
 
 test('newsletter subscribe is idempotent and unsubscribe works', async () => {
   resetLimits();
-  assert.equal((await req('POST', '/api/subscribe', { body: { email: 'reader@test.io' } })).status, 201);
-  assert.equal((await req('POST', '/api/subscribe', { body: { email: 'READER@test.io' } })).status, 201);
+  assert.equal((await req('POST', '/api/subscribe', { body: { email: 'reader@test.io' } })).status, 400, 'names are required');
+  const who = { first_name: 'Kofi', last_name: 'Reader' };
+  assert.equal((await req('POST', '/api/subscribe', { body: { ...who, email: 'reader@test.io' } })).status, 201);
+  assert.equal((await req('POST', '/api/subscribe', { body: { ...who, email: 'READER@test.io' } })).status, 201);
   const sub = db.get().prepare("SELECT * FROM subscribers WHERE email = 'reader@test.io'").get();
   assert.ok(sub);
+  assert.equal(sub.first_name, 'Kofi');
   const r = await req('GET', `/unsubscribe?token=${sub.unsubscribe_token}`);
   assert.equal(r.status, 200);
   assert.equal(db.get().prepare('SELECT status FROM subscribers WHERE id = ?').get(sub.id).status, 'unsubscribed');

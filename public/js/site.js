@@ -1,6 +1,11 @@
 // Akouete & Partners — public site behaviour (progressive enhancement; no dependencies)
 (function () {
   'use strict';
+  // Don't let other sites show these pages inside a frame (clickjacking). Static hosting
+  // can't send the frame-ancestors header, so the page breaks out of the frame itself.
+  if (window.top !== window.self) {
+    try { window.top.location.replace(window.self.location.href); } catch (e) { document.documentElement.style.display = 'none'; }
+  }
 
   // Header: transparent over the dark hero, solid once the page scrolls
   var header = document.querySelector('.site-header');
@@ -76,6 +81,8 @@
     p.id = id;
     p.textContent = message;
     input.setAttribute('aria-invalid', 'true');
+    // The compact newsletter form shows one message in its status line instead.
+    if (form.classList.contains('subscribe-form')) return true;
     input.setAttribute('aria-describedby', id);
     var host = input.closest('.field') || input.parentNode;
     host.appendChild(p);
@@ -87,6 +94,35 @@
     new FormData(form).forEach(function (v, k) { data[k] = typeof v === 'string' ? v.trim() : v; });
     form.querySelectorAll('input[type="checkbox"]').forEach(function (cb) { data[cb.name] = cb.checked; });
     return data;
+  }
+
+  /* "Label: value" lines for a pre-filled email: labels as the visitor saw them,
+     dropdowns by their visible text, honeypot and unticked boxes left out. */
+  function readable(form) {
+    var lines = [];
+    var seen = {};
+    Array.prototype.forEach.call(form.elements, function (el) {
+      if (!el.name || el.name === 'website' || el.type === 'submit' || seen[el.name]) return;
+      var value;
+      if (el.type === 'radio') {
+        var picked = form.querySelector('input[name="' + el.name + '"]:checked');
+        if (!picked) return;
+        seen[el.name] = true;
+        value = picked.parentNode.textContent.trim();
+        var legend = el.closest('fieldset') && el.closest('fieldset').querySelector('legend');
+        lines.push((legend ? legend.textContent : el.name).replace(/\s*\*$/, '') + ': ' + value);
+        return;
+      }
+      if (el.type === 'checkbox') { if (!el.checked) return; value = 'yes'; }
+      else if (el.tagName === 'SELECT') value = el.selectedIndex >= 0 ? el.options[el.selectedIndex].text : '';
+      else value = String(el.value).trim();
+      if (!value) return;
+      var label = el.id && form.querySelector('label[for="' + el.id + '"]');
+      var name = label ? label.textContent : (el.placeholder || el.name.replace(/_/g, ' '));
+      if (el.type === 'checkbox') name = 'Agreed to the privacy notice';
+      lines.push(name.replace(/\s*\*$/, '').trim() + ': ' + value);
+    });
+    return lines;
   }
 
   function clientValidate(form, data) {
@@ -142,8 +178,7 @@
       if (api.indexOf('mailto:') === 0) {
         var isSub = form.classList.contains('subscribe-form');
         var subject = isSub ? 'Newsletter subscription' : (form.dataset.kind === 'booking' ? 'Discovery call request' : 'Website enquiry');
-        var lines = Object.keys(data).filter(function (k) { return data[k] !== '' && data[k] !== false && k !== 'website'; })
-          .map(function (k) { return k.replace(/_/g, ' ') + ': ' + (data[k] === true ? 'yes' : data[k]); });
+        var lines = readable(form);
         window.location.href = api + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
         status.className = 'form-status ok';
         status.textContent = 'Your email app has opened with your message. Press Send to reach us.';

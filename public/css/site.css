@@ -341,6 +341,10 @@ textarea { resize: vertical; min-height: 130px; }
 .footer-bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; border-top: 1px solid #2C3757; padding: 20px 0 28px; font-size: 14px; }
 .footer-bottom p { margin: 0; }
 .inline-field { display: flex; gap: 8px; }
+.sub-names { display: flex; gap: 8px; margin-bottom: 8px; }
+.sub-names input { flex: 1; min-width: 0; background: #172039; border-color: #2C3757; color: #EDEEF2; padding: 10px 12px; font-size: 15px; }
+.subscribe-form input[aria-invalid="true"] { border-color: var(--danger); }
+.sub-names input::placeholder { color: #8892B0; }
 .inline-field input { background: #172039; border-color: #2C3757; color: #EDEEF2; padding: 10px 12px; font-size: 15px; }
 .inline-field input::placeholder { color: #8892B0; }
 .site-footer .form-status.ok { color: #7FD6A3; }
