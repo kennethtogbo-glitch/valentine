@@ -47,7 +47,7 @@ const POSTS = [
     'Pick one process that is frequent, rule-based and annoying. Here is how to find it.',
     `The best first AI project is rarely the most ambitious one. It is the process your team repeats every day, follows roughly the same steps each time, and would happily stop doing.\n\n## Three questions to find it\n\n1. Which task takes the most hours each week across the team?\n2. Which task has clear inputs and outputs, such as a message, a form or an invoice?\n3. Which mistakes cost you money or customers today?\n\nWhere the three answers overlap, you have your pilot.`],
   ['WhatsApp is your customer service channel. Treat it like one.',
-    'Customers in West Africa already expect answers on WhatsApp. An AI assistant can give them in seconds.',
+    'Customers in Africa already expect answers on WhatsApp. An AI assistant can give them in seconds.',
     `For many businesses in Lome, Accra and Lagos, WhatsApp is the main way customers get in touch. Messages arrive at all hours, and many go unanswered.\n\n## What an assistant can do\n\n- Answer price, stock and delivery questions instantly\n- Collect order details and payment confirmations\n- Pass complex requests to a person, with a summary\n\n> Start with the twenty questions customers ask most. That usually covers most of the volume.`],
 ];
 
