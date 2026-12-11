@@ -357,10 +357,10 @@ def g_q1():
     tq = aft("question", at2("tips")); t0 = tq if tq else at2("one"); t1 = nxt(aft("question", t0 + 0.5)) - 0.05
     qcard("1", ["\"Can you CONFIRM my", "buyer's letter of credit?\""], "= your bank pays you, even if theirs doesn't", "p2_q1", t0, t1, aft("confirms", t0))
 def g_q2():
-    t0 = aft("question", aft("question", at2("tips")) + 0.5) or at2("two"); t1 = nxt(aft("more", t0), aft("thing", t0)) - 0.05
+    t0 = aft("question", aft("question", at2("tips")) + 0.5) or at2("two"); t1 = nxt(aft("more", t0), aft("thing", t0), aft("let's", t0)) - 0.05
     qcard("2", ["\"Can you finance my production", "against a CONFIRMED ORDER?\""], "= pre-shipment finance", "p2_q2", t0, t1, aft("that", t0))
 def g_docs():
-    t0 = tryat("documentation") or at2("documents"); t1 = nxt(tryat("let's"), tryat("back")) - 0.1
+    t0 = at2("documentation"); t1 = nxt(tryat("let's"), tryat("back")) - 0.1
     for k, (lab, w) in enumerate([("Invoice", "invoice"), ("Bill of lading", "bill"), ("Certificate of origin", None)]):
         im = canvas(); pill(im, 250, 190 + k * 100, 580, 86, lab, "tick", size=40)
         add(t0 + 0.35 * k, t1, save(im, f"p2_doc{k}"))
