@@ -11,7 +11,7 @@ const DEFAULTS = {
   phone: '+20 155 114 5805',
   whatsapp: '+20 155 114 5805',
   address: 'Lome, Republic of Togo',
-  office_hours: 'Monday – Friday, 8:00 – 18:00 GMT',
+  office_hours: 'Monday – Friday, 8:00 – 18:00 Cairo time (GMT+2)',
   // A Cal.com (or Calendly) booking link; when set, the booking page embeds it.
   booking_url: 'https://cal.com/kenneth-togbo-tp8654/discovery-call',
   default_currency: 'USD',
