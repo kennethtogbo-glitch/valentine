@@ -170,25 +170,25 @@ function signature() {
     Blue: { bg: '#141C33', name: '#FFFFFF', title: '#C4A052', text: '#FFFFFF', muted: '#C9CEDB', link: '#FFFFFF', cta: '#C4A052' },
   };
   const icon = (href, file, alt) => `<a href="${href}" style="text-decoration:none"><img src="${FIRM.url}/img/${file}" width="22" height="22" alt="${alt}" style="display:inline-block;border:0;width:22px;height:22px;margin:0 3px"></a>`;
-  const sig = ({ name, title, email, company = true }, t) => {
+  const sig = ({ name, title, email }, t) => {
     const T = THEMES[t], L = `color:${T.text};text-decoration:none`;
     return `<table cellpadding="0" cellspacing="0" border="0" style="font-family:Arial,Helvetica,sans-serif;color:${T.text};font-size:13px;line-height:1.5;border-collapse:collapse;background:${T.bg}">
 <tr><td style="padding:14px 16px 14px 14px;border-right:2px solid #C4A052;vertical-align:middle;text-align:center">
 <a href="${FIRM.url}"><img src="${FIRM.url}/img/email-logo.png" width="96" height="51" alt="Akouete &amp; Partners" style="display:block;border:0;width:96px;height:51px;margin:0 auto"></a>
 <div style="margin-top:6px;font-size:11px"><a href="${FIRM.url}" style="color:${T.link};text-decoration:none">${FIRM.web}</a></div>
-<div style="margin-top:6px;white-space:nowrap">${icon(LI, 'icon-linkedin.png', 'LinkedIn')}${icon(FB, 'icon-facebook.png', 'Facebook')}${icon(IG, 'icon-instagram.png', 'Instagram')}</div></td>
+<div style="margin-top:6px;white-space:nowrap">${icon(LI, 'icon-linkedin.png', 'LinkedIn')}${icon(FB, 'icon-facebook.png', 'Facebook')}${icon(IG, 'icon-instagram.png', 'Instagram')}</div>
+<div style="margin-top:6px;font-size:11px;color:${T.title};font-style:italic;white-space:nowrap">Practical Solutions for Businesses</div>
+<div style="font-size:11px;color:${T.muted};white-space:nowrap">Lome · Nairobi · Cairo · Abuja</div></td>
 <td style="padding:14px 16px 14px 16px;vertical-align:middle">
 <div style="font-size:16px;font-weight:bold;color:${T.name};letter-spacing:0.2px">${name}</div>
-<div style="font-size:13px;color:${T.title};font-weight:bold">${title}</div>
-<div style="font-size:12px;color:${T.muted}">${company ? 'Akouete &amp; Partners · ' : ''}Lome · Nairobi · Cairo · Abuja</div>
-<div style="font-size:12px;color:${T.title};font-style:italic;margin-bottom:6px">${FIRM.tagline}</div>
+<div style="font-size:13px;color:${T.title};font-weight:bold;margin-bottom:6px">${title}</div>
 <div><a href="mailto:${email}" style="${L}">${email}</a></div>
-<div><a href="tel:+201551145805" style="${L}">+20 155 114 5805</a> · <a href="https://wa.me/201551145805" style="${L}">WhatsApp</a></div>
+<div>Phone: <a href="tel:+201551145805" style="${L}">+201551145805</a></div>
 <div style="margin-top:6px"><a href="${FIRM.url}/book.html" style="color:${T.cta};font-weight:bold;text-decoration:none">Book a discovery call →</a></div></td></tr></table>`;
   };
   const who = [
     ['Kenneth-Togbo', { name: 'Kenneth Togbo', title: 'Managing Partner', email: 'kenneth@akouetepartners.com' }],
-    ['Client-Services', { name: 'Client Services', title: 'Akouete &amp; Partners', email: 'clients@akouetepartners.com', company: false }],
+    ['Client-Services', { name: 'Client Services', title: 'Akouete &amp; Partners', email: 'clients@akouetepartners.com' }],
     ['Template', { name: '[Full name]', title: '[Title]', email: '[firstname]@akouetepartners.com' }],
   ];
   const people = [];
@@ -202,7 +202,7 @@ ${people.map(([n, s]) => `<h2>${n.replace(/-/g, ' ')}</h2><div class="box">${s}<
 <h2>Gmail / Google Workspace</h2><ol><li>Sign in to the mailbox the signature is for (kenneth@ or clients@).</li><li>Open the signature file in Chrome, select everything (Ctrl+A) and copy (Ctrl+C).</li><li>Gmail: Settings (gear) → See all settings → General → Signature → Create new.</li><li>Paste (Ctrl+V), choose it for new emails and replies, then Save changes at the bottom.</li></ol>
 <h2>HubSpot</h2><ol><li>Your own signature: profile picture (top right) → Profile and preferences → Email → Edit email signature → Rich text, then paste.</li><li>Team inbox (clients@): Settings → Inbox → your inbox → Team signature, then paste the Client Services signature.</li></ol>
 <h2>Brevo</h2><p>Brevo emails use the footer of each template; no signature setup is needed.</p>
-<h2>Phone</h2><p>Short text version: <i>Kenneth Togbo · Managing Partner · Akouete &amp; Partners · ${FIRM.web}</i></p>
+<h2>Phone</h2><p>Short text version: <i>Kenneth Togbo · Managing Partner · Akouete &amp; Partners · ${FIRM.web} · Phone: +201551145805</i></p>
 <h2>Logo and icons</h2><p>The logo and the LinkedIn, Facebook and Instagram icons load from <code>${FIRM.url}/img/</code> on the website. Some email apps hide images until the reader allows them; the text still shows.</p>
 </body></html>`;
   fs.writeFileSync(path.join(dir, 'How-to-install.html'), how);
