@@ -214,3 +214,10 @@ tbody td:nth-child(2){border-radius:20px 0 0 20px}tbody td:last-child{border-rad
 .series{align-self:flex-start;font-size:28px;font-weight:900;letter-spacing:.22em;color:var(--navy);background:linear-gradient(120deg,var(--a1),var(--a2));padding:12px 22px;border-radius:12px;margin-bottom:40px}
 .m-cover h1{font-size:110px}
 .savep{font-size:30px;font-weight:900;background:var(--a1);color:var(--navy);padding:18px 30px;border-radius:999px;transform:rotate(-3deg);box-shadow:0 14px 30px rgba(0,0,0,.3)}
+
+/* cover with a photo of Kenneth: photo fills the slide, navy fades up from the bottom for the headline */
+.m-cover.has-photo::before{background:linear-gradient(180deg,rgba(10,22,51,.7) 0%,rgba(10,22,51,0) 16%,rgba(10,22,51,0) 34%,rgba(10,22,51,.82) 56%,var(--navy) 72%),var(--photo) center top/cover no-repeat}
+.m-cover.has-photo .map{display:none}
+.m-cover.has-photo h1{font-size:92px}
+.m-cover.has-photo .hook{font-size:36px;margin-top:26px}
+.m-cover.has-photo .cta-row{margin-top:34px}

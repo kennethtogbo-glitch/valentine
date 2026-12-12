@@ -142,14 +142,20 @@ function modes(c) {
     return (flip++ % 2 === 0) ? 'light' : 'dark';
   });
 }
+const PHOTO_DIR = path.join(__dirname, 'photos');
+const photoFor = day => {
+  const f = fs.existsSync(PHOTO_DIR) && fs.readdirSync(PHOTO_DIR).find(n => n.startsWith(`${day}-`));
+  return f ? `data:image/jpeg;base64,${fs.readFileSync(path.join(PHOTO_DIR, f)).toString('base64')}` : null;
+};
 function page(c) {
   const total = c.slides.length;
+  const photo = photoFor(c.day);
   const [a1, a2] = PALETTE[(c.day - 63) % PALETTE.length];
   const m = modes(c);
   return `<!DOCTYPE html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=block" rel="stylesheet">
 <link rel="stylesheet" href="style.css"><style>.map{-webkit-mask-image:url(data:image/svg+xml;base64,${MAP});mask-image:url(data:image/svg+xml;base64,${MAP})}</style></head><body>${c.slides.map((s, i) => `
-  <section class="slide t-${s.t} m-${m[i]}" style="--a1:${a1};--a2:${a2}">
+  <section class="slide t-${s.t} m-${m[i]}${i === 0 && photo ? ' has-photo' : ''}" style="--a1:${a1};--a2:${a2}${i === 0 && photo ? `;--photo:url(${photo})` : ''}">
     <header><div class="brand"><i></i>Africa’s Talk</div><div class="pill">The Daily Pulse</div></header>
     <main>${body(s, c)}</main>
     <footer><div class="me"><b>KT</b>@KennethTogbo</div><div class="dotsnav">${Array.from({ length: total }, (_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}${i + 1 < total ? '<i class="arr">→</i>' : ''}</div></footer>
