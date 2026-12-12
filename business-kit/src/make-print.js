@@ -184,7 +184,8 @@ function signature() {
 <div style="font-size:13px;color:${T.title};font-weight:bold;margin-bottom:6px">${title}</div>
 <div><a href="mailto:${email}" style="${L}">${email}</a></div>
 <div>Phone: <a href="tel:+201551145805" style="${L}">+201551145805</a></div>
-<div style="margin-top:6px"><a href="${FIRM.url}/book.html" style="color:${T.cta};font-weight:bold;text-decoration:none">Book a discovery call →</a></div></td></tr></table>`;
+<div style="margin-top:6px"><a href="${FIRM.url}/book.html" style="color:${T.cta};font-weight:bold;text-decoration:none">Book a discovery call →</a></div></td>
+<td style="padding:0;vertical-align:bottom;text-align:right;width:75px"><img src="${FIRM.url}/img/sig-circuit-${t.toLowerCase()}.png" width="75" height="100" alt="" style="display:block;border:0;width:75px;height:100px"></td></tr></table>`;
   };
   const who = [
     ['Kenneth-Togbo', { name: 'Kenneth Togbo', title: 'Managing Partner', email: 'kenneth@akouetepartners.com' }],
