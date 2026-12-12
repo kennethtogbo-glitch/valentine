@@ -221,3 +221,7 @@ tbody td:nth-child(2){border-radius:20px 0 0 20px}tbody td:last-child{border-rad
 .m-cover.has-photo h1{font-size:92px}
 .m-cover.has-photo .hook{font-size:36px;margin-top:26px}
 .m-cover.has-photo .cta-row{margin-top:34px}
+
+/* "The Daily Pulse" pill: solid accent so it reads on every background, including photos */
+.pill{background:linear-gradient(120deg,var(--a1),var(--a2));color:var(--navy);border:0;font-weight:800;letter-spacing:.01em;box-shadow:0 6px 18px rgba(10,22,51,.28)}
+.m-accent .pill,.m-grad .pill{background:var(--navy);color:var(--a1);box-shadow:none}
