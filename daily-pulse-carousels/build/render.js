@@ -13,9 +13,12 @@ const carousels = [...require('./data1.js'), ...require('./data2.js')].map(c => 
   const cover = c.slides[0], cta = { ...c.slides[c.slides.length - 1] };
   const poll = c.slides.find(s => s.t === 'poll');
   if (poll) { cta.q = poll.q; cta.options = poll.options; }
-  const middle = c.slides.slice(1, -1).filter(s => s.t !== 'poll');
+  // If a stat slide repeats slide 2's number, fold its graphic and extra line into slide 2 instead of showing it twice.
+  const dup = c.slides.find(s => s.t === 'stat' && s.value === b.h2.big);
+  const middle = c.slides.slice(1, -1).filter(s => s.t !== 'poll' && s !== dup);
+  const h2 = { t: 'hook2', ...b.h2, ...(dup ? { viz: dup.viz, body: dup.body, src: dup.src } : {}) };
   const ord = VIR.findIndex(v => v.day === c.day);
-  return { ...c, b, v: VIR[ord], ord, folder: `${pad(ord + 1)}-${c.slug.replace(/^day-\d+-/, '')}`, slides: [cover, { t: 'hook2', ...b.h2 }, ...middle, { t: 'recap', items: b.recap }, { t: 'share', who: b.share }, cta] };
+  return { ...c, b, v: VIR[ord], ord, folder: `${pad(ord + 1)}-${c.slug.replace(/^day-\d+-/, '')}`, slides: [cover, h2, ...middle, { t: 'recap', items: b.recap }, { t: 'share', who: b.share }, cta] };
 }).sort((x, y) => x.ord - y.ord);
 
 const OUT = path.resolve(__dirname, '..');
@@ -100,8 +103,11 @@ function body(s, c) {
     case 'receipt': return `<div class="receipt"><div class="rh">${md(s.title)}</div><div class="rd">Africa · Climate account</div>${s.items.map(([a, b]) => `<div class="rl"><span>${md(a)}</span><b>${esc(b)}</b></div>`).join('')}<div class="rtot"><span>${esc(s.total[0])}</span><b>${esc(s.total[1])}</b></div><div class="stamp">UNPAID</div></div>`;
     case 'hook2': return `
       <div class="kick">In one number</div>
-      <div class="h2big" style="font-size:${s.big.length <= 3 ? 300 : s.big.length <= 5 ? 250 : 200}px">${esc(s.big)}</div>
+      ${s.viz ? `<div class="h2viz ${['ring', 'icon'].includes(s.viz.type) ? 'side' : ''}"><div class="vizbox">${viz(s.viz)}</div>
+      <div class="h2big" style="font-size:${s.big.length <= 3 ? 230 : s.big.length <= 5 ? 190 : 160}px">${esc(s.big)}</div></div>`
+      : `<div class="h2big" style="font-size:${s.big.length <= 3 ? 300 : s.big.length <= 5 ? 250 : 200}px">${esc(s.big)}</div>`}
       <p class="h2line">${md(s.line)}</p>
+      ${s.body ? `<p class="h2body">${md(s.body)}</p>` : ''}${src(s)}
       <div class="cta-row"><div class="swipe">The full story →</div></div>`;
     case 'recap': return `
       <div class="kick">🔖 Save this</div>

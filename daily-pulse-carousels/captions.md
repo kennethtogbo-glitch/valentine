@@ -43,7 +43,7 @@ The Daily Pulse by Africa’s Talk. Views my own.
 
 ## Post 2: By 2050, 1 in 4 people on Earth will be African
 
-- **Folder:** `02-demographic-dividend/` (10 slides)
+- **Folder:** `02-demographic-dividend/` (9 slides)
 - **Format:** Countdown to 2050
 - **Comment keyword:** YOUTH
 - **Breakout chance (760 followers):** **30%** for 100+ likes, 20+ shares, 15+ comments
@@ -77,7 +77,7 @@ The Daily Pulse by Africa’s Talk. Views my own.
 
 ## Post 3: The CFA franc: colonial relic or regional anchor?
 
-- **Folder:** `03-cfa-franc/` (9 slides)
+- **Folder:** `03-cfa-franc/` (8 slides)
 - **Format:** Debate: for vs against, you decide
 - **Comment keyword:** CFA
 - **Breakout chance (760 followers):** **30%** for 100+ likes, 20+ shares, 15+ comments
@@ -110,7 +110,7 @@ The Daily Pulse by Africa’s Talk. Views my own.
 
 ## Post 4: The sunniest continent is still in the dark
 
-- **Folder:** `04-africa-energy-transition/` (10 slides)
+- **Folder:** `04-africa-energy-transition/` (9 slides)
 - **Format:** Paradox: rich in sun, short of power
 - **Comment keyword:** ENERGY
 - **Breakout chance (760 followers):** **25%** for 100+ likes, 20+ shares, 15+ comments
@@ -178,7 +178,7 @@ The Daily Pulse by Africa’s Talk. Views my own.
 
 ## Post 6: Africa has 60% of the world’s spare farmland. So why does it import food?
 
-- **Folder:** `06-food-security/` (10 slides)
+- **Folder:** `06-food-security/` (9 slides)
 - **Format:** The paradox
 - **Comment keyword:** FOOD
 - **Breakout chance (760 followers):** **22%** for 100+ likes, 20+ shares, 15+ comments
@@ -212,7 +212,7 @@ The Daily Pulse by Africa’s Talk. Views my own.
 
 ## Post 7: Africa caused less than 4% of the problem. It’s paying the highest price.
 
-- **Folder:** `07-climate-finance/` (10 slides)
+- **Folder:** `07-climate-finance/` (9 slides)
 - **Format:** The climate bill
 - **Comment keyword:** CLIMATE
 - **Breakout chance (760 followers):** **20%** for 100+ likes, 20+ shares, 15+ comments
@@ -286,7 +286,7 @@ The Daily Pulse by Africa’s Talk. Views my own.
 
 ## Post 9: 85% of African workers are invisible to the system
 
-- **Folder:** `09-informal-economy/` (10 slides)
+- **Folder:** `09-informal-economy/` (9 slides)
 - **Format:** The invisible engine
 - **Comment keyword:** INFORMAL
 - **Breakout chance (760 followers):** **17%** for 100+ likes, 20+ shares, 15+ comments
@@ -320,7 +320,7 @@ The Daily Pulse by Africa’s Talk. Views my own.
 
 ## Post 10: eNaira, USDT or Bitcoin: which money wins Africa?
 
-- **Folder:** `10-cbdcs-stablecoins-crypto/` (10 slides)
+- **Folder:** `10-cbdcs-stablecoins-crypto/` (9 slides)
 - **Format:** Comparison table: 3 kinds of digital money
 - **Comment keyword:** MONEY
 - **Breakout chance (760 followers):** **15%** for 100+ likes, 20+ shares, 15+ comments

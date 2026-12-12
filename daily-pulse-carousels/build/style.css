@@ -225,3 +225,12 @@ tbody td:nth-child(2){border-radius:20px 0 0 20px}tbody td:last-child{border-rad
 /* "The Daily Pulse" pill: solid accent so it reads on every background, including photos */
 .pill{background:linear-gradient(120deg,var(--a1),var(--a2));color:var(--navy);border:0;font-weight:800;letter-spacing:.01em;box-shadow:0 6px 18px rgba(10,22,51,.28)}
 .m-accent .pill,.m-grad .pill{background:var(--navy);color:var(--a1);box-shadow:none}
+
+/* slide 2 with a graphic folded in */
+.h2viz{display:flex;flex-direction:column;gap:20px}
+.h2viz.side{flex-direction:row;align-items:center;gap:44px}
+.h2viz.side .vizbox{flex:none;width:300px}
+.h2body{font-size:32px;line-height:1.4;color:var(--muted);margin-top:22px;font-weight:500}
+.h2viz.side .vizbox{width:250px}
+.h2viz.side .ring{width:250px;height:250px}
+.h2viz.side .bigicon{transform:scale(.8);transform-origin:left center}

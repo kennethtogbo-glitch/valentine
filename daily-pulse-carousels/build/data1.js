@@ -218,7 +218,7 @@ Africa follows rules it didn’t write. The next system must be written with it.
     { t: 'cover', title: 'By 2050, *1 in 4 people* on Earth will be African', hook: 'The biggest economic opportunity of the century, and the clock is running.' },
     { t: 'stat', value: '1 in 4', label: 'people on Earth will be African by 2050', body: 'The young Africans who will drive 2050’s economy are already born.', viz: { type: 'people', k: 1, n: 4 }, src: 'UN World Population Prospects' },
     { t: 'bars', title: 'Africa’s population', items: [['Today', 1.5, '1.5B'], ['2050', 2.5, '2.5B']], src: 'UN World Population Prospects 2024' },
-    { t: 'stat', value: '19', label: 'is the median age in Africa', body: 'In Europe it’s about 44. Africa is the youngest continent on Earth.', viz: { type: 'icon', icon: 'people' } },
+    { t: 'stat', value: '19', label: 'is the median age in Africa', body: 'Africa is the youngest continent on Earth.', viz: { type: 'icon', icon: 'people' } },
     { t: 'bars', title: 'The jobs gap', items: [['Young people entering work each year', 12, '10–12M'], ['Formal jobs created each year', 3, '~3M']], src: 'African Development Bank' },
     { t: 'list', title: 'What unlocks the dividend', items: [['Skills', 'Education that matches the jobs that exist.'], ['Jobs', 'Manufacturing and agro-processing at scale.'], ['Health', 'A healthy workforce is a productive one.']] },
     { t: 'cta', q: 'What should Africa invest in first for its youth?', keyword: 'YOUTH' },
