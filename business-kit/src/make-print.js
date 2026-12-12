@@ -116,7 +116,7 @@ async function startHere() {
     ['01-Brand', 'Logos (PNG, SVG), profile picture, Brand-Guide.pdf'],
     ['02-Stationery', 'Letterhead.docx, Business-Cards.pptx (edit names) + Business-Cards.pdf (print), Email-Signature (HTML + how-to)'],
     ['00 (this folder)', 'START-HERE.pdf (this guide) and Sales-and-Delivery-Workflow.pdf (one-page process map)'],
-    ['03-Sales-and-Marketing', 'Brochure.pdf, Sales-Deck.pptx, CRM setup guide (HubSpot), Proposal, Discovery call guide, Cold emails (EN/FR), Case study, Social media pages (LinkedIn, Facebook, Instagram, TikTok) + images'],
+    ['03-Sales-and-Marketing', 'Brochure.pdf, Sales-Deck.pptx, CRM setup guide (HubSpot), Proposal, Discovery call guide, Cold emails (EN/FR), Case study, Social media pages (LinkedIn, Facebook, Instagram) + images'],
     ['04-Contracts', 'Mutual NDA, Pilot Agreement, Master Services Agreement, Statement of Work, Data Processing Agreement, Run and Support Agreement'],
     ['05-Finance', 'Quote-Invoice-Receipt.xlsx (with price list and invoice register), Payment-Instructions.docx'],
     ['06-Onboarding-and-Delivery', 'Welcome pack, Onboarding and access form, Kick-off agenda, Weekly status report, Change request, Pilot results and acceptance'],
@@ -136,7 +136,7 @@ async function startHere() {
       ['Confirm the VAT rate and invoice wording with your accountant', 'Quote-Invoice-Receipt.xlsx'],
       ['Print business cards (85 × 55 mm, 3 mm bleed already included)', 'Business-Cards.pdf → any printer in Lome'],
       ['Install the email signature for every mailbox', 'Email-Signature/How-to-install.html'],
-      ['Create the LinkedIn, Facebook, Instagram and TikTok pages as Akouete & Partners, handle @akouetepartners; upload the images and paste the bios', 'Social-Media-Profiles.docx'],
+      ['Complete the LinkedIn, Facebook and Instagram pages as Akouete & Partners; upload the images and paste the bios', 'Social-Media-Profiles.docx'],
       ['Set up HubSpot in the brand, create the deal pipeline and connect it to the website', 'CRM-Setup-Guide.docx'],
       ['Check that prices match the website', 'Price list sheet · Website back office → Packages'],
     ].map(([a, b]) => `<tr><td style="white-space:normal;font-weight:400;color:#1E2235">${a}</td><td>${b}</td></tr>`).join('')}</table>

@@ -972,7 +972,7 @@
       append(box,
         row('Social media leads', r.leads_webhook.configured, r.leads_webhook.configured ? 'Your automation posts leads here:' : 'Set LEADS_API_KEY (24+ characters) to switch on the lead webhook.'),
         h('div', { class: 'int-url' }, url, copy),
-        h('details', { class: 'small' }, h('summary', null, 'How to connect Facebook, Instagram, LinkedIn or TikTok lead forms'),
+        h('details', { class: 'small' }, h('summary', null, 'How to connect Facebook, Instagram or LinkedIn lead forms'),
           h('ol', null,
             h('li', null, 'In Make, Zapier or n8n, start from the platform\'s "New lead" trigger (for example Facebook Lead Ads → New lead).'),
             h('li', null, 'Add an HTTP action: POST to the address above, with header Authorization: Bearer <your LEADS_API_KEY>, body type JSON.'),

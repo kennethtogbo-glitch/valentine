@@ -23,8 +23,8 @@ const DEFAULTS = {
   payment_instructions: 'Mobile money: Flooz [+228 __ __ __ __] · Mixx by Yas [+228 __ __ __ __]\nBank transfer (FCFA): [Bank name], account [__________], IBAN [__________], SWIFT [________]\nPlease quote the invoice number as the payment reference.',
   linkedin_url: 'https://www.linkedin.com/company/akouete-partners',
   instagram_url: 'https://www.instagram.com/akouete_partners',
-  facebook_url: 'https://www.facebook.com/akouetepartners',
-  tiktok_url: 'https://www.tiktok.com/@akouetepartners',
+  facebook_url: 'https://www.facebook.com/profile.php?id=61597663192928',
+  tiktok_url: '',
   // One per line: value|label  (shown on the home page hero; leave blank to hide)
   hero_stats: '2 weeks|From kickoff to a working pilot\nFixed price|Agreed before we start\nFR · EN|We work in both languages',
   about: 'Akouete & Partners is a boutique advisory firm based in Lome, Nairobi, Cairo and Abuja. Our first practice helps companies put AI to work: we find the processes where agents and automation pay back fastest, build them on proven tools, and train your team to run them.\n\nWe work in French and English with businesses in Togo, Ghana, Nigeria and across Africa, and we price every engagement up front.',

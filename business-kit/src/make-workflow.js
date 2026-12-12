@@ -4,11 +4,11 @@ const { FIRM, monogram, fontCss, render } = require('./brand');
 const OUT = path.join(__dirname, '..', 'out');
 const PHASES = [
   ['1', 'Attract', 'Get seen', [
-    ['Social media', 'Posts and lead ads on LinkedIn, Facebook, Instagram and TikTok (@akouetepartners)', 'Social-Media-Profiles'],
+    ['Social media', 'Posts and lead ads on LinkedIn, Facebook and Instagram', 'Social-Media-Profiles'],
     ['Outreach', '10,000 companies imported in waves into the Outreach list; 3-step emails from the outreach domain', 'Cold-Email-Sequence'],
     ['Website', 'www.akouetepartners.com: services, prices in FCFA, contact form, booking', 'Brochure · Business cards']]],
   ['2', 'Capture', 'Automatic', [
-    ['Back office', 'Every lead lands in Inquiries with its source (website, facebook, instagram, linkedin, tiktok…)', 'CRM: Inquiries'],
+    ['Back office', 'Every lead lands in Inquiries with its source (website, facebook, instagram, linkedin…)', 'CRM: Inquiries'],
     ['Emails', 'Team alert, and a branded thank-you email to the lead', 'Navy letterhead emails'],
     ['HubSpot', 'Contact created: lifecycle Lead, status New, lead source', 'CRM-Setup-Guide']]],
   ['3', 'Qualify', 'Within 1 hour', [

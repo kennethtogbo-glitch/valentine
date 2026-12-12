@@ -46,7 +46,7 @@ Work through the sections in order. Items marked ★ block the launch; the rest 
 
 - [x] ★ Your real phone and WhatsApp numbers (+20 155 114 5805)
 - [ ] ★ Final prices for Starter, Pilot, Build and Run, or set **Show prices** to *No*
-- [ ] ★ Correct links to LinkedIn, Instagram, Facebook and TikTok (handle @akouetepartners everywhere)
+- [ ] ★ Correct links to LinkedIn, Instagram and Facebook
 - [ ] Review the About text and the four service descriptions
 - [ ] Publish the two draft articles under **Insights**, after editing them
 - [ ] Add team members with photos. The Team page appears once one is published
@@ -74,7 +74,7 @@ Work through the sections in order. Items marked ★ block the launch; the rest 
 - [ ] LinkedIn: in HubSpot, **Marketing → Ads → Connect account → LinkedIn** (page linkedin.com/company/akouete-partners), and sync its Lead Gen Form the same way
 - [ ] ★ Cal.com bookings into HubSpot: in Cal.com, **Apps → HubSpot → Install**, signing in with the HubSpot account. Every booking creates the contact and logs the meeting
 - [ ] Website forms into HubSpot (today they open an email to clients@): once the back office runs at app.akouetepartners.com, ask Claude to switch the forms to it; it sends each lead to HubSpot with its source
-- [ ] TikTok or a WhatsApp Business bot, later, if you use them
+- [ ] WhatsApp Business bot, later, if you use it
 - [ ] ★ Send one test lead from Facebook, Instagram, LinkedIn and Cal.com. Check that:
   - the contact appears in HubSpot, with *Lead source* set (set it by hand if it is empty);
   - you get HubSpot's alert (profile → Notifications → turn on emails for new contacts and form submissions)
