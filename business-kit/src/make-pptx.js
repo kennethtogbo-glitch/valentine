@@ -182,6 +182,7 @@ async function cards() {
     s.addShape(pres.shapes.RECTANGLE, { x: 0, y: 0, w: W, h: B + mm(13), fill: { color: '141C33' }, line: { color: '141C33' } });
     s.addShape(pres.shapes.RECTANGLE, { x: 0, y: B + mm(13), w: W, h: mm(0.7), fill: { color: 'C4A052' }, line: { color: 'C4A052' } });
     s.addImage({ data: img64('logo-horizontal-white.png'), x: B + mm(5), y: B + mm(3.3), w: mm(29), h: mm(6.2), altText: 'Akouete & Partners' });
+    s.addImage({ data: 'image/png;base64,' + fs.readFileSync(path.join(__dirname, 'card-tech.png')).toString('base64'), x: W - mm(30), y: B + mm(15), w: mm(30), h: mm(40), altText: 'Circuit pattern' });
     T(s, name, { x: B + mm(5), y: B + mm(17.5), w: mm(70), h: mm(5.5), fontSize: 11, bold: true, color: '141C33' });
     T(s, title, { x: B + mm(5), y: B + mm(23), w: mm(70), h: mm(4), fontSize: 7.5, bold: true, color: '7A5C17' });
     T(s, [
