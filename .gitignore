@@ -6,3 +6,4 @@ dist/
 business-kit/node_modules/
 business-kit/out/
 business-kit/workflow.png
+private/
