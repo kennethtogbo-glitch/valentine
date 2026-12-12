@@ -149,7 +149,7 @@ async function deck() {
     T(s, n, { x: 0.6, y, w: 0.42, h: 0.42, fontSize: 14, bold: true, color: '141C33', align: 'center', valign: 'middle' });
     T(s, t, { x: 1.2, y: y + 0.02, w: 5.6, h: 0.4, fontSize: 16, color: 'F2F3F7', valign: 'middle' }); });
   T(s, `${FIRM.web}/book  ·  ${FIRM.email}  ·  WhatsApp ${FIRM.whatsapp}`, { x: 0.6, y: 4.85, w: 8.8, h: 0.3, fontSize: 12, color: 'C3CAE0' });
-  const qr = await QR.toDataURL(FIRM.url + '/book', { margin: 1, width: 600, color: { dark: '#141C33', light: '#FFFFFF' } });
+  const qr = await QR.toDataURL(FIRM.url + '/book.html', { margin: 1, width: 600, color: { dark: '#141C33', light: '#FFFFFF' } });
   s.addImage({ data: 'image/png;base64,' + qr.split(',')[1], x: 7.3, y: 1.8, w: 2.0, h: 2.0, altText: 'QR code to book a discovery call' });
   T(s, 'Scan to book a call', { x: 7.3, y: 3.85, w: 2.0, h: 0.3, fontSize: 11, color: 'C3CAE0', align: 'center' });
 

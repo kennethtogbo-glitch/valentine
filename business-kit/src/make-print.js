@@ -163,29 +163,53 @@ async function social() {
 
 function signature() {
   const dir = path.join(OUT, '02-Stationery', 'Email-Signature'); fs.mkdirSync(dir, { recursive: true });
-  const sig = `<table cellpadding="0" cellspacing="0" border="0" style="font-family:Arial,Helvetica,sans-serif;color:#1E2235;font-size:13px;line-height:1.45">
-<tr><td style="padding-right:16px;border-right:2px solid #C4A052;vertical-align:middle"><a href="${FIRM.url}"><img src="${FIRM.url}/img/email-logo.png" width="96" height="51" alt="Akouete &amp; Partners" style="display:block;border:0"></a></td>
-<td style="padding-left:16px;vertical-align:middle"><div style="font-size:15px;font-weight:bold;color:#141C33">[Full name]</div>
-<div style="color:#555B70">[Title] · Akouete &amp; Partners</div>
-<div style="margin-top:6px"><a href="tel:+201551145805" style="color:#1E2235;text-decoration:none">+20 155 114 5805</a> · <a href="https://wa.me/201551145805" style="color:#1E2235;text-decoration:none">WhatsApp</a></div>
-<div><a href="${FIRM.url}" style="color:#2F55C0;text-decoration:none">${FIRM.web}</a> · Lome, Republic of Togo</div>
-<div style="margin-top:6px"><a href="${FIRM.url}/book" style="color:#7A5C17;font-weight:bold;text-decoration:none">Book a discovery call →</a></div></td></tr></table>`;
-  fs.writeFileSync(path.join(dir, 'signature.html'), `<!doctype html><html><head><meta charset="utf-8"><title>Email signature</title></head><body>\n${sig}\n</body></html>\n`);
-  const how = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Install the email signature</title>
+  for (const f of fs.readdirSync(dir)) fs.unlinkSync(path.join(dir, f));
+  const FB = 'https://www.facebook.com/profile.php?id=61597663192928', IG = 'https://www.instagram.com/akouete_partners', LI = 'https://www.linkedin.com/company/akouete-partners';
+  const THEMES = {
+    White: { bg: '#FFFFFF', name: '#141C33', title: '#7A5C17', text: '#1E2235', muted: '#555B70', link: '#2F55C0', cta: '#7A5C17' },
+    Blue: { bg: '#141C33', name: '#FFFFFF', title: '#C4A052', text: '#FFFFFF', muted: '#C9CEDB', link: '#FFFFFF', cta: '#C4A052' },
+  };
+  const icon = (href, file, alt) => `<a href="${href}" style="text-decoration:none"><img src="${FIRM.url}/img/${file}" width="22" height="22" alt="${alt}" style="display:inline-block;border:0;width:22px;height:22px;margin:0 3px"></a>`;
+  const sig = ({ name, title, email, company = true }, t) => {
+    const T = THEMES[t], L = `color:${T.text};text-decoration:none`;
+    return `<table cellpadding="0" cellspacing="0" border="0" style="font-family:Arial,Helvetica,sans-serif;color:${T.text};font-size:13px;line-height:1.5;border-collapse:collapse;background:${T.bg}">
+<tr><td style="padding:14px 16px 14px 14px;border-right:2px solid #C4A052;vertical-align:middle;text-align:center">
+<a href="${FIRM.url}"><img src="${FIRM.url}/img/email-logo.png" width="96" height="51" alt="Akouete &amp; Partners" style="display:block;border:0;width:96px;height:51px;margin:0 auto"></a>
+<div style="margin-top:6px;font-size:11px"><a href="${FIRM.url}" style="color:${T.link};text-decoration:none">${FIRM.web}</a></div>
+<div style="margin-top:6px;white-space:nowrap">${icon(LI, 'icon-linkedin.png', 'LinkedIn')}${icon(FB, 'icon-facebook.png', 'Facebook')}${icon(IG, 'icon-instagram.png', 'Instagram')}</div></td>
+<td style="padding:14px 16px 14px 16px;vertical-align:middle">
+<div style="font-size:16px;font-weight:bold;color:${T.name};letter-spacing:0.2px">${name}</div>
+<div style="font-size:13px;color:${T.title};font-weight:bold">${title}</div>
+<div style="font-size:12px;color:${T.muted}">${company ? 'Akouete &amp; Partners · ' : ''}Lome · Nairobi · Cairo · Abuja</div>
+<div style="font-size:12px;color:${T.title};font-style:italic;margin-bottom:6px">${FIRM.tagline}</div>
+<div><a href="mailto:${email}" style="${L}">${email}</a></div>
+<div><a href="tel:+201551145805" style="${L}">+20 155 114 5805</a> · <a href="https://wa.me/201551145805" style="${L}">WhatsApp</a></div>
+<div style="margin-top:6px"><a href="${FIRM.url}/book.html" style="color:${T.cta};font-weight:bold;text-decoration:none">Book a discovery call →</a></div></td></tr></table>`;
+  };
+  const who = [
+    ['Kenneth-Togbo', { name: 'Kenneth Togbo', title: 'Managing Partner', email: 'kenneth@akouetepartners.com' }],
+    ['Client-Services', { name: 'Client Services', title: 'Akouete &amp; Partners', email: 'clients@akouetepartners.com', company: false }],
+    ['Template', { name: '[Full name]', title: '[Title]', email: '[firstname]@akouetepartners.com' }],
+  ];
+  const people = [];
+  for (const [n, o] of who) for (const t of Object.keys(THEMES)) people.push([`${n}-${t}`, sig(o, t)]);
+  for (const [n, s] of people) fs.writeFileSync(path.join(dir, `signature-${n}.html`), `<!doctype html><html><head><meta charset="utf-8"><title>Email signature – ${n.replace(/-/g, ' ')}</title></head><body>\n${s}\n</body></html>\n`);
+  const how = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Install the email signatures</title>
 <style>body{font-family:Arial,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;color:#1E2235;line-height:1.55}h1{color:#141C33}h2{color:#24346B;margin-top:28px}.box{border:1px solid #D9DCE3;padding:20px;margin:14px 0}code{background:#EFEFF1;padding:1px 5px}</style></head><body>
-<h1>Akouete &amp; Partners email signature</h1>
-<p>One signature for every mailbox. Edit the name, title and numbers in <code>signature.html</code> first (open it in a text editor such as Notepad), then open it in your browser.</p>
-<div class="box">${sig}</div>
-<h2>Gmail / Google Workspace</h2><ol><li>Open <code>signature.html</code> in Chrome.</li><li>Select everything in the page (Ctrl+A) and copy (Ctrl+C).</li><li>In Gmail: Settings (gear) → See all settings → General → Signature → Create new.</li><li>Paste (Ctrl+V), choose it for new emails and replies, then Save changes at the bottom.</li></ol>
-<h2>Outlook</h2><ol><li>Copy the signature from the browser as above.</li><li>Outlook: File → Options → Mail → Signatures → New, paste, and save.</li></ol>
-<h2>Phone</h2><p>On the Gmail app the desktop signature is used when you send from a computer. For the phone, use a short text signature: <i>[Full name] · Akouete &amp; Partners · ${FIRM.web}</i>.</p>
-<h2>Logo</h2><p>The logo loads from <code>${FIRM.url}/img/email-logo.png</code>, which is part of the website. Until the website is live, the logo will not show; the rest of the signature works.</p>
+<h1>Akouete &amp; Partners email signatures</h1>
+<p>Each signature comes in a <b>White</b> and a <b>Blue</b> version: Kenneth Togbo, Client Services (for clients@) and a Template for new team members (edit the name, title and email in a text editor first). Pick one colour per person and use it everywhere.</p>
+${people.map(([n, s]) => `<h2>${n.replace(/-/g, ' ')}</h2><div class="box">${s}</div>`).join('\n')}
+<h2>Gmail / Google Workspace</h2><ol><li>Sign in to the mailbox the signature is for (kenneth@ or clients@).</li><li>Open the signature file in Chrome, select everything (Ctrl+A) and copy (Ctrl+C).</li><li>Gmail: Settings (gear) → See all settings → General → Signature → Create new.</li><li>Paste (Ctrl+V), choose it for new emails and replies, then Save changes at the bottom.</li></ol>
+<h2>HubSpot</h2><ol><li>Your own signature: profile picture (top right) → Profile and preferences → Email → Edit email signature → Rich text, then paste.</li><li>Team inbox (clients@): Settings → Inbox → your inbox → Team signature, then paste the Client Services signature.</li></ol>
+<h2>Brevo</h2><p>Brevo emails use the footer of each template; no signature setup is needed.</p>
+<h2>Phone</h2><p>Short text version: <i>Kenneth Togbo · Managing Partner · Akouete &amp; Partners · ${FIRM.web}</i></p>
+<h2>Logo and icons</h2><p>The logo and the LinkedIn, Facebook and Instagram icons load from <code>${FIRM.url}/img/</code> on the website. Some email apps hide images until the reader allows them; the text still shows.</p>
 </body></html>`;
   fs.writeFileSync(path.join(dir, 'How-to-install.html'), how);
 }
 
 (async () => {
-  const qr = await QR.toString(FIRM.url + '/book', { type: 'svg', margin: 0, color: { dark: '#141C33', light: '#FFFFFF' } });
+  const qr = await QR.toString(FIRM.url + '/book.html', { type: 'svg', margin: 0, color: { dark: '#141C33', light: '#FFFFFF' } });
   await brochure(qr); console.log('brochure'); await brandGuide(); console.log('brand guide');
   await startHere(); console.log('start here'); await social(); console.log('social'); signature(); console.log('signature');
 })().catch((e) => { console.error(e); process.exit(1); });
