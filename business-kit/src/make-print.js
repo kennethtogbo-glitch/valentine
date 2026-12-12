@@ -200,6 +200,7 @@ function signature() {
 <p>Each signature comes in a <b>White</b> and a <b>Blue</b> version: Kenneth Togbo, Client Services (for clients@) and a Template for new team members (edit the name, title and email in a text editor first). Pick one colour per person and use it everywhere.</p>
 ${people.map(([n, s]) => `<h2>${n.replace(/-/g, ' ')}</h2><div class="box">${s}</div>`).join('\n')}
 <h2>Gmail / Google Workspace</h2><ol><li>Sign in to the mailbox the signature is for (kenneth@ or clients@).</li><li>Open the signature file in Chrome, select everything (Ctrl+A) and copy (Ctrl+C).</li><li>Gmail: Settings (gear) → See all settings → General → Signature → Create new.</li><li>Paste (Ctrl+V), choose it for new emails and replies, then Save changes at the bottom.</li></ol>
+<h2>Image version (PNG)</h2><p>Each signature also comes as a PNG image, for apps where pasting does not work, or to share as a picture. An image signature is not clickable, so use the HTML version in Gmail and HubSpot whenever you can.</p>
 <h2>HubSpot</h2><ol><li>Your own signature: profile picture (top right) → Profile and preferences → Email → Edit email signature → Rich text, then paste.</li><li>Team inbox (clients@): Settings → Inbox → your inbox → Team signature, then paste the Client Services signature.</li></ol>
 <h2>Brevo</h2><p>Brevo emails use the footer of each template; no signature setup is needed.</p>
 <h2>Phone</h2><p>Short text version: <i>Kenneth Togbo · Managing Partner · Akouete &amp; Partners · ${FIRM.web} · Phone: +201551145805</i></p>

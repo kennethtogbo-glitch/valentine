@@ -163,24 +163,36 @@ async function cards() {
   const pres = new pptxgen(); pres.defineLayout({ name: 'CARD', width: W, height: H }); pres.layout = 'CARD';
   pres.company = 'Akouete &amp; Partners'; pres.title = 'Business cards';
   const T = (s, text, o) => s.addText(text, { isTextBox: true, margin: 0, fontFace: 'Arial', valign: 'top', ...o });
-  // Front
+  const ico = (f) => 'image/png;base64,' + fs.readFileSync(path.join(__dirname, '..', '..', 'wix-site', 'img', f)).toString('base64');
+  // Front (same for everyone)
   let s = pres.addSlide(); s.background = { color: '141C33' };
-  s.addImage({ data: img64('monogram-white.png'), x: W / 2 - mm(16), y: H / 2 - mm(13), w: mm(32), h: mm(17), altText: 'A&P monogram' });
-  T(s, 'Practical AI for African businesses', { x: B, y: H / 2 + mm(8), w: W - 2 * B, h: mm(5), fontSize: 7, color: 'C3CAE0', align: 'center' });
-  s.addNotes('FRONT. Do not edit. The 3 mm outer border is bleed and is trimmed off by the printer.');
-  // Back
-  s = pres.addSlide(); s.background = { color: 'FFFFFF' };
-  s.addShape(pres.shapes.RECTANGLE, { x: 0, y: 0, w: W, h: B + mm(13), fill: { color: '141C33' }, line: { color: '141C33' } });
-  s.addShape(pres.shapes.RECTANGLE, { x: 0, y: B + mm(13), w: W, h: mm(0.7), fill: { color: 'C4A052' }, line: { color: 'C4A052' } });
-  s.addImage({ data: img64('logo-horizontal-white.png'), x: B + mm(5), y: B + mm(3.3), w: mm(29), h: mm(6.2), altText: 'Akouete & Partners' });
-  T(s, '[Full Name]', { x: B + mm(5), y: B + mm(17.5), w: mm(70), h: mm(5.5), fontSize: 11, bold: true, color: '141C33' });
-  T(s, '[Title]', { x: B + mm(5), y: B + mm(23), w: mm(70), h: mm(4), fontSize: 7.5, color: '7A5C17' });
-  T(s, [
-    { text: '+20 155 114 5805  ·  WhatsApp', options: { breakLine: true } },
-    { text: '[name]@akouetepartners.com', options: { breakLine: true } },
-    { text: FIRM.web, options: { breakLine: true } },
-    { text: 'Lome, Republic of Togo' }], { x: B + mm(5), y: B + mm(30), w: mm(75), h: mm(17), fontSize: 7, color: '1E2235', lineSpacingMultiple: 1.25 });
-  s.addNotes('BACK. Replace the name, title, phone and email, then File > Export > PDF. Keep text inside the 5 mm safe zone. Duplicate this slide for each person.');
+  s.addImage({ data: img64('monogram-white.png'), x: W / 2 - mm(16), y: B + mm(8), w: mm(32), h: mm(17), altText: 'A&P monogram' });
+  T(s, 'Practical Solutions for Businesses', { x: B, y: B + mm(28), w: W - 2 * B, h: mm(5), fontSize: 8, italic: true, color: 'C4A052', align: 'center' });
+  T(s, 'Lome  ·  Nairobi  ·  Cairo  ·  Abuja', { x: B, y: B + mm(34), w: W - 2 * B, h: mm(4), fontSize: 6.5, color: 'C3CAE0', align: 'center' });
+  T(s, FIRM.web, { x: B, y: B + mm(45), w: W - 2 * B, h: mm(4), fontSize: 7, color: 'FFFFFF', align: 'center' });
+  s.addNotes('FRONT. Same for everyone. The 3 mm outer border is bleed and is trimmed off by the printer.');
+  // Back, one per person
+  const people = [
+    ['Kenneth Togbo', 'Managing Partner', 'kenneth@akouetepartners.com'],
+    ['Client Services', 'Akouete & Partners', 'clients@akouetepartners.com'],
+    ['[Full Name]', '[Title]', '[firstname]@akouetepartners.com'],
+  ];
+  for (const [name, title, email] of people) {
+    s = pres.addSlide(); s.background = { color: 'FFFFFF' };
+    s.addShape(pres.shapes.RECTANGLE, { x: 0, y: 0, w: W, h: B + mm(13), fill: { color: '141C33' }, line: { color: '141C33' } });
+    s.addShape(pres.shapes.RECTANGLE, { x: 0, y: B + mm(13), w: W, h: mm(0.7), fill: { color: 'C4A052' }, line: { color: 'C4A052' } });
+    s.addImage({ data: img64('logo-horizontal-white.png'), x: B + mm(5), y: B + mm(3.3), w: mm(29), h: mm(6.2), altText: 'Akouete & Partners' });
+    T(s, name, { x: B + mm(5), y: B + mm(17.5), w: mm(70), h: mm(5.5), fontSize: 11, bold: true, color: '141C33' });
+    T(s, title, { x: B + mm(5), y: B + mm(23), w: mm(70), h: mm(4), fontSize: 7.5, bold: true, color: '7A5C17' });
+    T(s, [
+      { text: email, options: { breakLine: true } },
+      { text: 'Phone: +201551145805', options: { breakLine: true } },
+      { text: FIRM.web }], { x: B + mm(5), y: B + mm(30), w: mm(60), h: mm(13), fontSize: 7, color: '1E2235', lineSpacingMultiple: 1.25 });
+    [['icon-linkedin.png', 'LinkedIn', 'https://www.linkedin.com/company/akouete-partners'], ['icon-facebook.png', 'Facebook', 'https://www.facebook.com/profile.php?id=61597663192928'], ['icon-instagram.png', 'Instagram', 'https://www.instagram.com/akouete_partners']].forEach(([f, alt, url], i) =>
+      s.addImage({ data: ico(f), x: B + mm(5) + i * mm(6), y: B + mm(45.5), w: mm(4.5), h: mm(4.5), altText: alt, hyperlink: { url } }));
+    T(s, '@akouete_partners', { x: B + mm(24), y: B + mm(46), w: mm(40), h: mm(4), fontSize: 6.5, color: '555B70' });
+    s.addNotes(name.startsWith('[') ? 'BACK – TEMPLATE. Duplicate this slide, replace the name, title and email, then File > Export > PDF. Keep text inside the 5 mm safe zone.' : `BACK – ${name}. Ready to print.`);
+  }
   const file = path.join(OUT, '02-Stationery', 'Business-Cards.pptx');
   await pres.writeFile({ fileName: file }); await applyTheme(file, THEME); return file;
 }
