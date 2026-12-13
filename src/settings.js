@@ -4,7 +4,7 @@ const db = require('./db');
 /** Editable firm details shown across the public site. */
 const DEFAULTS = {
   firm_name: 'Akouete & Partners',
-  tagline: 'Clear counsel. Patient capital.',
+  tagline: 'Practical Solutions for Businesses',
   headline: 'AI agents and automated workflows for African businesses.',
   intro: 'Akouete & Partners designs, builds and runs AI agents and automated workflows for companies across Africa. We start with one costly, repetitive process, prove the result in a fixed-price two-week pilot, then scale what works.',
   email: 'clients@akouetepartners.com',

@@ -42,7 +42,7 @@ async function brochure(qr) {
   const body = `
   <section class="page navy cover">${lines(700, 600)}
     <div>${monogram({ fg: '#fff', w: 150 })}</div>
-    <div><p class="eyebrow">Lome · Nairobi · Cairo · Abuja</p><h1 class="big">Practical AI for African businesses</h1>
+    <div><p class="eyebrow">Lome · Nairobi · Cairo · Abuja</p><h1 class="big">Practical Solutions for Businesses</h1>
       <p class="lede" style="max-width:135mm">We automate one costly, repetitive process in two weeks, for a fixed price, and measure the result before you scale.</p></div>
     <div style="font-size:9.5pt;color:#C3CAE0">${FIRM.web} · ${FIRM.email} · ${FIRM.phone}</div>
   </section>
@@ -92,7 +92,7 @@ async function brandGuide() {
     <tr><td>Word, Excel, PowerPoint, email</td><td>Arial (installed everywhere)</td><td>Titles 20 pt bold, body 10.5–11 pt</td></tr></table>
     <h2 style="margin-top:18px">Voice</h2><div class="do"><div><h3>We sound</h3><p>Clear, practical and calm. Short sentences. Concrete numbers: hours saved, days, prices. French and English with the same care.</p></div>
     <div><h3>We avoid</h3><p>Hype ("revolutionary", "magic"), jargon without explanation, promises we can't measure, and fear about AI replacing people.</p></div></div>
-    <h2 style="margin-top:12px">Tagline</h2><p><b>Practical AI for African businesses</b> · <i>L'IA concrète pour les entreprises africaines</i></p>
+    <h2 style="margin-top:12px">Tagline</h2><p><b>Practical Solutions for Businesses</b> · <i>Des solutions concrètes pour les entreprises</i></p>
     <div class="foot"><span>Brand guide</span><span>2</span></div></section>`;
   await render(html('Brand guide', style, body), { pdf: path.join(OUT, '01-Brand', 'Brand-Guide.pdf'), width: 794, height: 1123, scale: 1 });
 }
@@ -151,7 +151,7 @@ async function social() {
   const dir = path.join(OUT, '03-Sales-and-Marketing', 'Social-Media'); fs.mkdirSync(dir, { recursive: true });
   const cover = (w, h, big, small, mono) => html('cover', `body{width:${w}px;height:${h}px;background:#141C33;overflow:hidden;position:relative}.lines{top:0;right:-80px;opacity:.6}
     .t{position:absolute;left:${Math.round(w * 0.36)}px;top:50%;transform:translateY(-50%);color:#fff}.t b{display:block;font:700 ${big}px/1.1 Lato}.t span{display:block;font:300 ${small}px/1.4 Lato;color:#C3CAE0;margin-top:${Math.round(small / 2)}px}`,
-    `${lines(Math.round(w * 0.7), h)}<div class="t"><b>Practical AI for African businesses</b><span>AI agents · automation · operations · project management · ${FIRM.web}</span></div>${mono || ''}`);
+    `${lines(Math.round(w * 0.7), h)}<div class="t"><b>Practical Solutions for Businesses</b><span>AI agents · automation · operations · project management · ${FIRM.web}</span></div>${mono || ''}`);
   await render(cover(1640, 624, 58, 26), { png: path.join(dir, 'facebook-cover.png'), width: 1640, height: 624, scale: 1 });
   await render(cover(1128, 191, 30, 15), { png: path.join(dir, 'linkedin-cover.png'), width: 1128, height: 191, scale: 2 });
   const post = html('post', `body{width:1080px;height:1080px;background:#141C33;position:relative;overflow:hidden;color:#fff}.lines{top:300px;right:-200px}

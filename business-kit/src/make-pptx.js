@@ -35,7 +35,7 @@ async function deck() {
   pres.addSection({ title: 'Opening' });
   let s = add('DARK', 'Opening');
   T(s, 'AI CONSULTING · LOMÉ, TOGO', { x: 0.6, y: 1.9, w: 8, h: 0.3, fontSize: 11, color: 'C4A052', charSpacing: 3, objectName: 'eyebrow' });
-  T(s, 'Practical AI for African businesses', { x: 0.6, y: 2.25, w: 8.5, h: 1.3, fontSize: 40, bold: true, color: 'FFFFFF', objectName: 'title' });
+  T(s, 'Practical Solutions for Businesses', { x: 0.6, y: 2.25, w: 8.5, h: 1.3, fontSize: 40, bold: true, color: 'FFFFFF', objectName: 'title' });
   T(s, 'We automate one costly, repetitive process in two weeks, for a fixed price, and measure the result before you scale.', { x: 0.6, y: 3.75, w: 7, h: 0.8, fontSize: 16, color: 'C3CAE0', objectName: 'subtitle' });
   T(s, `${FIRM.web}  ·  ${FIRM.email}`, { x: 0.6, y: 4.9, w: 8, h: 0.3, fontSize: 11, color: 'C3CAE0', objectName: 'contact' });
   s.addNotes('Introduce yourself and Akouete & Partners in one sentence. Ask what they hope to get from the meeting.');

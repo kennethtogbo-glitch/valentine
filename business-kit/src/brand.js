@@ -6,7 +6,7 @@ const FONT_DIR = path.join(__dirname, '..', '..', 'public', 'fonts');
 const FIRM = {
   name: 'Akouete & Partners',
   legal: 'Akouete & Partners',
-  tagline: 'Practical AI for African businesses',
+  tagline: 'Practical Solutions for Businesses',
   city: 'Lome, Republic of Togo',
   address: 'Lome, Republic of Togo',
   phone: '+20 155 114 5805',
