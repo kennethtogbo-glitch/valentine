@@ -16,7 +16,7 @@ const FIRM = {
   url: 'https://www.akouetepartners.com',
   rccm: 'RCCM [TG-LOM-____-B-_____]',
   nif: 'NIF [__________]',
-  bank: '[Bank name], IBAN [TG__ ____ ____ ____ ____ ____ ___]',
+  bank: 'Lead Bank, account [__________], ACH routing [_________], SWIFT [________]',
 };
 
 const C = { navy: '141C33', indigo: '24346B', blue: '2F55C0', slate: '5B6FA8', brass: 'C4A052', brassText: '7A5C17',

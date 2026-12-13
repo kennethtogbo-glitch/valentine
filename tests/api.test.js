@@ -165,10 +165,10 @@ test('pricing shows USD only, with no currency switch; conversion and invoices u
 
   r = await req('POST', `/api/admin/engagements/${eng.id}/invoice-price`, { cookie: admin, body: { percent: 50 } });
   assert.equal(r.status, 201);
-  await req('PUT', '/api/admin/settings', { cookie: admin, body: { payment_instructions: 'Flooz +228 99 99 99 99' } });
+  await req('PUT', '/api/admin/settings', { cookie: admin, body: { payment_instructions: 'Lead Bank account 123456789' } });
   const print = (await req('GET', `/api/admin/invoices/${r.data.invoice_id}/print`, { cookie: admin })).data;
   assert.match(print, /How to pay/);
-  assert.match(print, /Flooz \+228 99 99 99 99/);
+  assert.match(print, /Lead Bank account 123456789/);
   assert.match(print, /750/);
   assert.doesNotMatch(print, /FCFA|XOF/);
   assert.equal((await req('PUT', '/api/admin/settings', { cookie: admin, body: { price_currency: 'XOF' } })).status, 400);

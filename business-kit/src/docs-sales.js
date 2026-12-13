@@ -28,7 +28,7 @@ module.exports = [
       ['h3', 'What we need from you'], ['bullets', ['A sponsor and a process owner, about 3 hours a week', 'Access to [tools] by day 2', '[Sample data]']],
       ['h1', '3. Investment'],
       ['table', { cols: [0.5, 0.25, 0.25], header: ['Item', 'Price', 'Payment'], rows: [['[Pilot – fixed price]', '[USD 1,500]', '50% on signature, 50% at hand-over'], ['Usage fees (AI model, WhatsApp messages)', 'At cost, about [__] a month', 'Paid directly to providers'], ['Optional after the pilot: Run plan', '[from USD 600 / month]', 'Monthly']] }],
-      ['p', 'Prices exclude taxes where they apply. You can pay by bank transfer, mobile money (Flooz, Mixx by Yas, MTN MoMo, Orange Money, Wave) or card.'],
+      ['p', 'Prices exclude taxes where they apply. You can pay in USD through Stripe (card), Wise or bank transfer to our Lead Bank account.'],
       ['h1', '4. Why Akouete & Partners'],
       ['bullets', ['**Fixed price, measured result.** You know the cost before we start and see the result before you scale.', '**Built on your tools.** No new system for your team to learn.', '**Local and bilingual.** Offices in Lome, Nairobi, Cairo and Abuja, working in French and English.', '**Your data stays yours.** NDA and data agreement as standard; we use AI providers that do not train on your data.']],
       ['h1', '5. Next steps'],

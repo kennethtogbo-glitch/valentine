@@ -100,7 +100,7 @@ async function deck() {
     T(s, p.price.replace('From ', 'From\n').replace(' / month', '\n/ month'), { x: x + 0.18, y: 1.9, w: 1.8, h: 0.95, fontSize: 15, bold: true, color: f ? 'FFFFFF' : '24346B' });
     T(s, p.when, { x: x + 0.18, y: 3.12, w: 1.8, h: 0.4, fontSize: 10, bold: true, color: f ? 'C4A052' : '2F55C0' });
     T(s, p.what, { x: x + 0.18, y: 3.52, w: 1.8, h: 1.25, fontSize: 10, color: f ? 'F2F3F7' : '1E2235' }); });
-  T(s, 'Excluding taxes; usage fees at cost. Pay by bank transfer, mobile money or card.', { x: 0.5, y: 4.9, w: 9, h: 0.25, fontSize: 10, color: '555B70' });
+  T(s, 'Excluding taxes; usage fees at cost. Pay in USD through Stripe, Wise or bank transfer.', { x: 0.5, y: 4.9, w: 9, h: 0.25, fontSize: 10, color: '555B70' });
 
   // 8 You get / we need
   s = add('CONTENT', 'Packages'); s.addText('What you get, and what we need from you', { placeholder: 'title' });

@@ -60,7 +60,7 @@ async function brochure(qr) {
     <div class="pk">${PACKAGES.map((p, i) => `<div class="card${i === 0 ? ' f' : ''}"><h3>${p.name}</h3><div class="price">${p.price}</div><div class="when">${p.when}</div><p style="margin:0;font-size:10.5pt;line-height:1.4">${p.what}</p></div>`).join('')}</div>
     <h3 style="margin-top:14px">Every pilot includes</h3>
     <ul class="check" style="columns:2;column-gap:24px;margin-bottom:8px">${['Process workshop with your team', 'Success measure agreed in writing', 'Build on your own tools and accounts', 'Supervised test on real work', 'Hand-over documents and training', 'Written recommendation for next steps'].map((x) => `<li style="break-inside:avoid;padding-top:4px;padding-bottom:4px">${x}</li>`).join('')}</ul>
-    <p class="muted" style="font-size:9pt;margin-top:10px">Prices exclude taxes where they apply. AI and messaging usage fees are paid at cost. Starter and Pilot: 50% at the start, 50% at hand-over. Pay by bank transfer, mobile money (Flooz, Mixx by Yas, MTN MoMo, Orange Money, Wave) or card.</p>
+    <p class="muted" style="font-size:9pt;margin-top:10px">Prices exclude taxes where they apply. AI and messaging usage fees are paid at cost. Starter and Pilot: 50% at the start, 50% at hand-over. Pay through Stripe (card), Wise or bank transfer to our Lead Bank account, in USD.</p>
     <div class="foot"><span>Akouete & Partners</span><span>3</span></div></section>
   <section class="page grey"><p class="eyebrow">Why us</p><h2>Why Akouete & Partners</h2>
     <div class="why">${[['Fixed price, measured result', 'You know the cost before we start and see the result before you scale.'], ['Built on your tools', 'WhatsApp, Google or Microsoft, your accounting software: no new system to learn.'], ['Local and bilingual', 'Offices in Lome, Nairobi, Cairo and Abuja, working in French and English.'], ['Your data stays yours', 'NDA and data agreement as standard. We use AI providers that do not train on your data, and keep a person in the loop where it matters.'], ['We stay after launch', 'Our Run plan monitors, fixes and improves your workflows every month.'], ['Practical, not hype', 'We start where AI pays back fastest, and tell you when it is not the right tool.']].map(([t, d]) => `<div><h3>${t}</h3><p class="muted" style="margin:0">${d}</p></div>`).join('')}</div>
@@ -131,7 +131,7 @@ async function startHere() {
   <section class="page">    <h2>What's in each folder</h2><table><tr><th>Folder</th><th>Contents</th></tr>${idx.map(([f, c]) => `<tr><td>${f}</td><td>${c}</td></tr>`).join('')}</table>
     <h2 style="margin-top:18px">Before you use the kit</h2>
     <table><tr><th>Do this once</th><th>Where</th></tr>${[
-      ['Replace the placeholders: RCCM, NIF, phone, bank and mobile money numbers', 'Footer of Letterhead.docx and every Word template (double-click the footer); Quote-Invoice-Receipt.xlsx; Payment-Instructions.docx; email signature; business cards'],
+      ['Replace the placeholders: RCCM, NIF and Lead Bank account details', 'Footer of Letterhead.docx and every Word template (double-click the footer); Quote-Invoice-Receipt.xlsx; Payment-Instructions.docx; email signature; business cards'],
       ['Have the six contracts reviewed by a lawyer in Togo (OHADA law), and translated into French for French-speaking clients', '04-Contracts'],
       ['Confirm the VAT rate and invoice wording with your accountant', 'Quote-Invoice-Receipt.xlsx'],
       ['Print business cards (85 × 55 mm, 3 mm bleed already included)', 'Business-Cards.pdf → any printer in Lome'],

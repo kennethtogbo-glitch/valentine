@@ -20,7 +20,7 @@ const DEFAULTS = {
   // Prices and invoices are in US dollars only.
   price_currency: 'USD',
   // Printed on every invoice. Replace the blanks with your real details.
-  payment_instructions: 'Mobile money: Flooz [+228 __ __ __ __] · Mixx by Yas [+228 __ __ __ __]\nBank transfer (USD): [Bank name], account [__________], IBAN [__________], SWIFT [________]\nPlease quote the invoice number as the payment reference.',
+  payment_instructions: 'Bank transfer (USD) to Lead Bank: account name Akouete & Partners, account number [__________], ACH routing number [_________], wire routing number [_________], SWIFT [________]\nStripe (card) or Wise: use the payment link on this invoice\nPlease quote the invoice number as the payment reference.',
   linkedin_url: 'https://www.linkedin.com/company/akouete-partners',
   instagram_url: 'https://www.instagram.com/akouete_partners',
   facebook_url: 'https://www.facebook.com/profile.php?id=61597663192928',

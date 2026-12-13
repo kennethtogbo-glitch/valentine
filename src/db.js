@@ -229,7 +229,7 @@ CREATE TABLE IF NOT EXISTS invoices (
   tax_rate_bp INTEGER NOT NULL DEFAULT 0,
   status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','sent','paid','void')),
   paid_on TEXT,
-  payment_method TEXT CHECK (payment_method IN ('stripe','mobile_money','bank_transfer','paystack','other')),
+  payment_method TEXT CHECK (payment_method IN ('stripe','wise','bank_transfer','mobile_money','paystack','other')),
   payment_link TEXT,
   payment_reference TEXT,
   notes TEXT,

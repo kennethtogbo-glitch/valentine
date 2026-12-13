@@ -373,7 +373,7 @@ const FAQ = [
   ['Which AI tools do you use?', 'We choose per job: models from Anthropic (Claude), OpenAI or Google, connected with automation platforms such as Make or n8n. You own the accounts and the workflows we build.'],
   ['What about our data?', 'We sign an NDA and a data processing agreement before we start, use the minimum data needed, and follow the data protection laws of Togo, Ghana and Nigeria.'],
   ['Do you work in French?', 'Yes. We work in French and English, and the assistants we build can answer customers in both.'],
-  ['How do we pay?', 'All prices and invoices are in US dollars (USD). You can pay by bank transfer, card or mobile money (such as Flooz, Mixx by Yas, MTN MoMo, Orange Money or Wave). Starter and pilots are invoiced 50% at kickoff and 50% on hand-over.'],
+  ['How do we pay?', 'All prices and invoices are in US dollars (USD). You can pay by card through Stripe, through Wise, or by bank transfer to our Lead Bank account. Starter and pilots are invoiced 50% at kickoff and 50% on hand-over.'],
 ];
 
 function pricing(s, packages) {
@@ -383,7 +383,7 @@ function pricing(s, packages) {
     ? pageHero('Pricing', 'Simple, fixed prices', 'Start with the all-in Starter, or test a bigger workflow with a two-week pilot. All prices in US dollars (USD).')
     : pageHero('Packages', 'Start small, scale what works', 'Every package has a fixed price, agreed in writing after a 30-minute discovery call. No hourly surprises.')}
 <section class="section"><div class="wrap">${currencySwitch(s, packages)}${packageCards(packages, s) || '<p class="muted">Pricing is being updated. Book a call for a quote.</p>'}
-<p class="muted small center">Prices exclude VAT where it applies. You are invoiced in the currency you choose, and can pay by bank transfer, card or mobile money.</p></div></section>
+<p class="muted small center">Prices exclude VAT where it applies. You are invoiced in US dollars and can pay through Stripe, Wise or bank transfer.</p></div></section>
 <section class="section section-tint"><div class="wrap split">
   <div><p class="eyebrow">Questions</p><h2>Before you ask</h2></div>
   <dl class="faq">${FAQ.map(([q, a]) => `<div><dt>${e(q)}</dt><dd>${e(a)}</dd></div>`).join('')}</dl>

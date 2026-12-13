@@ -487,7 +487,7 @@ ${items.map((i) => `<tr><td>${escapeHtml(i.description)}</td><td class="num">${i
 <tr><td colspan="3">Tax (${(inv.tax_rate_bp / 100).toFixed(2)}%)</td><td class="num">${m(inv.tax_cents)}</td></tr>
 <tr class="total"><td colspan="3">Total due</td><td class="num">${m(inv.total_cents)}</td></tr></tfoot></table>
 ${inv.status !== 'paid' && (inv.payment_link || s.payment_instructions) ? `<section class="pay"><h3>How to pay</h3>
-${inv.payment_link ? `<p><strong>Online (mobile money or card):</strong> <a href="${escapeHtml(inv.payment_link)}">${escapeHtml(inv.payment_link)}</a></p>` : ''}
+${inv.payment_link ? `<p><strong>Pay online (Stripe or Wise):</strong> <a href="${escapeHtml(inv.payment_link)}">${escapeHtml(inv.payment_link)}</a></p>` : ''}
 ${s.payment_instructions ? `<p>${escapeHtml(s.payment_instructions).replace(/\n/g, '<br>')}</p>` : ''}</section>` : ''}
 ${inv.notes ? `<section class="notes"><h3>Notes</h3><p>${escapeHtml(inv.notes).replace(/\n/g, '<br>')}</p></section>` : ''}
 <p class="thanks">Thank you for your business.</p></main><script src="/admin/print.js"></script></body></html>`);

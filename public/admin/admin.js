@@ -924,7 +924,7 @@
     ['firm_name', 'Firm name'], ['tagline', 'Tagline'], ['headline', 'Home page headline'], ['intro', 'Introduction (home page)', 'text'],
     ['about', 'About page (Markdown)', 'text'], ['hero_stats', 'Home page figures (one per line: value|label)', 'text'],
     ['show_prices', 'Show prices on the website', 'yesno'],
-    ['payment_instructions', 'Payment instructions printed on invoices (mobile money numbers, bank details)', 'text'],
+    ['payment_instructions', 'Payment instructions printed on invoices (Lead Bank details, Stripe or Wise)', 'text'],
     ['booking_url', 'Cal.com or Calendly booking link (embedded on /book)'], ['email', 'Public email'], ['phone', 'Phone'], ['whatsapp', 'WhatsApp number'],
     ['address', 'Address', 'text'], ['office_hours', 'Office hours'], ['default_currency', 'Currency (USD only)'],
     ['linkedin_url', 'LinkedIn URL'], ['instagram_url', 'Instagram URL'], ['facebook_url', 'Facebook URL'], ['tiktok_url', 'TikTok URL'],

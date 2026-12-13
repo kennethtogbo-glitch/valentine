@@ -6,7 +6,6 @@ Work through the sections in order. Items marked ★ block the launch; the rest 
 
 - [ ] ★ Register the company at the CFE in Lome, and get your tax number (NIF) from the OTR
 - [ ] ★ Open a business bank account in the company's name
-- [ ] Open mobile money merchant accounts: Flooz (Moov Africa) and Mixx by Yas (Togocom, formerly T-Money)
 - [ ] ★ Prepare three contract templates:
   - a pilot agreement (scope, success measure, fixed price, 50/50 payment);
   - an NDA;
@@ -82,14 +81,11 @@ Work through the sections in order. Items marked ★ block the launch; the rest 
 
 ## 7. Payments
 
-- [ ] ★ Decide how clients pay before Stripe is available. Stripe does not open accounts for Togo companies, so start with:
-  - bank transfer in USD (SWIFT);
-  - Flooz and Mixx by Yas merchant numbers;
-  - a payment aggregator with payment links, which takes mobile money from several countries (MTN MoMo, Orange Money, Wave, Moov) and cards: for example FedaPay, CinetPay or PayDunya. Compare coverage, fees and payout times
-- [ ] ★ Write your real merchant numbers and bank details in **Site settings → Payment instructions**. They print on every unpaid invoice
+- [ ] ★ Payment methods: **Stripe**, **Wise** or **bank transfer to the Lead Bank account** only, all in USD (no mobile money or cash)
+  - put the Lead Bank account number, ACH and wire routing numbers and SWIFT code in the invoice template, Payment-Instructions.docx and the back office settings;
+  - open a Wise Business account to receive and send USD;
 - [ ] ★ Create payment links and test a small real payment end to end
-- [ ] Clients in Nigeria and Ghana: start with bank transfer, then add Paystack or Flutterwave once you have an entity they accept
-- [ ] Once the Delaware company and Stripe are ready, create Stripe Payment Links for international clients paying by card (Starter USD 250 + 250, Pilot USD 750 + 750). Wise or Payoneer can receive USD and EUR transfers
+- [ ] Create Stripe Payment Links for card payments (Starter USD 250 + 250, Pilot USD 750 + 750)
 - [ ] For each invoice: paste the link into the invoice's *payment link* field, send it, and mark it *paid* with the payment reference
 - [ ] Choose invoice numbering and the tax rate with your accountant. The invoice's tax field is available
 

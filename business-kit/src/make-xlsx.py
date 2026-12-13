@@ -134,9 +134,9 @@ def document(title, kind):
     ws.cell(row=t + len(labels) - 1, column=3).alignment = Alignment(horizontal='right')
     nr = t + len(labels) + 1
     notes = {
-        'Invoice': ['HOW TO PAY – quote the invoice number as the reference', 'Bank transfer: Akouete & Partners · [Bank] · IBAN [TG__ ____ ____ ____ ____ ____ ___] · SWIFT [________]', 'Mobile money: Flooz [__ __ __ __] · Mixx by Yas [__ __ __ __]', 'Card or mobile money from other countries: [payment link]', 'Payment due by the due date above. Bank and transfer fees are paid by the sender.'],
+        'Invoice': ['HOW TO PAY – quote the invoice number as the reference', 'Bank transfer (USD): Akouete & Partners · Lead Bank · Account [__________] · ACH routing [_________] · SWIFT [________]', 'Stripe (card) or Wise: [payment link]', 'We accept Stripe, Wise or bank transfer only.', 'Payment due by the due date above. Bank and transfer fees are paid by the sender.'],
         'Quote': ['TERMS', 'Prices exclude taxes where they apply. Third-party software and usage fees are paid at cost.', 'Payment: 50% on signature, 50% on hand-over (Run plans monthly in advance).', 'This quote is valid until the date above. To accept, sign below or reply by email.', 'Accepted by (name, signature, date): ____________________________________________'],
-        'Receipt': ['PAYMENT DETAILS', 'Method: [Bank transfer / Flooz / Mixx by Yas / card]  ·  Reference: [transaction ID]', 'Received with thanks.', 'Signed for Akouete & Partners: ______________________'],
+        'Receipt': ['PAYMENT DETAILS', 'Method: [Bank transfer (Lead Bank) / Stripe / Wise]  ·  Reference: [transaction ID]', 'Received with thanks.', 'Signed for Akouete & Partners: ______________________'],
     }[kind]
     for i, tx in enumerate(notes):
         c = ws.cell(row=nr + i, column=2, value=tx); c.font = F(size=9, bold=(i == 0), color=INDIGO if i == 0 else '1E2235')

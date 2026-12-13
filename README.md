@@ -14,7 +14,7 @@ The website and back office for Akouete & Partners (Lome, Republic of Togo). The
 | **Outreach list** | Import the cold-outreach list from CSV (thousands of rows, English or French headers, comma or semicolon). Duplicates are skipped by email or company domain. Tier companies A/B/C, tag campaigns and track each company's stage (new → contacted → replied → call booked → proposal → won/lost). Select many rows to update them at once. One click turns a won prospect into a client with a pilot engagement |
 | **Pipeline** | Website inquiries, **social media leads** (Facebook, Instagram, LinkedIn and WhatsApp, sent by your automation tool) and discovery-call requests. Each lead shows its source and campaign, and the dashboard compares leads by source. An inquiry converts into a client and an engagement |
 | **Delivery** | Clients, engagements (references like `AP-2026-0001`; a pilot's end date is set 14 days after it starts), tasks and internal notes |
-| **Billing** | Invoice an engagement's agreed price, either 50% at kickoff and 50% at hand-over or 100% at once. You can also invoice unbilled time for hourly work. Each invoice carries a payment link (Stripe or mobile money) and has a printable/PDF version |
+| **Billing** | Invoice an engagement's agreed price, either 50% at kickoff and 50% at hand-over or 100% at once. You can also invoice unbilled time for hourly work. Each invoice carries a payment link (Stripe or Wise) and has a printable/PDF version |
 | **Website CMS** | Edit packages and prices, services, people, insights (Markdown) and site settings without touching code |
 | **System** | Users and roles (admin/staff), an outbox of every email, a full audit log, and CSV export of any list |
 
@@ -50,8 +50,8 @@ Run the tests with `npm test`.
   - The app sends you an alert for each new inquiry and booking, and sends the visitor a confirmation.
   - Without SMTP, messages wait in *System → Outbox*.
 - **HubSpot CRM:** create a private app with the `crm.objects.contacts.write` scope and put its token in `HUBSPOT_TOKEN`. Every website inquiry and booking is then copied into HubSpot as a contact. The back office stays the record of your pipeline.
-- **Stripe or mobile money:**
-  1. Create a payment link in Stripe (or your mobile-money provider).
+- **Stripe or Wise:**
+  1. Create a payment link in Stripe (or a payment request in Wise).
   2. Paste it into the invoice's *payment link* field.
   3. The printable invoice then shows a "Pay online" link, and *Copy payment link* in the back office puts it on your clipboard for email or WhatsApp.
   4. When the money arrives, mark the invoice paid and record the payment reference.
