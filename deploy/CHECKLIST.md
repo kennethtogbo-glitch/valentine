@@ -66,7 +66,7 @@ Work through the sections in order. Items marked ★ block the launch; the rest 
 - [ ] HubSpot settings (gear icon → Account Defaults):
   - time zone **Africa/Cairo**;
   - Branding: upload `logo-horizontal.png` (Drive folder or business kit), primary colour **#141C33**, accent **#C9A24A**;
-  - keep **USD** as the main currency; add EUR, XOF, NGN and GHS under *Currencies* if your plan offers it
+  - keep **USD** as the only currency (all prices, quotes and invoices are in USD)
 - [ ] ★ Facebook and Instagram lead forms:
   - create a Meta Business account; link the Facebook page and **@akouete_partners** on Instagram (send Claude the Facebook page link for the website);
   - create an Instant Form: first name, last name, email, phone, company, "What do you want to automate?";
@@ -83,7 +83,7 @@ Work through the sections in order. Items marked ★ block the launch; the rest 
 ## 7. Payments
 
 - [ ] ★ Decide how clients pay before Stripe is available. Stripe does not open accounts for Togo companies, so start with:
-  - bank transfer in FCFA (instant within the WAEMU zone; SWIFT for clients outside it);
+  - bank transfer in USD (SWIFT);
   - Flooz and Mixx by Yas merchant numbers;
   - a payment aggregator with payment links, which takes mobile money from several countries (MTN MoMo, Orange Money, Wave, Moov) and cards: for example FedaPay, CinetPay or PayDunya. Compare coverage, fees and payout times
 - [ ] ★ Write your real merchant numbers and bank details in **Site settings → Payment instructions**. They print on every unpaid invoice

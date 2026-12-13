@@ -189,12 +189,10 @@ function showPrices(s) {
 /* Prices per currency. Each package stores round list prices per currency (not live
    conversions); with more than one currency below, visitors get a switch. */
 // Display order of the currency switch; the first one is shown by default.
+// Prices are shown in US dollars only. Add a row here to offer more currencies
+// again; with two or more, visitors get a switch.
 const CURRENCIES = [
   ['USD', 'USD', (n) => `USD\u00a0${n.toLocaleString('en-US')}`],
-  ['EUR', 'Euro', (n) => `€${n.toLocaleString('en-US')}`],
-  ['XOF', 'FCFA', (n) => `${n.toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, '\u202f')}\u00a0FCFA`],
-  ['NGN', 'Naira', (n) => `₦${n.toLocaleString('en-US')}`],
-  ['GHS', 'Cedi', (n) => `GH₵${n.toLocaleString('en-US')}`],
 ];
 
 function packagePrices(p) {
@@ -375,14 +373,14 @@ const FAQ = [
   ['Which AI tools do you use?', 'We choose per job: models from Anthropic (Claude), OpenAI or Google, connected with automation platforms such as Make or n8n. You own the accounts and the workflows we build.'],
   ['What about our data?', 'We sign an NDA and a data processing agreement before we start, use the minimum data needed, and follow the data protection laws of Togo, Ghana and Nigeria.'],
   ['Do you work in French?', 'Yes. We work in French and English, and the assistants we build can answer customers in both.'],
-  ['How do we pay?', 'In US dollars, euros, FCFA, naira or cedis: by mobile money (such as Flooz, Mixx by Yas, MTN MoMo, Orange Money or Wave), bank transfer, or card. Starter and pilots are invoiced 50% at kickoff and 50% on hand-over.'],
+  ['How do we pay?', 'All prices and invoices are in US dollars (USD). You can pay by bank transfer, card or mobile money (such as Flooz, Mixx by Yas, MTN MoMo, Orange Money or Wave). Starter and pilots are invoiced 50% at kickoff and 50% on hand-over.'],
 ];
 
 function pricing(s, packages) {
   return layout(s, {
     title: 'Pricing', path: '/pricing', description: 'Fixed-price AI pilots, builds and monthly support.',
     body: `${showPrices(s)
-    ? pageHero('Pricing', 'Simple, fixed prices', 'Start with the all-in Starter, or test a bigger workflow with a two-week pilot. Prices in US dollars, euros, FCFA, naira or cedis.')
+    ? pageHero('Pricing', 'Simple, fixed prices', 'Start with the all-in Starter, or test a bigger workflow with a two-week pilot. All prices in US dollars (USD).')
     : pageHero('Packages', 'Start small, scale what works', 'Every package has a fixed price, agreed in writing after a 30-minute discovery call. No hourly surprises.')}
 <section class="section"><div class="wrap">${currencySwitch(s, packages)}${packageCards(packages, s) || '<p class="muted">Pricing is being updated. Book a call for a quote.</p>'}
 <p class="muted small center">Prices exclude VAT where it applies. You are invoiced in the currency you choose, and can pay by bank transfer, card or mobile money.</p></div></section>

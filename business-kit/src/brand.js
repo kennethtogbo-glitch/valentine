@@ -23,13 +23,13 @@ const C = { navy: '141C33', indigo: '24346B', blue: '2F55C0', slate: '5B6FA8', b
   text: '1E2235', muted: '555B70', line: 'D9DCE3', grey: 'EFEFF1', paper: 'F6F6F8', white: 'FFFFFF' };
 
 const PACKAGES = [
-  { name: 'Starter', price: '300 000 FCFA', usd: 'USD 500', when: 'About 1 week + 3 months of running',
+  { name: 'Starter', price: 'USD 500', when: 'About 1 week + 3 months of running',
     what: 'One AI assistant or automation for a single task, built on your tools, hosted and fixed for 3 months, with a short training session.' },
-  { name: 'Pilot', price: '900 000 FCFA', usd: 'USD 1,500', when: 'Fixed price, 2 weeks',
+  { name: 'Pilot', price: 'USD 1,500', when: 'Fixed price, 2 weeks',
     what: 'One workflow automated and tested on real work, with a measured result, hand-over documents and a recommendation.' },
-  { name: 'Build', price: 'From 2 400 000 FCFA', usd: 'from USD 4,000', when: '4–6 weeks',
+  { name: 'Build', price: 'From USD 4,000', when: '4–6 weeks',
     what: 'Up to 4 connected workflows rolled out across a team, integrated with your CRM, accounting or ERP, with staff training.' },
-  { name: 'Run', price: 'From 360 000 FCFA / month', usd: 'from USD 600 / month', when: 'Monthly, cancel any time',
+  { name: 'Run', price: 'From USD 600 / month', when: 'Monthly, cancel any time',
     what: 'Monitoring, fixes, monthly improvements, a usage and savings report, and priority support.' },
 ];
 

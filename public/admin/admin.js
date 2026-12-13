@@ -6,10 +6,10 @@
   var GROUPS = ['Pipeline', 'Delivery', 'Billing', 'Website', 'System'];
   var LOOKUP_RESOURCES = ['clients', 'engagements', 'services', 'packages', 'team_members', 'invoices'];
   var GOAL_PAYING_CLIENTS = 3;
-  var CURRENCY_CHOICES = [['XOF', 'FCFA (XOF)'], ['USD', 'US dollars (USD)'], ['NGN', 'Naira (NGN)'], ['GHS', 'Cedis (GHS)'], ['EUR', 'Euros (EUR)']];
+  var CURRENCY_CHOICES = [['USD', 'US dollars (USD)']];
   function currencySelect() {
     var sel = h('select', { name: 'currency' }, CURRENCY_CHOICES.map(function (c) { return h('option', { value: c[0] }, c[1]); }));
-    sel.value = S.priceCurrency || 'XOF';
+    sel.value = 'USD';
     return sel;
   }
   function packageSelect(selected) {
@@ -196,7 +196,7 @@
 
   function start() {
     return Promise.all([api('GET', '/meta'), loadLookups()]).then(function (r) {
-      S.meta = r[0]; S.user = r[0].user; S.currency = r[0].currency || 'USD'; S.priceCurrency = r[0].priceCurrency || 'XOF';
+      S.meta = r[0]; S.user = r[0].user; S.currency = r[0].currency || 'USD'; S.priceCurrency = 'USD';
       $('#login').hidden = true; $('#boot').hidden = true; $('#app').hidden = false;
       $('#user-name').textContent = S.user.name;
       renderNav(); refreshCounts(); route();
@@ -924,10 +924,9 @@
     ['firm_name', 'Firm name'], ['tagline', 'Tagline'], ['headline', 'Home page headline'], ['intro', 'Introduction (home page)', 'text'],
     ['about', 'About page (Markdown)', 'text'], ['hero_stats', 'Home page figures (one per line: value|label)', 'text'],
     ['show_prices', 'Show prices on the website', 'yesno'],
-    ['price_currency', 'Currency shown first on the website', 'currency'],
     ['payment_instructions', 'Payment instructions printed on invoices (mobile money numbers, bank details)', 'text'],
     ['booking_url', 'Cal.com or Calendly booking link (embedded on /book)'], ['email', 'Public email'], ['phone', 'Phone'], ['whatsapp', 'WhatsApp number'],
-    ['address', 'Address', 'text'], ['office_hours', 'Office hours'], ['default_currency', 'Default currency (USD, XOF, GHS, NGN, EUR)'],
+    ['address', 'Address', 'text'], ['office_hours', 'Office hours'], ['default_currency', 'Currency (USD only)'],
     ['linkedin_url', 'LinkedIn URL'], ['instagram_url', 'Instagram URL'], ['facebook_url', 'Facebook URL'], ['tiktok_url', 'TikTok URL'],
   ];
   function settingsView() {
@@ -943,7 +942,7 @@
           : f[2] === 'yesno' ? h('select', { id: 's-' + f[0] }, h('option', { value: 'yes' }, 'Yes: show package prices'), h('option', { value: 'no' }, 'No: show "Fixed price, quoted after a call"'))
           : h('input', { id: 's-' + f[0], value: s[f[0]] || '' });
         if (f[2] === 'yesno') input.value = s[f[0]] === 'no' ? 'no' : 'yes';
-        if (f[2] === 'currency') input.value = s[f[0]] || 'XOF';
+        if (f[2] === 'currency') input.value = 'USD';
         input.disabled = !isAdmin;
         inputs[f[0]] = input;
         return h('div', { class: 'f' + (f[2] === 'text' ? ' wide' : '') }, h('label', { for: input.id }, f[1]), input);

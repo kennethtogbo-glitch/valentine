@@ -6,7 +6,7 @@ const PHASES = [
   ['1', 'Attract', 'Get seen', [
     ['Social media', 'Posts and lead ads on LinkedIn, Facebook and Instagram', 'Social-Media-Profiles'],
     ['Outreach', '10,000 companies imported in waves into the Outreach list; 3-step emails from the outreach domain', 'Cold-Email-Sequence'],
-    ['Website', 'www.akouetepartners.com: services, prices in FCFA, contact form, booking', 'Brochure · Business cards']]],
+    ['Website', 'www.akouetepartners.com: services, prices in USD, contact form, booking', 'Brochure · Business cards']]],
   ['2', 'Capture', 'Automatic', [
     ['Back office', 'Every lead lands in Inquiries with its source (website, facebook, instagram, linkedin…)', 'CRM: Inquiries'],
     ['Emails', 'Team alert, and a branded thank-you email to the lead', 'Navy letterhead emails'],
@@ -16,7 +16,7 @@ const PHASES = [
     ['Discovery call', '30 minutes on Cal.com; score the lead out of 12', 'Discovery-Call-Guide · Sales-Deck'],
     ['NDA', 'If they will share data before signing', '01-Mutual-NDA']]],
   ['4', 'Win', 'Within 24 hours', [
-    ['Proposal', 'Fixed price in the client\'s currency: Starter 300 000 FCFA, Pilot 900 000 FCFA', 'Proposal-Template · Quote'],
+    ['Proposal', 'Fixed price in USD: Starter USD 500, Pilot USD 1,500', 'Proposal-Template · Quote'],
     ['Contract', 'Pilot Agreement (or MSA + SOW for Build) and Data Processing Agreement', '02 · 03 · 04 · 05'],
     ['Convert & invoice', 'Client and engagement AP-2027-0001 in the back office; invoice 50%', 'Invoice · Payment-Instructions']]],
   ['5', 'Deliver', '14 days', [

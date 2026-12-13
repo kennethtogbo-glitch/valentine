@@ -24,7 +24,7 @@ module.exports = [
     file: `${D6}/02-Onboarding-and-Access-Form.docx`, title: 'Client Onboarding and Access Form', subtitle: 'Please return within 2 working days of signature. Never write passwords in this form: invite our team to your tools instead.', meta: 'Client-facing · Onboarding',
     body: [
       ['h1', '1. Company and billing'],
-      ['fields', [['Company legal name', ''], ['Registration number (RCCM) and tax number (NIF)', ''], ['Billing address', ''], ['Invoice recipient (name, email)', ''], ['Purchase order number (if needed)', ''], ['Preferred currency', '☐ FCFA  ☐ NGN  ☐ GHS  ☐ USD  ☐ EUR'], ['Preferred payment method', '☐ Bank transfer  ☐ Mobile money  ☐ Card']]],
+      ['fields', [['Company legal name', ''], ['Registration number (RCCM) and tax number (NIF)', ''], ['Billing address', ''], ['Invoice recipient (name, email)', ''], ['Purchase order number (if needed)', ''], ['Invoice currency', 'USD'], ['Preferred payment method', '☐ Bank transfer  ☐ Mobile money  ☐ Card']]],
       ['h1', '2. People'],
       ['table', { cols: [0.25, 0.25, 0.25, 0.25], header: ['Role', 'Name and title', 'Email', 'Phone / WhatsApp'], rows: [['Sponsor (decides)', '', '', ''], ['Process owner', '', '', ''], ['IT / admin contact', '', '', ''], ['Users to train', '', '', '']] }],
       ['h1', '3. The process'],
@@ -60,7 +60,7 @@ module.exports = [
   {
     file: `${D6}/05-Change-Request-Form.docx`, title: 'Change Request', subtitle: 'Use for any change to scope, dates or price. Work on the change starts only after both signatures.', meta: 'CR [number] · Project [name]',
     body: [
-      ['fields', [['Requested by', ''], ['Date', ''], ['Description of the change', ''], ['Reason', ''], ['Impact on scope', ''], ['Impact on timetable', ''], ['Impact on price', '[+ ___ FCFA / no change]'], ['Impact on success measure', '']]],
+      ['fields', [['Requested by', ''], ['Date', ''], ['Description of the change', ''], ['Reason', ''], ['Impact on scope', ''], ['Impact on timetable', ''], ['Impact on price', '[+ USD ___ / no change]'], ['Impact on success measure', '']]],
       ['p', 'All other terms of the agreement stay the same.'],
       ['sign'],
     ],
@@ -141,13 +141,13 @@ module.exports = [
     body: [
       ['p', 'Please always quote the **invoice number** as the payment reference, and send proof of payment to ' + FIRM.email + '.'],
       ['h1', 'Bank transfer'],
-      ['fields', [['Account name', FIRM.legal], ['Bank', '[Bank name, branch]'], ['Account number / IBAN', '[TG__ ____ ____ ____ ____ ____ ___]'], ['SWIFT / BIC', '[________]'], ['Currencies', 'FCFA (XOF); USD and EUR on request']]],
+      ['fields', [['Account name', FIRM.legal], ['Bank', '[Bank name, branch]'], ['Account number / IBAN', '[TG__ ____ ____ ____ ____ ____ ___]'], ['SWIFT / BIC', '[________]'], ['Currency', 'USD']]],
       ['h1', 'Mobile money (Togo)'],
       ['fields', [['Flooz (Moov Africa)', 'Merchant number [__ __ __ __] – name Akouete & Partners'], ['Mixx by Yas', 'Merchant number [__ __ __ __] – name Akouete & Partners']]],
       ['h1', 'Card or mobile money from other countries'],
       ['p', 'Use the **payment link** on your invoice. It accepts cards and mobile money such as MTN MoMo, Orange Money, Moov and Wave, depending on your country.'],
-      ['h1', 'Clients in Nigeria and Ghana'],
-      ['p', 'Pay by international bank transfer in USD to the account above, or by the payment link. Naira and cedi payment options will be added.'],
+      ['h1', 'Currency'],
+      ['p', 'All invoices are in **US dollars (USD)**. Pay by international bank transfer in USD to the account above, or by the payment link.'],
       ['small', 'Bank and transfer fees are paid by the sender. Prices exclude taxes where they apply.'],
     ],
   },

@@ -173,7 +173,7 @@ router.put('/settings', auth.requireRole('admin'), wrap((req, res) => {
   const errors = {};
   if ('firm_name' in body && !String(body.firm_name).trim()) errors.firm_name = 'Required';
   if ('show_prices' in body && !['yes', 'no'].includes(String(body.show_prices))) errors.show_prices = 'Choose yes or no';
-  if ('price_currency' in body && !['XOF', 'NGN', 'GHS', 'USD', 'EUR'].includes(String(body.price_currency))) errors.price_currency = 'Choose XOF, NGN, GHS, USD or EUR';
+  if ('price_currency' in body && String(body.price_currency) !== 'USD') errors.price_currency = 'Prices are in USD only';
   if (Object.keys(errors).length) throw new HttpError(400, 'Please fix the highlighted fields', errors);
   const out = settings.update(body);
   audit(req, 'settings.update', 'settings', null, { keys: Object.keys(body) });
@@ -275,8 +275,8 @@ function packagePriceIn(pkg, currency) {
 
 function createEngagement(d, { title, client_id, service_id = null, package_id = null, lead_id = null, description = null, currency = null }) {
   const pkg = package_id ? d.prepare('SELECT * FROM packages WHERE id = ?').get(package_id) : null;
-  if (currency && !['USD', 'XOF', 'NGN', 'GHS', 'EUR'].includes(currency)) throw new HttpError(400, 'Unknown currency', { currency: 'Choose USD, XOF, NGN, GHS or EUR' });
-  const cur = currency || (pkg ? pkg.currency : (settings.getAll().default_currency || 'USD'));
+  if (currency && currency !== 'USD') throw new HttpError(400, 'Unknown currency', { currency: 'Prices and invoices are in USD only' });
+  const cur = 'USD';
   const data = {
     title, client_id, service_id, package_id: pkg ? pkg.id : null, lead_id, description,
     billing_type: pkg ? pkg.billing_type : 'pilot', price_cents: packagePriceIn(pkg, cur),

@@ -147,23 +147,20 @@ test('prices can be hidden from the website', async () => {
   assert.equal(integ.data.leads_webhook.configured, true);
 });
 
-test('pricing shows USD first, then EUR, FCFA, naira and cedis; conversion and invoices use the chosen currency', async () => {
+test('pricing shows USD only, with no currency switch; conversion and invoices use USD', async () => {
   const page = (await req('GET', '/pricing')).data;
-  assert.match(page, /class="cur-switch"/);
-  const order = [...page.match(/<div class="cur-switch"[\s\S]*?<\/div>/)[0].matchAll(/data-cur="([A-Z]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(order, ['USD', 'EUR', 'XOF', 'NGN', 'GHS']);
-  assert.match(page, /<span class="amt" data-cur="USD"><span class="n">USD\u00a01,500<\/span><\/span>/, 'USD visible by default');
-  assert.match(page, /<span class="amt" data-cur="XOF" hidden><span class="n">900\u202f000\u00a0FCFA<\/span><\/span>/);
-  assert.match(page, /data-cur="NGN" hidden><small>From<\/small> <span class="n">₦900,000<\/span> <small>\/ month<\/small>/);
+  assert.doesNotMatch(page, /class="cur-switch"/);
+  assert.doesNotMatch(page, /FCFA|₦|GH₵|€/);
+  assert.match(page, /<span class="amt" data-cur="USD"><span class="n">USD\u00a01,500<\/span><\/span>/);
 
   const admin = await login('admin@test.io', 'admin-password-1');
   const pilot = db.get().prepare("SELECT id FROM packages WHERE slug = 'pilot'").get();
-  const pid = Number(db.get().prepare("INSERT INTO prospects (company, email, stage) VALUES ('FCFA Client', 'boss@fcfa.example', 'call_booked')").run().lastInsertRowid);
-  let r = await req('POST', `/api/admin/prospects/${pid}/convert`, { cookie: admin, body: { open_engagement: true, package_id: pilot.id, currency: 'XOF' } });
+  const pid = Number(db.get().prepare("INSERT INTO prospects (company, email, stage) VALUES ('USD Client', 'boss@usd.example', 'call_booked')").run().lastInsertRowid);
+  let r = await req('POST', `/api/admin/prospects/${pid}/convert`, { cookie: admin, body: { open_engagement: true, package_id: pilot.id } });
   assert.equal(r.status, 200, JSON.stringify(r.data));
   const eng = (await req('GET', `/api/admin/engagements/${r.data.engagement_id}`, { cookie: admin })).data;
-  assert.equal(eng.currency, 'XOF');
-  assert.equal(eng.price_cents, 900000 * 100);
+  assert.equal(eng.currency, 'USD');
+  assert.equal(eng.price_cents, 1500 * 100);
   assert.equal((await req('POST', `/api/admin/prospects/${pid}/convert`, { cookie: admin, body: {} })).status, 409);
 
   r = await req('POST', `/api/admin/engagements/${eng.id}/invoice-price`, { cookie: admin, body: { percent: 50 } });
@@ -172,8 +169,9 @@ test('pricing shows USD first, then EUR, FCFA, naira and cedis; conversion and i
   const print = (await req('GET', `/api/admin/invoices/${r.data.invoice_id}/print`, { cookie: admin })).data;
   assert.match(print, /How to pay/);
   assert.match(print, /Flooz \+228 99 99 99 99/);
-  assert.match(print, /450,000/);
-  assert.equal((await req('PUT', '/api/admin/settings', { cookie: admin, body: { price_currency: 'JPY' } })).status, 400);
+  assert.match(print, /750/);
+  assert.doesNotMatch(print, /FCFA|XOF/);
+  assert.equal((await req('PUT', '/api/admin/settings', { cookie: admin, body: { price_currency: 'XOF' } })).status, 400);
 });
 
 test('booking requires a future time', async () => {

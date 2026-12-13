@@ -17,10 +17,10 @@ const DEFAULTS = {
   default_currency: 'USD',
   // yes = show package prices on the website; no = show "Fixed price, quoted after a call" instead.
   show_prices: 'yes',
-  // Currency shown first on the website: USD, EUR, XOF (FCFA), NGN or GHS. Visitors can switch.
+  // Prices and invoices are in US dollars only.
   price_currency: 'USD',
   // Printed on every invoice. Replace the blanks with your real details.
-  payment_instructions: 'Mobile money: Flooz [+228 __ __ __ __] · Mixx by Yas [+228 __ __ __ __]\nBank transfer (FCFA): [Bank name], account [__________], IBAN [__________], SWIFT [________]\nPlease quote the invoice number as the payment reference.',
+  payment_instructions: 'Mobile money: Flooz [+228 __ __ __ __] · Mixx by Yas [+228 __ __ __ __]\nBank transfer (USD): [Bank name], account [__________], IBAN [__________], SWIFT [________]\nPlease quote the invoice number as the payment reference.',
   linkedin_url: 'https://www.linkedin.com/company/akouete-partners',
   instagram_url: 'https://www.instagram.com/akouete_partners',
   facebook_url: 'https://www.facebook.com/profile.php?id=61597663192928',

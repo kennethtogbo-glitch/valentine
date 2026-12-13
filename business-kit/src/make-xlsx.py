@@ -17,7 +17,7 @@ inp = PatternFill('solid', fgColor=INPUT)
 navy = PatternFill('solid', fgColor=NAVY)
 paper = PatternFill('solid', fgColor=PAPER)
 FIRM = ['Akouete & Partners', 'Lome, Republic of Togo', 'RCCM [TG-LOM-____-B-_____] · NIF [__________]', 'clients@akouetepartners.com · www.akouetepartners.com · +20 155 114 5805']
-CUR = ['XOF', 'NGN', 'GHS', 'USD', 'EUR']
+CUR = ['USD']
 wb = Workbook()
 
 def base(ws, widths):
@@ -33,8 +33,8 @@ lines = [
  'How to use this workbook',
  '1. Keep this file as your master. For each new document, copy the sheet (right-click the tab > Move or Copy > Create a copy) and rename it, e.g. INV-2027-0001.',
  '2. Only edit the yellow cells. Type the date yourself (do not use =TODAY(), which changes every day). Totals, tax and balance are calculated automatically.',
- '3. Choose the currency in the yellow currency cell (XOF = FCFA, NGN, GHS, USD, EUR). FCFA amounts show without decimals.',
- '4. Prices for each package and currency are on the "Price list" sheet. They match the website; change both together.',
+ '3. All quotes, invoices and receipts are in US dollars (USD).',
+ '4. Prices for each package are on the "Price list" sheet. They match the website; change both together.',
  '5. To send: File > Save as / Export > PDF, only the active sheet. Attach "Payment instructions" if the client needs it.',
  '6. Record every invoice on the "Register" sheet and update its status when paid. Overdue days are calculated for you.',
  '',
@@ -49,17 +49,17 @@ for i, t in enumerate(lines):
 # ---------- Price list ----------
 pl = wb.create_sheet('Price list'); base(pl, {'A': 3, 'B': 34, 'C': 16, 'D': 16, 'E': 16, 'F': 16, 'G': 16, 'H': 18})
 pl['B2'] = 'Price list (excluding taxes)'; pl['B2'].font = F(size=14, bold=True, color=NAVY)
-hdr = ['Package', 'XOF (FCFA)', 'NGN', 'GHS', 'USD', 'EUR', 'Billing']
+hdr = ['Package', 'USD', 'Billing']
 for j, h in enumerate(hdr):
     c = pl.cell(row=4, column=2 + j, value=h); c.font = F(size=10, bold=True, color='FFFFFF'); c.fill = navy; c.border = box
-rows = [['Starter (build + 3 months running)', 300000, 750000, 6500, 500, 450, 'One-off'], ['Pilot (2 weeks, fixed price)', 900000, 2250000, 19500, 1500, 1400, 'One-off'],
-        ['Build (from)', 2400000, 6000000, 52000, 4000, 3700, 'One-off'], ['Run (from)', 360000, 900000, 7800, 600, 550, 'Per month'],
-        ['Extra hour (Run plan)', 45000, 112500, 975, 75, 70, 'Per hour']]
+rows = [['Starter (build + 3 months running)', 500, 'One-off'], ['Pilot (2 weeks, fixed price)', 1500, 'One-off'],
+        ['Build (from)', 4000, 'One-off'], ['Run (from)', 600, 'Per month'],
+        ['Extra hour (Run plan)', 75, 'Per hour']]
 for i, r in enumerate(rows):
     for j, v in enumerate(r):
-        c = pl.cell(row=5 + i, column=2 + j, value=v); c.border = box; c.fill = inp if 1 <= j <= 5 else PatternFill()
-        c.number_format = '#,##0' if 1 <= j <= 5 else 'General'
-pl['B11'] = 'Source: the prices set on the website (seed values, December 2026). Local prices were converted from USD at approximate rates and rounded; review them with your partners.'
+        c = pl.cell(row=5 + i, column=2 + j, value=v); c.border = box; c.fill = inp if j == 1 else PatternFill()
+        c.number_format = '#,##0' if j == 1 else 'General'
+pl['B11'] = 'Source: the prices on the website. All prices are in US dollars (USD).'
 pl['B11'].font = F(size=9, italic=True, color=MUTED)
 pl['B12'] = 'Payment terms: Starter and Pilot 50% on signature, 50% on hand-over. Run invoiced monthly in advance.'; pl['B12'].font = F(size=9, italic=True, color=MUTED)
 
@@ -76,7 +76,7 @@ def document(title, kind):
     for i, t in enumerate(FIRM):
         c = ws.cell(row=5 + i, column=2, value=t); c.font = F(size=9, color=MUTED, bold=(i == 0))
     prefix = {'Invoice': 'INV', 'Quote': 'QUO', 'Receipt': 'REC'}[kind]
-    meta = [('Number', f'{prefix}-2027-0001'), ('Date', __import__('datetime').date(2027, 1, 15)), ('Due date' if kind == 'Invoice' else ('Valid until' if kind == 'Quote' else 'Invoice paid'), '=D6+7' if kind == 'Invoice' else ('=D6+30' if kind == 'Quote' else 'INV-2027-0001')), ('Currency', 'XOF')]
+    meta = [('Number', f'{prefix}-2027-0001'), ('Date', __import__('datetime').date(2027, 1, 15)), ('Due date' if kind == 'Invoice' else ('Valid until' if kind == 'Quote' else 'Invoice paid'), '=D6+7' if kind == 'Invoice' else ('=D6+30' if kind == 'Quote' else 'INV-2027-0001')), ('Currency', 'USD')]
     for i, (k, v) in enumerate(meta):
         r = 5 + i; ws.cell(row=r, column=4, value=k).font = F(size=9, color=MUTED); ws.cell(row=r, column=4).alignment = Alignment(horizontal='right')
         c = ws.cell(row=r, column=5, value=v); c.font = F(size=10, bold=True); c.alignment = Alignment(horizontal='right')
@@ -87,7 +87,7 @@ def document(title, kind):
     if kind == 'Invoice': ws['E7'] = '=E6+7'
     if kind == 'Quote': ws['E7'] = '=E6+30'
     dv = DataValidation(type='list', formula1='"' + ','.join(CUR) + '"', allow_blank=False); ws.add_data_validation(dv); dv.add('E8')
-    ws['E8'].comment = Comment('XOF = FCFA. Choose the currency the client pays in.', 'Akouete & Partners')
+    ws['E8'].comment = Comment('All documents are in USD.', 'Akouete & Partners')
     ws['B11'] = 'BILL TO' if kind != 'Receipt' else 'RECEIVED FROM'; ws['B11'].font = F(size=9, bold=True, color=INDIGO)
     for i, t in enumerate(['[Client legal name]', '[Contact name]', '[Address]', '[Tax number, if any]']):
         c = ws.cell(row=12 + i, column=2, value=t); c.fill = inp; c.font = F(size=10, bold=(i == 0))
@@ -107,9 +107,9 @@ def document(title, kind):
         ws.cell(row=r, column=3).alignment = Alignment(horizontal='right')
     ex = r0 + 1
     if kind != 'Receipt':
-        ws.cell(row=ex, column=2, value='Pilot – fixed price, 50% at kickoff (example – replace)'); ws.cell(row=ex, column=3, value=1); ws.cell(row=ex, column=4, value=450000)
+        ws.cell(row=ex, column=2, value='Pilot – fixed price, 50% at kickoff (example – replace)'); ws.cell(row=ex, column=3, value=1); ws.cell(row=ex, column=4, value=750)
     else:
-        ws.cell(row=ex, column=2, value='Payment for INV-2027-0001 (example – replace)'); ws.cell(row=ex, column=3, value=1); ws.cell(row=ex, column=4, value=450000)
+        ws.cell(row=ex, column=2, value='Payment for INV-2027-0001 (example – replace)'); ws.cell(row=ex, column=3, value=1); ws.cell(row=ex, column=4, value=750)
     last = r0 + n; t = last + 1
     money = [f'D{r0+1}:E{last}']
     labels = [('Subtotal', f'=SUM(E{r0+1}:E{last})'), ('Tax rate', 0), ('Tax', f'=ROUND(E{t}*E{t+1},2)'), ('Total' if kind != 'Receipt' else 'Amount received', f'=E{t}+E{t+2}')]
@@ -128,7 +128,7 @@ def document(title, kind):
     cf = DifferentialStyle(numFmt=NumberFormat(numFmtId=170, formatCode='#,##0'))
     from openpyxl.formatting.rule import Rule
     for rng in money:
-        rule = Rule(type='expression', dxf=cf, formula=['$E$8="XOF"']); ws.conditional_formatting.add(rng, rule)
+        pass
     ws.cell(row=t + len(labels) - 1, column=5).fill = PatternFill('solid', fgColor='F3EEDF')
     ws.cell(row=t + len(labels) - 1, column=3, value='=E8').font = F(size=10, bold=True, color=MUTED)
     ws.cell(row=t + len(labels) - 1, column=3).alignment = Alignment(horizontal='right')
@@ -167,7 +167,7 @@ for i in range(60):
     rg[f'F{r}'].number_format = '#,##0.00'
     rg[f'J{r}'] = f'=IF(OR(G{r}="",H{r}="Paid",H{r}="Cancelled"),"",MAX(0,TODAY()-G{r}))'
     st.add(f'H{r}'); cu.add(f'E{r}')
-ex = ['INV-2027-0001', '=DATE(2027,1,15)', 'Example Holdings SA (example)', 'XOF', 450000, '=C5+7', 'Sent', '']
+ex = ['INV-2027-0001', '=DATE(2027,1,15)', 'Example Holdings SA (example)', 'USD', 750, '=C5+7', 'Sent', '']
 for j, v in enumerate(ex): rg.cell(row=5, column=2 + j, value=v)
 rg['B67'] = 'Totals by currency (unpaid, excluding cancelled):'; rg['B67'].font = F(size=10, bold=True, color=INDIGO)
 for i, cc in enumerate(CUR):
