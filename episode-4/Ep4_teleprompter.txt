@@ -22,6 +22,8 @@ If the papers match the letter of credit, you get paid.
 
 If they don't, the bank can refuse to pay.
 
+And this happens a lot. According to ICC Academy, between 65 and 80 percent of letter of credit presentations are refused the first time.
+
 So what goes wrong? Three common mistakes.
 
 Mistake one: names and details that do not match.
@@ -38,7 +40,7 @@ The goods are shipped after the latest shipment date.
 
 Or the documents reach the bank too late.
 
-In general, you have twenty-one days after shipment to present them, unless the letter of credit says otherwise.
+Under the international rules, UCP 600, you have twenty-one days after shipment to present them, unless the letter of credit says otherwise.
 
 Mistake three: missing documents or signatures.
 

@@ -10,13 +10,15 @@ In episode two, we saw that every trade needs someone in the middle to carry the
 
 And we saw the problem: many banks still say no, and small businesses are the first to be refused.
 
+According to the African Development Bank, Africa's trade finance gap was between 74 and 92 billion dollars in 2024.
+
 So who is closing that gap? Three players.
 
 Player one: the banks.
 
-Yes, the same banks.
-
 Local banks know the exporter, but they often lack the capital, or the trust of the buyer's bank abroad.
+
+Between 2020 and 2024, commercial banks financed only 23 percent of Africa's trade, down from 40 percent before.
 
 So they team up. A local bank partners with a bigger international bank, which confirms the letter of credit and shares the risk.
 
@@ -24,11 +26,13 @@ Now one "no" can become a "yes".
 
 Player two: the development finance institutions, the DFIs.
 
-These are the African Development Bank, the IFC, and the Pan-African multilateral financial institutions.
+These are the Pan-African multilateral financial institutions and their partners.
 
 They do not lend to you directly.
 
 They give guarantees and credit lines to local banks, so the bank can say yes to SMEs it used to refuse.
+
+Between 2020 and 2024, DFIs supported about 32 billion dollars of trade finance in Africa every year.
 
 If your bank has a trade finance programme with a DFI, you can benefit from it.
 
@@ -36,11 +40,9 @@ Player three: the fintechs.
 
 They use data instead of collateral.
 
-Your invoices, your mobile money flows, your sales history.
-
 They can finance an invoice in days, not months.
 
-Digital platforms also connect exporters with banks and investors who want to finance trade.
+And there is room to grow: only 28 percent of African banks surveyed use digital tools for trade finance.
 
 Now, here are my tips of the day.
 
@@ -62,7 +64,7 @@ And a fintech finances his next invoice in days.
 
 Same exporter. Same buyer. Three players. The deal moves.
 
-So remember: the gap is real, but it is closing.
+So remember: the gap is real, but it is closing. Without these players, it could be above 100 billion dollars a year.
 
 Not by one player alone, but by banks, DFIs and fintechs working together.
 
