@@ -1,0 +1,1 @@
+{"parts": [{"src": "/tmp/claude-0/s/638033688727/scratchpad/ep3v/raw.mp4", "json": "/tmp/claude-0/s/638033688727/scratchpad/ep3v/a.json", "hlg": false, "crop": [640, 1138, 40, 60], "sil": "/tmp/claude-0/s/638033688727/scratchpad/ep3v/sil.txt", "sil_keep": 0.12, "debreath": true, "speed": 1.0, "drop": [[0, 80.5], [99.6, 140.2], [152.85, 156.5]], "hard": [[152.9, 156.85]]}]}
