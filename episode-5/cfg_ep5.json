@@ -1,0 +1,54 @@
+{
+ "parts": [
+  {
+   "src": "/tmp/claude-0/s/638033688727/scratchpad/ep5v/raw.mp4",
+   "json": "/tmp/claude-0/s/638033688727/scratchpad/ep5v/a.json",
+   "hlg": false,
+   "crop": [
+    640,
+    1138,
+    40,
+    0
+   ],
+   "sil": "/tmp/claude-0/s/638033688727/scratchpad/ep5v/sil.txt",
+   "sil_keep": 0.12,
+   "debreath": true,
+   "speed": 1.0,
+   "drop": [
+    [
+     45.5,
+     47.75
+    ],
+    [
+     87.9,
+     93.2
+    ],
+    [
+     104.6,
+     109.7
+    ],
+    [
+     132.3,
+     137.3
+    ],
+    [
+     167.0,
+     168.5
+    ],
+    [
+     235.3,
+     241.7
+    ],
+    [
+     252.0,
+     400
+    ]
+   ],
+   "hard": [],
+   "lift": 90
+  }
+ ],
+ "gfx": "/home/user/valentine/episode-5/gfx_ep5.py",
+ "name": "Ep5_How_To_Become_Bankable_Kenneth_Togbo",
+ "cover": "/home/user/valentine/episode-5/assets/Cover_Ep5_1080x1920.png"
+}

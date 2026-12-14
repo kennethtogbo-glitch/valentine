@@ -1,0 +1,57 @@
+{
+ "parts": [
+  {
+   "src": "/tmp/claude-0/s/638033688727/scratchpad/ep4v/raw.mp4",
+   "json": "/tmp/claude-0/s/638033688727/scratchpad/ep4v/a.json",
+   "hlg": false,
+   "crop": [
+    640,
+    1138,
+    40,
+    60
+   ],
+   "sil": "/tmp/claude-0/s/638033688727/scratchpad/ep4v/sil.txt",
+   "sil_keep": 0.12,
+   "debreath": true,
+   "speed": 1.0,
+   "drop": [
+    [
+     0,
+     12.3
+    ],
+    [
+     33.6,
+     40.4
+    ],
+    [
+     94.6,
+     101.4
+    ],
+    [
+     122.3,
+     131.8
+    ],
+    [
+     199.1,
+     205.5
+    ],
+    [
+     271.2,
+     273.5
+    ],
+    [
+     292.2,
+     300
+    ],
+    [
+     165.9,
+     167.5
+    ]
+   ],
+   "hard": []
+  }
+ ],
+ "gfx": "/home/user/valentine/episode-4/gfx_ep4.py",
+ "name": "Ep4_Silent_Deal_Killer_Documents_Kenneth_Togbo",
+ "cover": "/home/user/valentine/episode-4/assets/Cover_Ep4_1080x1920.png"
+}
