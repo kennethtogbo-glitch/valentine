@@ -109,7 +109,8 @@ function header(title) {
 }
 function footer(letterhead) {
   const line1 = `${FIRM.legal} · ${FIRM.address} · ${FIRM.phone} · ${FIRM.email} · ${FIRM.web}`;
-  const kids = [new D.Paragraph({ alignment: D.AlignmentType.CENTER, border: { top: { style: D.BorderStyle.SINGLE, size: 4, color: C.line, space: 6 } }, children: runs(line1, { size: 14, color: C.muted }), spacing: { after: 0 } })];
+  const kids = [new D.Paragraph({ alignment: D.AlignmentType.CENTER, spacing: { after: 40 }, children: [new D.TextRun({ text: FIRM.tagline, size: 15, italics: true, bold: true, color: C.brass })] }),
+    new D.Paragraph({ alignment: D.AlignmentType.CENTER, border: { top: { style: D.BorderStyle.SINGLE, size: 4, color: C.line, space: 6 } }, children: runs(line1, { size: 14, color: C.muted }), spacing: { after: 0 } })];
   if (letterhead) kids.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: runs(`${FIRM.rccm} · ${FIRM.nif}`, { size: 14, color: C.muted }) }));
   else kids.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [new D.TextRun({ size: 14, color: C.muted, children: ['Page ', D.PageNumber.CURRENT, ' of ', D.PageNumber.TOTAL_PAGES] })] }));
   return new D.Footer({ children: kids });
