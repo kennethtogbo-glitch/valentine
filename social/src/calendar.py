@@ -1,127 +1,124 @@
-"""Builds the 3-month content calendar (180 posts) with captions per platform.
-Usage: python3 social/src/calendar.py <content.json> <out.xlsx>"""
-import json, sys, datetime as dt
+"""Builds the 3-month bilingual content calendar (180 posts) for content v2.
+Usage: python3 social/src/calendar.py <out.xlsx>
+Each creative names its viral framework. Every caption = hook, value, lead-magnet CTA, booking CTA, hashtags."""
+import json, sys, subprocess, os, datetime as dt
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 
-data = json.load(open(sys.argv[1]))
-OUT = sys.argv[2]
-LINK = 'https://www.akouetepartners.com/book.html'
+HERE = os.path.dirname(os.path.abspath(__file__))
+data = json.loads(subprocess.check_output(['node', '-e', "process.stdout.write(JSON.stringify(require(process.argv[1])))", os.path.join(HERE, 'content.js')]))
+OUT = sys.argv[1]
+BOOK = 'https://www.akouetepartners.com/book.html'
+GUIDE = 'https://www.akouetepartners.com/guide.html'
 NAVY, GOLD = '141C33', 'C9A24A'
+plain = lambda t: (t or '').replace('*', '').replace('\n', ' ')
 
 TAGS = {
-    'AI agents': ['#AIAgents', '#WhatsAppBusiness', '#CustomerService'],
-    'Workflow automation': ['#Automation', '#WorkflowAutomation', '#Productivity'],
-    'Business operations': ['#BusinessOperations', '#Operations', '#SMEs'],
-    'AI and systems project management': ['#ProjectManagement', '#CRM', '#DigitalTransformation'],
-    'AI consulting and training': ['#AIStrategy', '#AITraining', '#FutureOfWork'],
+    'AI agents': (['#AIAgents', '#WhatsAppBusiness', '#CustomerService'], ['#AgentsIA', '#WhatsAppBusiness', '#ServiceClient']),
+    'Workflow automation': (['#Automation', '#WorkflowAutomation', '#Productivity'], ['#Automatisation', '#Productivite', '#Processus']),
+    'Business operations': (['#BusinessOperations', '#Operations', '#SMEs'], ['#Operations', '#PME', '#Gestion']),
+    'AI and systems project management': (['#ProjectManagement', '#CRM', '#DigitalTransformation'], ['#GestionDeProjet', '#CRM', '#TransformationDigitale']),
+    'AI consulting and training': (['#AIStrategy', '#AITraining', '#FutureOfWork'], ['#StrategieIA', '#FormationIA', '#FuturDuTravail']),
 }
-BASE_EN = ['#AkouetePartners', '#PracticalSolutions', '#AfricaBusiness']
-BASE_FR = ['#AkouetePartners', '#SolutionsConcretes', '#EntreprisesAfricaines', '#IA']
-IG_EXTRA = ['#AI', '#ArtificialIntelligence', '#SmallBusiness', '#Entrepreneur', '#Lagos', '#Nairobi', '#Cairo', '#Lome', '#Abuja']
+BASE = {'en': ['#AkouetePartners', '#PracticalSolutions', '#AfricaBusiness', '#AI'], 'fr': ['#AkouetePartners', '#SolutionsConcretes', '#EntreprisesAfricaines', '#IA']}
+IG_EXTRA = {'en': ['#SmallBusiness', '#Entrepreneur', '#Lagos', '#Nairobi', '#Accra', '#Cairo'], 'fr': ['#Entrepreneuriat', '#Abidjan', '#Dakar', '#Lome', '#Douala', '#Kinshasa']}
 
-def tags(service, fr, n):
-    t = [] if fr else next((v for k, v in TAGS.items() if k.lower() in service.lower() or service.lower() in k.lower()), ['#AI', '#Automation'])
-    base = BASE_FR if fr else BASE_EN
+def tags(service, L, n):
+    t = next((v[0 if L == 'en' else 1] for k, v in TAGS.items() if k.lower() in service.lower() or service.lower() in k.lower()), [])
     seen, out = set(), []
-    for h in t + base + IG_EXTRA:
+    for h in t + BASE[L] + IG_EXTRA[L]:
         if h.lower() not in seen:
             seen.add(h.lower()); out.append(h)
     return ' '.join(out[:n])
 
-def bullets(x, kind):
-    if kind == 'Carousel':
-        return [p[0] for p in x['points']]
-    if kind == 'Video':
-        out = []
-        for s in x['scenes']:
-            if s['bg'] != 'cta':
-                out.append(s['title'] + (': ' + ' · '.join(s['items']) if s.get('items') else ''))
-        return out
-    if x['type'] == 'compare':
-        return [f"{x['left']['big']}: " + x['left']['items'][0].lower(), f"{x['right']['big']}: " + x['right']['items'][0].lower()]
-    if x.get('items'):
-        return [i['name'] + ' – ' + i['desc'] if isinstance(i, dict) else i for i in x['items']]
-    return [x.get('sub', '')]
+def hook(k, x, L):
+    if k == 'Carousel':
+        return plain(x['cover']['title'][L])
+    if k == 'Video':
+        sc = next((s for s in x['scenes'] if 'text' in s), None)
+        return plain(sc['text'][L]) if sc else plain(x['caption'][L]).split('. ')[0] + '.'
+    for key in ('hook', 'title', 'q', 'quote', 'text', 'big'):
+        v = x.get(key)
+        if isinstance(v, dict) and L in v:
+            return plain(v[L])
+    return plain(x['caption'][L]).split('. ')[0].rstrip('.') + '.'
 
-def caption(x, kind, platform):
-    fr = x.get('lang') == 'fr'
-    hook = x['hook']
-    title = x.get('title') or ''
-    bl = [b for b in bullets(x, kind) if b and b.strip().lower() != title.strip().lower()]
-    if platform == 'LinkedIn':
-        lines = [hook, '']
-        if title and kind != 'Post' or x.get('type') in ('statement', 'tip'):
-            lines.append(title + (' 👇' if kind == 'Carousel' else ''))
-            lines.append('')
-        lines += ['→ ' + b for b in bl[:6]]
-        lines += ['', ("Envie de voir ce que cela donnerait chez vous ? Réservez un appel découverte de 30 minutes, gratuit : " if fr else "Want to see what this could look like in your business? Book a free 30-minute discovery call: ") + LINK,
-                  '', tags(x['service'], fr, 5)]
-        return '\n'.join(lines)
-    if platform == 'Facebook':
-        lines = [hook, '']
-        lines += ['✅ ' + b for b in bl[:5]]
-        lines += ['', ('👉 Réservez un appel découverte gratuit de 30 minutes : ' if fr else '👉 Book a free 30-minute discovery call: ') + LINK, '', tags(x['service'], fr, 3)]
-        return '\n'.join(lines)
-    # Instagram
-    lines = [hook, '']
-    lines += ['▪️ ' + b for b in bl[:5]]
-    lines += ['', ('📅 Réservez votre appel découverte gratuit : lien dans la bio.' if fr else '📅 Book your free discovery call: link in bio.'),
-              ('💾 Enregistrez ce post pour plus tard.' if fr else '💾 Save this post for later.'), '', tags(x['service'], fr, 12)]
-    return '\n'.join(lines)
+CTA = {
+  'en': {
+    'Instagram': ['💬 Comment GUIDE and we\'ll send you the free checklist: 25 processes to automate first.', '📅 Want help with yours? Book a free 30-minute call (link in bio).'],
+    'Facebook': ['💬 Comment GUIDE for the free checklist, or download it here: ' + GUIDE, '📅 Book a free 30-minute discovery call: ' + BOOK],
+    'LinkedIn': ['🎁 Free checklist, 25 processes to automate first: link in the first comment.', '📅 Prefer to talk it through? Book a free 30-minute call (also in the comments).'],
+    'first': '🎁 Free checklist: ' + GUIDE + '\n📅 Book a free 30-minute call: ' + BOOK,
+    'save': '💾 Save this for your next team meeting.', 'carousel': 'Swipe through 👉', 'video': 'Watch to the end 👀',
+  },
+  'fr': {
+    'Instagram': ['💬 Commentez GUIDE et nous vous envoyons la checklist gratuite : 25 processus à automatiser en premier.', '📅 Besoin d\'aide pour les vôtres ? Réservez un appel gratuit de 30 minutes (lien en bio).'],
+    'Facebook': ['💬 Commentez GUIDE pour recevoir la checklist gratuite, ou téléchargez-la ici : ' + GUIDE, '📅 Réservez un appel découverte gratuit de 30 minutes : ' + BOOK],
+    'LinkedIn': ['🎁 Checklist gratuite, 25 processus à automatiser en premier : lien en premier commentaire.', '📅 Vous préférez en parler ? Réservez un appel gratuit de 30 minutes (lien aussi en commentaire).'],
+    'first': '🎁 Checklist gratuite : ' + GUIDE + '\n📅 Appel gratuit de 30 minutes : ' + BOOK,
+    'save': '💾 Enregistrez ce post pour votre prochaine réunion d\'équipe.', 'carousel': 'Faites défiler 👉', 'video': 'Regardez jusqu\'à la fin 👀',
+  },
+}
 
-# Interleave: carousel, post, video, post, carousel, post ... (60 items)
+def caption(k, x, L, plat):
+    c = CTA[L]
+    h = hook(k, x, L)
+    body = plain(x['caption'][L])
+    lines = [h, '']
+    if k == 'Carousel': lines.append(c['carousel'])
+    if k == 'Video': lines.append(c['video'])
+    lines += [body, '']
+    if k == 'Carousel' or x.get('type') in ('checklist', 'note'): lines += [c['save'], '']
+    lines += c[plat] + ['', tags(x['service'], L, {'LinkedIn': 4, 'Facebook': 3, 'Instagram': 12}[plat])]
+    return '\n'.join(l for i, l in enumerate(lines) if not (l == '' and i and lines[i - 1] == ''))
+
 car, pos, vid = list(data['carousels']), list(data['posts']), list(data['videos'])
 pattern = ['Carousel', 'Post', 'Video', 'Post', 'Carousel', 'Post', 'Carousel', 'Video', 'Post', 'Carousel', 'Post', 'Video']
-seq = []
-i = 0
+seq, i = [], 0
 while car or pos or vid:
     k = pattern[i % len(pattern)]; i += 1
     src = {'Carousel': car, 'Post': pos, 'Video': vid}[k]
-    if src:
-        seq.append((k, src.pop(0)))
-# brand intro first
-intro = next(j for j, (k, x) in enumerate(seq) if x['id'] == 'P12')
+    if src: seq.append((k, src.pop(0)))
+intro = next(j for j, (k, x) in enumerate(seq) if x['id'] == 'K15')
 seq.insert(0, seq.pop(intro))
 
-# Weekdays from Mon 14 Dec 2026, skipping public holidays
 skip = {dt.date(2026, 12, 25), dt.date(2027, 1, 1)}
 days, d = [], dt.date(2026, 12, 14)
 while len(days) < len(seq):
-    if d.weekday() < 5 and d not in skip:
-        days.append(d)
+    if d.weekday() < 5 and d not in skip: days.append(d)
     d += dt.timedelta(days=1)
 
 FORMAT = {
     'Carousel': {'LinkedIn': 'Document carousel (upload the PDF)', 'Facebook': 'Multi-image post (all slides)', 'Instagram': 'Carousel (all slides, 4:5)'},
     'Post': {'LinkedIn': 'Image post', 'Facebook': 'Image post', 'Instagram': 'Feed post (4:5)'},
-    'Video': {'LinkedIn': 'Native video', 'Facebook': 'Reel', 'Instagram': 'Reel (use the cover image)'},
+    'Video': {'LinkedIn': 'Native video', 'Facebook': 'Reel', 'Instagram': 'Reel (set the cover image)'},
 }
 TIME = {'LinkedIn': '09:00', 'Facebook': '13:00', 'Instagram': '18:00'}
 
-def files(k, x):
+def files(k, x, L, plat):
+    U, i = L.upper(), x['id']
     if k == 'Carousel':
-        n = len(x['points']) + 2
-        return {'LinkedIn': f"Carousels/{x['id']}/{x['id']}-LinkedIn.pdf", 'other': f"Carousels/{x['id']}/{x['id']}-slide-1.png … slide-{n}.png"}
+        return f"{U}/Carousels/{i}/{i}-{U}-LinkedIn.pdf" if plat == 'LinkedIn' else f"{U}/Carousels/{i}/{i}-{U}-01.jpg … (all slides)"
     if k == 'Video':
-        return {'LinkedIn': f"Videos/{x['id']}.mp4", 'other': f"Videos/{x['id']}.mp4 (cover: Videos/{x['id']}-cover.png)"}
-    return {'LinkedIn': f"Posts/{x['id']}.png", 'other': f"Posts/{x['id']}.png"}
+        return f"{U}/Videos/{i}-{U}.mp4" + ('' if plat == 'LinkedIn' else f" (cover {i}-{U}-cover.jpg)")
+    return f"{U}/Posts/{i}-{U}.jpg"
 
 wb = Workbook()
 ws = wb.active; ws.title = 'Calendar'
-hdr = ['#', 'Date', 'Day', 'Time (Cairo)', 'Platform', 'Type', 'Format', 'Creative ID', 'Title', 'Language', 'Service', 'File(s)', 'Caption', 'Status']
+hdr = ['#', 'Date', 'Day', 'Time (Cairo)', 'Platform', 'Language', 'Type', 'Format', 'Creative ID', 'Viral framework', 'Service', 'Hook (first line)', 'File', 'Caption', 'First comment (LinkedIn)', 'Other-language file', 'Other-language caption', 'Status']
 ws.append(hdr)
 thin = Side(style='thin', color='DDDDDD')
 n = 0
-for (k, x), day in zip(seq, days):
-    f = files(k, x)
+for idx, ((k, x), day) in enumerate(zip(seq, days)):
+    L = 'en' if idx % 2 == 0 else 'fr'
+    O = 'fr' if L == 'en' else 'en'
     for plat in ('LinkedIn', 'Facebook', 'Instagram'):
         n += 1
-        ws.append([n, day, day.strftime('%a'), TIME[plat], plat, k, FORMAT[k][plat], x['id'], x.get('title') or x.get('hook'),
-                   'French' if x.get('lang') == 'fr' else 'English', x['service'], f['LinkedIn'] if plat == 'LinkedIn' else f['other'],
-                   caption(x, k, plat), 'Planned'])
-widths = [5, 12, 6, 10, 11, 10, 26, 10, 38, 10, 22, 40, 80, 10]
+        ws.append([n, day, day.strftime('%a'), TIME[plat], plat, 'English' if L == 'en' else 'Français', k, FORMAT[k][plat], x['id'], x['fw'], x['service'],
+                   hook(k, x, L), files(k, x, L, plat), caption(k, x, L, plat), CTA[L]['first'] if plat == 'LinkedIn' else '',
+                   files(k, x, O, plat), caption(k, x, O, plat), 'Planned'])
+widths = [5, 12, 6, 9, 10, 10, 9, 24, 9, 24, 22, 40, 34, 70, 40, 34, 70, 10]
 for i, w in enumerate(widths, 1):
     ws.column_dimensions[get_column_letter(i)].width = w
 for c in ws[1]:
@@ -134,6 +131,7 @@ for row in ws.iter_rows(min_row=2):
     row[4].fill = PatternFill('solid', fgColor=PF[row[4].value])
 ws.freeze_panes = 'C2'
 ws.auto_filter.ref = ws.dimensions
+LINK = BOOK
 
 # Summary
 s = wb.create_sheet('Summary')
@@ -145,10 +143,10 @@ rows = [['Akouete & Partners – social media plan', ''], ['Period', f"{days[0]:
         ['Carousels', counts.get('Carousel', 0)], ['Single image posts', counts.get('Post', 0)], ['Short videos', counts.get('Video', 0)],
         ['Rhythm', 'One creative every weekday, posted on all three platforms'],
         ['Times (Cairo time)', 'LinkedIn 09:00 · Facebook 13:00 · Instagram 18:00'],
-        ['Every post points to', LINK], ['Motto', 'Practical Solutions for Businesses'],
-        ['Instagram link', 'Put the booking link in the Instagram bio (Instagram captions do not make links clickable)'],
-        ['LinkedIn carousels', 'Use "Add a document" and upload the PDF so it shows as a swipeable carousel'],
-        ['Reels and videos', 'Add a trending or royalty-free music track in the app before posting; the videos are silent'],
+        ['Two CTAs on every post', 'Lead magnet: free checklist (comment GUIDE / ' + GUIDE + ') · Conversion: book a free 30-minute call (' + BOOK + ')'], ['Languages', 'Alternates English and French day by day; every row also has the other-language file and caption'], ['Comment GUIDE', 'Reply to each GUIDE comment with a DM containing ' + GUIDE + ' (manually, or automate it with ManyChat or Meta Business Suite automations)'], ['Motto', 'Practical Solutions for Businesses'],
+        ['Instagram link', 'Put a link page in the Instagram bio with both links: the free checklist and Book a call'],
+        ['LinkedIn links', 'Post the links in the first comment (column O): LinkedIn shows posts without links to more people'], ['LinkedIn carousels', 'Use "Add a document" and upload the PDF so it shows as a swipeable carousel'],
+        ['Reels and videos', 'Add a trending or royalty-free sound in the app before posting; the videos are silent so you can pick the sound of the week'],
         ['Scheduling', 'Meta Business Suite (Facebook + Instagram, free) and LinkedIn\'s own scheduler, or HubSpot Social if you upgrade']]
 for r in rows:
     s.append(r)
