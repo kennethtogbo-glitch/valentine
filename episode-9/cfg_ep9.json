@@ -1,0 +1,68 @@
+{
+ "parts": [
+  {
+   "src": "/tmp/claude-0/s/638033688727/scratchpad/ep9v/raw.mp4",
+   "json": "/tmp/claude-0/s/638033688727/scratchpad/ep9v/a.json",
+   "hlg": false,
+   "crop": [
+    720,
+    1280,
+    0,
+    0
+   ],
+   "lift": 165,
+   "sil": "/tmp/claude-0/s/638033688727/scratchpad/ep9v/sil.txt",
+   "sil_keep": 0.12,
+   "debreath": true,
+   "speed": 1.0,
+   "drop": [
+    [
+     3.9,
+     10.3
+    ],
+    [
+     43.0,
+     81.0
+    ],
+    [
+     198.5,
+     206.0
+    ],
+    [
+     266.2,
+     400
+    ]
+   ],
+   "hard": [],
+   "fix": [
+    [
+     113.22,
+     "cut tariffs"
+    ],
+    [
+     115.0,
+     "goods"
+    ],
+    [
+     161.08,
+     "credit,"
+    ],
+    [
+     179.24,
+     "customs"
+    ],
+    [
+     208.88,
+     "cashew"
+    ],
+    [
+     263.84,
+     "export."
+    ]
+   ]
+  }
+ ],
+ "gfx": "/home/user/valentine/episode-9/gfx_ep9.py",
+ "name": "Ep9_AfCFTA_How_Small_Exporters_Use_It_Kenneth_Togbo",
+ "cover": "/home/user/valentine/episode-9/assets/Cover_Ep9_1080x1920.png"
+}

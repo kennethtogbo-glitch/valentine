@@ -82,7 +82,7 @@ qcard("2", ["Start small: a small facility,", "repay on time, then grow."], None
 im = canvas(); d = ImageDraw.Draw(im); d.text((215, 390), "repayment history = your best reference", font=CAV(50), fill=GOLD)
 add(t_hist, t_back - 0.1, save(im, "tp2_sub"))
 # back to the exporter
-t_last2 = ph("last year"); t_this = ph("this year"); t_yes = ph("says yes"); t_same = ph("same exporter"); t_moves = ph("the deal moves"); t_rem2 = ph("so remember")
+t_last2 = ph("last year"); t_this = ph("this year"); t_yes = ph("says yes", t_back); t_same = ph("same exporter"); t_moves = ph("the deal moves"); t_rem2 = ph("so remember")
 route("rt", ("EXPORTER", "Côte d'Ivoire"), None, ("LAST YEAR", "NO"), (235, 80, 60), t_back, t_this - 0.05, "cashew")
 chip("rt_no", "No records · no history", 110, 330, t_last2 + 0.8, t_this - 0.05, "x", dark=True, size=40, w=640)
 route("rt2", ("EXPORTER", "Côte d'Ivoire"), None, ("THIS YEAR", "YES"), (22, 130, 60), t_this, t_same - 0.05, "cashew")

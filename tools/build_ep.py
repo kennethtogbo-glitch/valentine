@@ -62,6 +62,7 @@ def load_words(js):
         if lw == "it" and i + 1 < len(ws) and ws[i + 1][0].lower() == "has" and i + 3 < len(ws) and ws[i + 3][0].lower() == "simple": w[0] = "He"
         if lw == "porter" and i > 0 and ws[i - 1][0].lower() == "as": ws[i - 1][0] = ""; w[0] = "exporter" + (w[0][-1] if w[0][-1] in ",." else "")
         if lw == "strabant": w[0] = "extra bank"
+        if lw.strip(",.?!") in ("afcfda", "afcfta", "afcft"): w[0] = "AfCFTA" + (w[0][-1] if w[0][-1] in ",.?!" else "")
         if lw == "facing" and i > 1 and ws[i - 1][0].lower() == "is" and ws[i - 2][0].lower() == "who": w[0] = "fixing"
         if lw in ("paps", "papps", "paps."): w[0] = w[0].replace("PAPS", "PAPSS").replace("paps", "PAPSS")
         if lw == "note" and i + 2 < len(ws) and ws[i + 2][0].lower() == "toll": w[0] = "No"; ws[i + 1][0] = ""; ws[i + 2][0] = "detour"
