@@ -260,7 +260,7 @@ def page(name, big, top, bottom, src, t0, t1, iconname=None, bg=RED):
         f = INTERB(28); tw = text_w(d, src, f)
         if tw > W - 80: f = INTERB(int(28 * (W - 80) / tw)); tw = text_w(d, src, f)
         d.text(((W - tw) // 2, 1330), src, font=f, fill=CREAM)
-    p = os.path.join(G, name + ".png"); im.save(p); EV.append((max(0, t0 - 0.05), t1, p, "slide")); PAGES.append(t0)
+    p = os.path.join(G, name + ".png"); im.save(p); EV.append((max(0, t0 - 0.05), t1, p, "slide")); PAGES.append((t0, t1))
 PAGES = []
 def save(im, name, sh=True):
     p = os.path.join(G, name + ".png"); (shadow(im) if sh else im).save(p); return p
@@ -285,14 +285,15 @@ def source(im, s, y=520):
     d.rounded_rectangle(((W - tw) // 2 - 18, y - 6, (W + tw) // 2 + 18, y + 38), radius=10, fill=(0, 0, 0, 150))
     d.text(((W - tw) // 2, y), s, font=f, fill=CREAM)
 def stat(name, big, line1, line2, src, t0, t1, t_big=None, sub=None, t_sub=None):
-    im = canvas(); d = ImageDraw.Draw(im); d.rounded_rectangle((70, 80, 1010, 430), radius=26, fill=(255, 255, 255, 245))
+    im = canvas(); d = ImageDraw.Draw(im); d.rounded_rectangle((70, 80, 1010, 480), radius=26, fill=(255, 255, 255, 245))
     d.text((110, 98), line1, font=INTERB(32), fill=(120, 120, 120))
-    d.text((110, 345), line2, font=INTER(40), fill=INK); source(im, src, 450)
+    d.text((110, 400), line2, font=INTER(40), fill=INK); source(im, src, 500)
     add(t0, t1, save(im, name))
-    tb = t_big or t0 + 0.3; page(name + "_page", big, line1, line2, src, tb, min(t1, tb + 1.4))
+    tb = t_big or t0 + 0.3
     im = canvas(); d = ImageDraw.Draw(im); f = ANTON(190); tw = text_w(d, big, f)
     if tw > 880: f = ANTON(int(190 * 880 / tw))
-    d.text((106, 125), big, font=f, fill=RED); add(t_big or t0 + 0.3, t1, save(im, name + "_n"))
+    d.text((106, 140), big, font=f, fill=RED); add(min(t0 + 0.3, tb), t1, save(im, name + "_n"))
+    page(name + "_page", big, line1, line2, src, tb, min(t1, tb + 1.4))
     if sub:
         im = canvas(); d = ImageDraw.Draw(im); d.text((560, 255), sub, font=CAV(56), fill=INK); add(t_sub, t1, save(im, name + "_s"))
 def header(name, num, title, t0, t1, sub=None):
@@ -342,10 +343,14 @@ for i, g in enumerate(groups):
     t0 = g[0][1]; t1 = groups[i + 1][0][1] if i + 1 < len(groups) else DUR
     t1 = min(t1, g[-1][2] + 0.6)
     if any(a <= t0 < b for a, b in HIDE): continue
+    for a, b in PAGES:                  # no captions over full-screen pages
+        if a - 0.05 <= t0 < b: t0 = b
+        elif t0 < a < t1: t1 = a
+    if t1 - t0 < 0.15: continue
     txt = " ".join(x[0] for x in g).lower().rstrip(",")
     for k, v in {"côte d'ivoire": "Côte d'Ivoire", "egypt": "Egypt", "trade talks": "Trade Talks", "episode two": "Episode 2", "dfi": "DFI", "fintech": "fintech", "pan-african": "Pan-African", "african development bank": "African Development Bank", "africa's": "Africa's", "africa": "Africa", "smes": "SMEs"}.items(): txt = txt.replace(k, v)
     style = "Key" if any(x[0].lower().strip(",.?!") in KEY for x in g) else "Pop"
-    ass.append(f"Dialogue: 0,{ts(t0)},{ts(t1)},{style},,0,0,0,,{{\\pos(540,1330)\\fscx82\\fscy82\\t(0,233,\\fscx100\\fscy100)}}{txt}")
+    ass.append(f"Dialogue: 0,{ts(t0)},{ts(t1)},{style},,0,0,0,,{{\\pos(540,1480)\\fscx82\\fscy82\\t(0,233,\\fscx100\\fscy100)}}{txt}")
 open(os.path.join(OUT, "captions.ass"), "w").write("\n".join(ass))
 with open(os.path.join(OUT, "captions.srt"), "w") as f:   # plain SRT for LinkedIn/IG upload
     for i, g in enumerate(groups):
