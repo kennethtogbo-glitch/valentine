@@ -7,6 +7,45 @@
    "crop": [
     640,
     1138,
+    54,
+    103
+   ],
+   "sil": "/tmp/claude-0/s/638033688727/scratchpad/ep3v/sil.txt",
+   "sil_keep": 0.12,
+   "debreath": true,
+   "speed": 1.0,
+   "drop": [
+    [
+     24.55,
+     400
+    ]
+   ],
+   "fix": [
+    [
+     1.92,
+     "no"
+    ],
+    [
+     2.24,
+     "to"
+    ],
+    [
+     2.34,
+     "your"
+    ],
+    [
+     2.5,
+     ""
+    ]
+   ]
+  },
+  {
+   "src": "/tmp/claude-0/s/638033688727/scratchpad/ep3v/raw.mp4",
+   "json": "/tmp/claude-0/s/638033688727/scratchpad/ep3v/a.json",
+   "hlg": false,
+   "crop": [
+    640,
+    1138,
     40,
     60
    ],
@@ -17,15 +56,15 @@
    "drop": [
     [
      0,
-     80.5
-    ],
-    [
-     99.6,
-     140.2
+     148.3
     ],
     [
      152.85,
      156.5
+    ],
+    [
+     204.0,
+     205.35
     ]
    ],
    "hard": [
@@ -33,7 +72,8 @@
      152.9,
      156.85
     ]
-   ]
+   ],
+   "chapter": false
   }
  ],
  "gfx": "/home/user/valentine/episode-3/gfx_ep3.py",

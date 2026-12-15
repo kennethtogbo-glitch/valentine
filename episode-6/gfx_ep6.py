@@ -78,7 +78,7 @@ t_pay = ph("payment systems"); t_fin = ph("and fintechs"); t_tips = ph("now here
 im = canvas(); d = ImageDraw.Draw(im); d.text((90, 150), "WHO IS FIXING THIS?", font=wide(d, "WHO IS FIXING THIS?", 120, W - 180), fill=WHITE)
 add(t_who, t_pay - 0.05, save(im, "fix_q"))
 im = canvas(); d = ImageDraw.Draw(im); d.rounded_rectangle((70, 140, 1010, 440), radius=26, fill=(255, 255, 255, 245))
-d.text((110, 150), "PAPSS", font=ANTON(120), fill=(22, 130, 60))
+d.text((110, 150), "PAPSS", font=ANTON(120), fill=GREEN)
 d.text((110, 300), "Pan-African Payment and", font=INTER(40), fill=INK); d.text((110, 350), "Settlement System", font=INTER(40), fill=INK)
 d.text((560, 190), "local currency", font=CAV(56), fill=RED); d.text((560, 245), "no bank abroad", font=CAV(56), fill=RED)
 add(t_pay, t_fin - 0.05, save(im, "fix_papss"))

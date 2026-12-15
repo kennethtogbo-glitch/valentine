@@ -130,7 +130,7 @@ qcard("1", ["Read the LC line by line", "and make a checklist"], "before you shi
 t_ten = ph("ten minutes")
 qcard("2", ["Ask your bank to check", "your documents first"], "many banks do it for free", "q2", t_tip2, t_ten - 0.05)
 im = canvas(); d = ImageDraw.Draw(im); d.rounded_rectangle((70, 190, 1010, 420), radius=26, fill=(255, 255, 255, 245))
-d.text((110, 205), "10 MINUTES", font=ANTON(110), fill=(22, 130, 60)); d.text((110, 335), "of checking saves weeks of waiting", font=CAV(52), fill=RED)
+d.text((110, 205), "10 MINUTES", font=ANTON(110), fill=GREEN); d.text((110, 335), "of checking saves weeks of waiting", font=CAV(52), fill=RED)
 add(t_ten, t_back - 0.1, save(im, "q_ten"))
 # 7. back to the cashew exporter
 t_moves = ph("the money moves"); t_rem = ph("so remember")
@@ -146,7 +146,7 @@ for k, (lab, key) in enumerate([("Reads the LC first", "this time"), ("Every nam
         add(ph(key, t_back), t_moves - 0.05, save(im, f"rt_{k}"))
     except KeyError as e: print("skip", e)
 im = canvas(); d = ImageDraw.Draw(im); f_ = wide(d, "THE MONEY MOVES", 170, W - 80); s_ = "THE MONEY MOVES"
-d.text(((W - text_w(d, s_, f_)) // 2, 180), s_, font=f_, fill=(60, 200, 110)); add(t_moves, t_rem - 0.05, save(im, "moves"))
+d.text(((W - text_w(d, s_, f_)) // 2, 180), s_, font=f_, fill=GREEN); add(t_moves, t_rem - 0.05, save(im, "moves"))
 # 8. close
 t_next = ph("in the next")
 im = canvas(); d = ImageDraw.Draw(im); d.text((90, 130), "YOU ARE PAID FOR", font=ANTON(100), fill=WHITE)

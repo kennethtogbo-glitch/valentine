@@ -20,7 +20,7 @@ FD = os.path.join(HERE, "fonts")
 A = os.path.join(HERE, "assets")
 G = os.path.join(OUT, "gfx"); os.makedirs(G, exist_ok=True)
 W, H, FPS = 1080, 1920, 30
-RED, INK, CREAM, WHITE, GREEN, GOLD = (179, 23, 0), (20, 20, 20), (239, 230, 218), (255, 255, 255), (22, 130, 60), (232, 170, 30)
+RED, INK, CREAM, WHITE, GREEN, GOLD = (179, 23, 0), (20, 20, 20), (239, 230, 218), (255, 255, 255), (18, 118, 52), (196, 128, 0)
 
 def F(name, size): return ImageFont.truetype(os.path.join(FD, name), size)
 ANTON = lambda s: F("Anton-Regular.ttf", s)
@@ -30,9 +30,10 @@ CAV = lambda s: F("Caveat-Bold.ttf", s)
 
 # ---------------------------------------------------------------- 1-2. per-part words, clean takes, a-roll
 TM = "zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p"
-GRADE = "eq=contrast=1.06:saturation=1.14:gamma=1.04:brightness=0.015,colortemperature=temperature=5100:mix=0.6"
-VOICE = ("highpass=f=65,equalizer=f=140:t=q:w=0.8:g=3.5,equalizer=f=380:t=q:w=1.2:g=-1.5,equalizer=f=3300:t=q:w=1.4:g=-2,"
-         "deesser=i=0.25,acompressor=threshold=-24dB:ratio=2.2:attack=18:release=250:knee=6:makeup=2")
+GRADE = "eq=contrast=1.08:saturation=1.12:gamma=1.03:brightness=0.012,colortemperature=temperature=4600:mix=0.7,colorbalance=rm=0.02:gm=0.0:bm=-0.02"
+VOICE = ("highpass=f=75,afftdn=nr=8:nf=-44:tn=1,equalizer=f=160:t=q:w=1.0:g=2,equalizer=f=330:t=q:w=1.2:g=-2.5,"
+         "equalizer=f=3200:t=q:w=1.6:g=2.5,equalizer=f=9500:t=h:w=0.7:g=1.5,deesser=i=0.3,"
+         "acompressor=threshold=-22dB:ratio=2.5:attack=12:release=220:knee=6:makeup=2.5")
 PAD, GAP, SR = 0.15, 0.55, 48000
 def wav(path, x):
     x = np.clip(x, -1, 1); s = (x * 32767).astype(np.int16); st = np.repeat(s[:, None], 2, axis=1)
@@ -89,6 +90,17 @@ for pi, p in enumerate(CFG["parts"]):
     for f_ in p.get("fix", []):        # per-episode word fixes: [source time, new word(, old word)]
         for w in ws:
             if abs(w[1] - f_[0]) < 0.06 and (len(f_) < 3 or w[0].strip().lower().strip(",.?!") == f_[2]): w[0] = f_[1]
+    ex = []
+    for w in ws:                                   # a fix may hold several words: spread them over the word's time
+        parts_ = w[0].split()
+        if len(parts_) <= 1: ex.append(w); continue
+        st_, en_ = w[1], max(w[2], w[1] + 0.12 * len(parts_)); dd = (en_ - st_) / len(parts_)
+        for k_, pw_ in enumerate(parts_): ex.append([pw_, st_ + k_ * dd, st_ + (k_ + 1) * dd] + list(w[3:]))
+    ws = ex
+    for a_, b_, nw_ in p.get("rewords", []):   # replace the caption words in [a_, b_) with re-transcribed ones
+        tail_ = list(ws[0][3:]) if ws else []
+        ws = [w for w in ws if not (a_ <= w[1] < b_)] + [[x, y, z] + tail_ for x, y, z in nw_]
+    ws.sort(key=lambda w: w[1])
     ws = [w for w in ws if w[0] and not any(a <= w[1] < b for a, b in p.get("drop", []))]
     end_src = min(ws[-1][2] + 0.35, p.get("end", 1e9)); kp = keep_ranges(ws, end_src)
     if p.get("sil"):                     # tighten: cut detected silences inside kept ranges, leaving 0.17 s each side
@@ -100,7 +112,7 @@ for pi, p in enumerate(CFG["parts"]):
                 if a - s_ > 0.25: nk.append([s_, a])
                 if e_ - b > 0.25: nk.append([b, e_])
             kp = nk
-    for a, b in p.get("hard", []):       # exact source cuts, no margin
+    for a, b in [(x + 0.04, y - 0.04) for x, y in p.get("drop", [])] + [tuple(h) for h in p.get("hard", [])]:   # drops and hard cuts remove the audio too
         nk = []
         for s_, e_ in kp:
             if b <= s_ or a >= e_: nk.append([s_, e_]); continue
@@ -117,9 +129,9 @@ for pi, p in enumerate(CFG["parts"]):
             if t <= e_: return o + (t - s_) / SP
             o += (e_ - s_) / SP
         return o
-    if pi > 0:                           # chapter card: transition into the next part
+    if pi > 0 and p.get("chapter", True):   # chapter card: transition into the next part
         card = os.path.join(G, f"chapter{pi}.png"); im = Image.new("RGB", (W, H), RED); d = ImageDraw.Draw(im)
-        ttl = p.get("chapter", ["PART 2", "WHO SITS IN", "THE MIDDLE?"])
+        ttl = p["chapter"] if isinstance(p.get("chapter"), list) else ["PART 2", "WHO SITS IN", "THE MIDDLE?"]
         d.text(((W - d.textbbox((0, 0), ttl[0], font=INTERB(44))[2]) // 2, 700), ttl[0], font=INTERB(44), fill=CREAM)
         for k, line in enumerate(ttl[1:]):
             f_ = ANTON(170); d.text(((W - d.textbbox((0, 0), line, font=f_)[2]) // 2, 790 + k * 200), line, font=f_, fill=WHITE)
@@ -146,7 +158,7 @@ for pi, p in enumerate(CFG["parts"]):
         vf = (f"setpts=PTS/{SP},{pre}{base_},"
               f"scale=w='trunc({W}*{zx}/2)*2':h='trunc({H}*{zx}/2)*2':eval=frame:flags=bicubic,"
               f"crop={W}:{H}:'(iw-{W})/2':'(ih-{H})*0.3',"
-              f"hqdn3d=1.2:1.2:4:4,cas=0.55,unsharp=5:5:0.35,{GRADE},fps={FPS},format=yuv420p,setsar=1")
+              f"hqdn3d=1.2:1.2:4:4,cas=0.72,unsharp=5:5:0.5,{GRADE},fps={FPS},format=yuv420p,setsar=1")
         af = ((f"atempo={SP}," if SP != 1.0 else "") + f"aformat=sample_rates={SR}:channel_layouts=stereo,"
               f"apad,atrim=0:{dur:.5f},afade=t=in:d=0.012,afade=t=out:st={max(0, dur - 0.02):.3f}:d=0.02")
         sp = os.path.join(OUT, f"p{pi}_seg{k:03d}.mov"); segs.append(sp)
@@ -197,7 +209,9 @@ def at(word, n=1):
 def canvas(): return Image.new("RGBA", (W, H), (0, 0, 0, 0))
 def shadow(im, r=14, a=90):
     s = Image.new("RGBA", im.size, (0, 0, 0, 0)); al = im.split()[3].point(lambda v: v * a // 255)
-    s.putalpha(al); s = s.filter(ImageFilter.GaussianBlur(r)); out = Image.new("RGBA", im.size); out.alpha_composite(s, (0, 8)); out.alpha_composite(im); return out
+    s.putalpha(al); s = s.filter(ImageFilter.GaussianBlur(r)); out = Image.new("RGBA", im.size); out.alpha_composite(s, (0, 8))
+    t = Image.new("RGBA", im.size, (0, 0, 0, 0)); t.putalpha(im.split()[3].filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(2)).point(lambda v: v * 120 // 255))
+    out.alpha_composite(t); out.alpha_composite(im); return out
 def text_w(d, s, f): b = d.textbbox((0, 0), s, font=f); return b[2] - b[0]
 def label(d, s, y, fill=WHITE, size=34, x=None):
     f = INTERB(size); tw = text_w(d, s, f); x = (W - tw) // 2 if x is None else x
@@ -216,6 +230,38 @@ def pill(im, x, y, w, h, txt, mark=None, dark=False, size=44, markcol=None):
         d.text((x + w - 66, y + (h - 56) // 2 - 8), "?", font=INTER(56), fill=GOLD)
 def boxword(d, x, y, s, f, bg, fg, padx=16, pady=6):
     b = d.textbbox((x, y), s, font=f); d.rectangle((b[0] - padx, b[1] - pady, b[2] + padx, b[3] + pady), fill=bg); d.text((x, y), s, font=f, fill=fg); return b[2] - b[0] + 2 * padx
+sys.path.insert(0, HERE)
+from icons import icon as _icon, pick as _pick
+ICONS_USED = []
+def ico(im, text, x, y, s=100, col=None, bg=None, name=None):
+    """draw an icon chosen from the words in `text` (or `name`); returns the icon name or None"""
+    n = name or _pick(text)
+    if not n: return None
+    ic = _icon(n, s, col or WHITE, bg=RED if bg is None else (bg or None))
+    if ic is None: return None
+    im.alpha_composite(ic, (int(x), int(y))); ICONS_USED.append(n); return n
+def page(name, big, top, bottom, src, t0, t1, iconname=None, bg=RED):
+    """full-screen transition page: icon + big number + two lines (+ source)"""
+    im = Image.new("RGBA", (W, H), bg + (255,)); d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, W, 26), fill=INK); d.rectangle((0, H - 26, W, H), fill=INK)
+    n = iconname or _pick(" ".join([big, top, bottom]))
+    if n: ic = _icon(n, 230, WHITE); im.alpha_composite(ic, ((W - 230) // 2, 360)) if ic else None
+    f = INTERB(46); tw = text_w(d, top, f)
+    if tw > W - 120: f = INTERB(int(46 * (W - 120) / tw)); tw = text_w(d, top, f)
+    d.text(((W - tw) // 2, 650), top, font=f, fill=CREAM)
+    f = ANTON(330); tw = text_w(d, big, f)
+    if tw > W - 120: f = ANTON(int(330 * (W - 120) / tw)); tw = text_w(d, big, f)
+    d.text(((W - tw) // 2, 720), big, font=f, fill=WHITE)
+    if bottom:
+        f = INTER(48); tw = text_w(d, bottom, f)
+        if tw > W - 120: f = INTER(int(48 * (W - 120) / tw)); tw = text_w(d, bottom, f)
+        d.text(((W - tw) // 2, 1200), bottom, font=f, fill=WHITE)
+    if src:
+        f = INTERB(28); tw = text_w(d, src, f)
+        if tw > W - 80: f = INTERB(int(28 * (W - 80) / tw)); tw = text_w(d, src, f)
+        d.text(((W - tw) // 2, 1330), src, font=f, fill=CREAM)
+    p = os.path.join(G, name + ".png"); im.save(p); EV.append((max(0, t0 - 0.05), t1, p, "slide")); PAGES.append(t0)
+PAGES = []
 def save(im, name, sh=True):
     p = os.path.join(G, name + ".png"); (shadow(im) if sh else im).save(p); return p
 
@@ -243,6 +289,7 @@ def stat(name, big, line1, line2, src, t0, t1, t_big=None, sub=None, t_sub=None)
     d.text((110, 98), line1, font=INTERB(32), fill=(120, 120, 120))
     d.text((110, 345), line2, font=INTER(40), fill=INK); source(im, src, 450)
     add(t0, t1, save(im, name))
+    tb = t_big or t0 + 0.3; page(name + "_page", big, line1, line2, src, tb, min(t1, tb + 1.4))
     im = canvas(); d = ImageDraw.Draw(im); f = ANTON(190); tw = text_w(d, big, f)
     if tw > 880: f = ANTON(int(190 * 880 / tw))
     d.text((106, 125), big, font=f, fill=RED); add(t_big or t0 + 0.3, t1, save(im, name + "_n"))
@@ -251,6 +298,7 @@ def stat(name, big, line1, line2, src, t0, t1, t_big=None, sub=None, t_sub=None)
 def header(name, num, title, t0, t1, sub=None):
     im = canvas(); d = ImageDraw.Draw(im); s = f"PLAYER {num}"
     d.rectangle((90, 130, 90 + text_w(d, s, ANTON(60)) + 40, 214), fill=RED); d.text((110, 132), s, font=ANTON(60), fill=WHITE)
+    ico(im, title + " " + (sub or ""), 90 + text_w(d, s, ANTON(60)) + 64, 122, 100)
     d.text((90, 225), title, font=ANTON(150), fill=WHITE)
     if sub: d.text((96, 410), sub, font=CAV(54), fill=CREAM)
     add(t0, t1, save(im, name), "slide")
@@ -263,12 +311,13 @@ def giant(s, name, col=RED, y=150):
     d.text(((W - tw) // 2, y), s, font=f, fill=col); return save(im, name)
 
 
+TRANS_ICONS = ["globe", "bank", "ship", "doc", "money", "shield", "chart", "bulb", "handshake", "clock"]
 def trans(t, name):
-    """section transition: red panel sweeps across (0.45 s) with a whoosh"""
-    p = os.path.join(G, "wipe.png")
-    if not os.path.exists(p):
-        im = Image.new("RGBA", (W, H), RED + (255,)); d = ImageDraw.Draw(im)
-        d.rectangle((0, 0, 40, H), fill=INK); d.rectangle((W - 40, 0, W, H), fill=GOLD); im.save(p)
+    """section transition: red panel with a big icon sweeps across (0.45 s) with a whoosh"""
+    p = os.path.join(G, f"wipe_{name}.png")
+    im = Image.new("RGBA", (W, H), RED + (255,)); d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, 40, H), fill=INK); d.rectangle((W - 40, 0, W, H), fill=GOLD)
+    ic = _icon(TRANS_ICONS[len(WIPES) % len(TRANS_ICONS)], 300, WHITE); im.alpha_composite(ic, ((W - 300) // 2, (H - 300) // 2 - 100)); im.save(p)
     EV.append((t - 0.30, t + 0.15, p, "wipe")); WIPES.append(t - 0.30)
 WIPES = []
 if os.environ.get("GFXDUMP"): print(" ".join(f"{w[0]}@{w[1]:.1f}" for w in words)); sys.exit()
@@ -450,8 +499,8 @@ n = len(EV) + 1
 fc.append(f"[{n}:v]format=yuv420p,fps={FPS}[end]")
 fc.append(f"[vpad][end]overlay=x='-W+W*min(1,(t-{DUR:.3f})/0.3)':y=0:enable='gte(t,{DUR:.3f})'[vout]")
 fc.append(f"[voice]apad=whole_dur={TOT:.3f},asplit=2[vp][vsc]")
-fc.append(f"[{n+1}:a][vsc]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=400[duck]")
-fc.append(f"[duck]volume=-21dB[mus]")
+fc.append(f"[{n+1}:a][vsc]sidechaincompress=threshold=0.03:ratio=5:attack=20:release=450[duck]")
+fc.append(f"[duck]volume=-16dB[mus]")
 fc.append(f"[{n+2}:a]volume=-6dB[fx]")
 fc.append(f"[vp][mus][fx]amix=inputs=3:normalize=0:duration=first,alimiter=limit=0.89[aout]")
 inputs += ["-loop", "1", "-framerate", str(FPS), "-t", f"{TOT:.3f}", "-i", END_PNG, "-i", os.path.join(OUT, "music.wav"), "-i", os.path.join(OUT, "sfx.wav")]
@@ -472,9 +521,9 @@ r = subprocess.run(["ffmpeg", "-i", MASTER, "-af", "loudnorm=I=-14:TP=-1.5:LRA=1
 m = json.loads(r[r.rfind("{"): r.rfind("}") + 1])
 LN = (f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:"
       f"measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true,aresample=48000")
-X = ["-c:v", "libx264", "-preset", "slow", "-crf", "22", "-maxrate", "3500k", "-bufsize", "7000k", "-tune", "film", "-profile:v", "high", "-level", "4.2",
+X = ["-c:v", "libx264", "-preset", "slow", "-crf", "19", "-maxrate", "5500k", "-bufsize", "11000k", "-tune", "film", "-profile:v", "high", "-level", "4.2",
      "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-r", "30", "-g", "60",
-     "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-movflags", "+faststart"]
+     "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart"]
 IG = os.path.join(OUT, CFG["name"] + "_Instagram.mp4")
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", MASTER, "-af", LN, *X, IG], check=True)
 LI = os.path.join(OUT, CFG["name"] + "_LinkedIn.mp4")
