@@ -1,0 +1,104 @@
+{
+ "parts": [
+  {
+   "src": "/tmp/claude-0/s/638033688727/scratchpad/ep7v/raw.mp4",
+   "json": "/tmp/claude-0/s/638033688727/scratchpad/ep7v/a.json",
+   "hlg": false,
+   "crop": [
+    600,
+    1067,
+    100,
+    0
+   ],
+   "lift": 190,
+   "sil": "/tmp/claude-0/s/638033688727/scratchpad/ep7v/sil.txt",
+   "sil_keep": 0.12,
+   "debreath": true,
+   "speed": 1.0,
+   "drop": [
+    [
+     63.7,
+     72.4
+    ],
+    [
+     78.1,
+     95.0
+    ],
+    [
+     128.1,
+     134.3
+    ],
+    [
+     146.6,
+     153.0
+    ],
+    [
+     158.2,
+     159.3
+    ],
+    [
+     167.6,
+     169.6
+    ],
+    [
+     203.3,
+     209.45
+    ],
+    [
+     241.7,
+     250.1
+    ],
+    [
+     262.5,
+     400
+    ]
+   ],
+   "hard": [],
+   "fix": [
+    [
+     42.9,
+     "they"
+    ],
+    [
+     118.0,
+     "everywhere?"
+    ],
+    [
+     120.6,
+     "FCI,"
+    ],
+    [
+     127.0,
+     "euros"
+    ],
+    [
+     133.7,
+     ""
+    ],
+    [
+     159.4,
+     "two,"
+    ],
+    [
+     181.9,
+     "bank,"
+    ],
+    [
+     138.9,
+     "factoring,"
+    ],
+    [
+     143.9,
+     "South"
+    ],
+    [
+     144.3,
+     "Africa."
+    ]
+   ]
+  }
+ ],
+ "gfx": "/home/user/valentine/episode-7/gfx_ep7.py",
+ "name": "Ep7_Get_Paid_Early_Factoring_Kenneth_Togbo",
+ "cover": "/home/user/valentine/episode-7/assets/Cover_Ep7_1080x1920.png"
+}

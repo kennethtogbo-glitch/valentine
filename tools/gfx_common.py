@@ -25,10 +25,10 @@ def welcome(t0, t1):
     s = "WELCOME BACK TO"; d.text(((W - text_w(d, s, ANTON(64))) // 2, 205), s, font=ANTON(64), fill=CREAM)
     s = "TRADE TALKS"; d.text(((W - text_w(d, s, ANTON(92))) // 2, 285), s, font=ANTON(92), fill=WHITE)
     add(t0, t1, save(im, "g05_welcome", sh=False), "slide")
-def stamp(name, s, t0, t1, y=200):
-    im = canvas(); f = ANTON(130); tmp = ImageDraw.Draw(im); tw = text_w(tmp, s, f)
-    st = Image.new("RGBA", (tw + 80, 180), (0, 0, 0, 0)); sd = ImageDraw.Draw(st)
-    sd.rounded_rectangle((6, 6, tw + 74, 174), radius=14, outline=RED, width=10); sd.text((40, 4), s, font=f, fill=RED)
+def stamp(name, s, t0, t1, y=200, size=130):
+    im = canvas(); f = ANTON(size); tmp = ImageDraw.Draw(im); tw = text_w(tmp, s, f)
+    sh_ = int(size * 1.38); st = Image.new("RGBA", (tw + 80, sh_), (0, 0, 0, 0)); sd = ImageDraw.Draw(st)
+    sd.rounded_rectangle((6, 6, tw + 74, sh_ - 6), radius=14, outline=RED, width=10); sd.text((40, 4), s, font=f, fill=RED)
     st = st.rotate(-7, expand=True, resample=Image.BICUBIC); im.alpha_composite(st, ((W - st.width) // 2, y))
     add(t0, t1, save(im, name))
     im = Image.new("RGBA", (W, H), RED + (120,)); add(t0, t0 + 0.3, save(im, "fx_redflash", sh=False), "fade")

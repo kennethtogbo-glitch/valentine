@@ -60,7 +60,11 @@ def load_words(js):
         if lw == "former" and i + 1 < len(ws) and ws[i + 1][0].lower() == "small": w[0] = "formal"
         if lw == "missed" and i > 0 and ws[i - 1][0].lower() == "are": w[0] = w[0].replace("missed", "mixed")
         if lw == "it" and i + 1 < len(ws) and ws[i + 1][0].lower() == "has" and i + 3 < len(ws) and ws[i + 3][0].lower() == "simple": w[0] = "He"
-        if lw == "porter" and i > 0 and ws[i - 1][0].lower() == "as": ws[i - 1][0] = ""; w[0] = "exporter."
+        if lw == "porter" and i > 0 and ws[i - 1][0].lower() == "as": ws[i - 1][0] = ""; w[0] = "exporter" + (w[0][-1] if w[0][-1] in ",." else "")
+        if lw == "strabant": w[0] = "extra bank"
+        if lw == "facing" and i > 1 and ws[i - 1][0].lower() == "is" and ws[i - 2][0].lower() == "who": w[0] = "fixing"
+        if lw in ("paps", "papps", "paps."): w[0] = w[0].replace("PAPS", "PAPSS").replace("paps", "PAPSS")
+        if lw == "note" and i + 2 < len(ws) and ws[i + 2][0].lower() == "toll": w[0] = "No"; ws[i + 1][0] = ""; ws[i + 2][0] = "detour"
         if lw == "for" and i + 1 < len(ws) and ws[i + 1][0] == "40": w[0] = "from"
         if lw == "%" and i > 0: ws[i - 1][0] += "%"; ws[i - 1][2] = w[2]; w[0] = ""
         if lw == "-african" or w[0].startswith("-"): ws[i - 1][0] += w[0]; ws[i - 1][2] = w[2]; w[0] = ""
@@ -80,7 +84,10 @@ CH_D = 2.0                               # chapter card between parts
 AROLL = []; words = []; CHAPTERS = []; PART_START = []; off = 0.0
 for pi, p in enumerate(CFG["parts"]):
     ws = load_words(p["json"])
-    ws = [w for w in ws if not any(a <= w[1] < b for a, b in p.get("drop", []))]
+    for f_ in p.get("fix", []):        # per-episode word fixes: [source time, new word(, old word)]
+        for w in ws:
+            if abs(w[1] - f_[0]) < 0.06 and (len(f_) < 3 or w[0].strip().lower().strip(",.?!") == f_[2]): w[0] = f_[1]
+    ws = [w for w in ws if w[0] and not any(a <= w[1] < b for a, b in p.get("drop", []))]
     end_src = min(ws[-1][2] + 0.35, p.get("end", 1e9)); kp = keep_ranges(ws, end_src)
     if p.get("sil"):                     # tighten: cut detected silences inside kept ranges, leaving 0.17 s each side
         for a, b in [tuple(map(float, l.split())) for l in open(p["sil"]) if l.strip()]:
@@ -214,7 +221,7 @@ EV = []   # (start, end, png, anim)  anim: pop | fade | slide
 def add(t0, t1, png, anim="pop"): EV.append((max(0, t0 - 0.05), t1, png, anim))
 
 # ================================================================ EPISODE 3 graphics (keyed on spoken phrases)
-def _n(s): return s.lower().strip(",.?!\"'$").replace("-", "")
+def _n(s): return s.lower().strip(",.?!:;\"'$").replace("-", "")
 NW = [_n(w[0]) for w in words]
 def ph(phrase, after=0.0):
     toks = [_n(x) for x in phrase.split()]
@@ -262,6 +269,7 @@ def trans(t, name):
         d.rectangle((0, 0, 40, H), fill=INK); d.rectangle((W - 40, 0, W, H), fill=GOLD); im.save(p)
     EV.append((t - 0.30, t + 0.15, p, "wipe")); WIPES.append(t - 0.30)
 WIPES = []
+if os.environ.get("GFXDUMP"): print(" ".join(f"{w[0]}@{w[1]:.1f}" for w in words)); sys.exit()
 exec(open(CFG["gfx"]).read())
 if os.environ.get("GFXONLY"): print("GFX ok", len(EV), "events, DUR", round(DUR, 2)); sys.exit()
 
