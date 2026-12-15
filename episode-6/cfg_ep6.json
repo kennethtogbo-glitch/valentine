@@ -1,0 +1,46 @@
+{
+ "parts": [
+  {
+   "src": "/tmp/claude-0/s/638033688727/scratchpad/ep6v/raw.mp4",
+   "json": "/tmp/claude-0/s/638033688727/scratchpad/ep6v/a.json",
+   "hlg": false,
+   "crop": [
+    600,
+    1067,
+    107,
+    0
+   ],
+   "lift": 130,
+   "sil": "/tmp/claude-0/s/638033688727/scratchpad/ep6v/sil.txt",
+   "sil_keep": 0.12,
+   "debreath": true,
+   "speed": 1.0,
+   "drop": [
+    [
+     19.3,
+     29.95
+    ],
+    [
+     38.4,
+     59.6
+    ],
+    [
+     134.0,
+     135.9
+    ],
+    [
+     176.2,
+     179.35
+    ],
+    [
+     266.4,
+     400
+    ]
+   ],
+   "hard": []
+  }
+ ],
+ "gfx": "/home/user/valentine/episode-6/gfx_ep6.py",
+ "name": "Ep6_Getting_Paid_Across_Borders_Kenneth_Togbo",
+ "cover": "/home/user/valentine/episode-6/assets/Cover_Ep6_1080x1920.png"
+}
