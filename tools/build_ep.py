@@ -323,7 +323,8 @@ def trans(t, name):
 WIPES = []
 if os.environ.get("GFXDUMP"): print(" ".join(f"{w[0]}@{w[1]:.1f}" for w in words)); sys.exit()
 exec(open(CFG["gfx"]).read())
-if os.environ.get("GFXONLY"): print("GFX ok", len(EV), "events, DUR", round(DUR, 2)); sys.exit()
+if os.environ.get("GFXONLY"):
+    json.dump([(a, b, os.path.basename(c)) for a, b, c, _ in EV], open(os.path.join(OUT, "gfx_events.json"), "w")); print("GFX ok", len(EV), "events, DUR", round(DUR, 2)); sys.exit()
 
 
 # ---------------------------------------------------------------- 4. captions (ASS word-pop, Montserrat ExtraBold, 1–2 words, y=1330)

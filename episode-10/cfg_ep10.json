@@ -1,0 +1,180 @@
+{
+ "parts": [
+  {
+   "src": "/tmp/claude-0/s/638033688727/scratchpad/ep10v/raw.mp4",
+   "json": "/tmp/claude-0/s/638033688727/scratchpad/ep10v/a.json",
+   "hlg": false,
+   "crop": [
+    720,
+    1280,
+    0,
+    0
+   ],
+   "lift": 180,
+   "sil": "/tmp/claude-0/s/638033688727/scratchpad/ep10v/sil.txt",
+   "sil_keep": 0.12,
+   "debreath": true,
+   "speed": 1.0,
+   "drop": [
+    [
+     19.25,
+     26.85
+    ],
+    [
+     32.75,
+     80.05
+    ],
+    [
+     83.6,
+     88.3
+    ],
+    [
+     116.5,
+     128.95
+    ],
+    [
+     141.7,
+     144.75
+    ],
+    [
+     152.3,
+     160.05
+    ],
+    [
+     186.0,
+     197.15
+    ],
+    [
+     238.85,
+     244.28
+    ],
+    [
+     298.9,
+     400
+    ]
+   ],
+   "hard": [],
+   "fix": [
+    [
+     82.03,
+     "Africa's"
+    ],
+    [
+     82.49,
+     "trade"
+    ],
+    [
+     162.15,
+     "file"
+    ],
+    [
+     165.01,
+     "records,"
+    ],
+    [
+     166.39,
+     "statements."
+    ],
+    [
+     254.25,
+     "insured"
+    ],
+    [
+     0.0,
+     "Nine"
+    ],
+    [
+     1.14,
+     "episodes,"
+    ],
+    [
+     11.1,
+     "finale."
+    ],
+    [
+     16.9,
+     "finance"
+    ],
+    [
+     29.33,
+     "export."
+    ],
+    [
+     18.68,
+     "questions"
+    ]
+   ],
+   "rewords": [
+    [
+     80.0,
+     80.4,
+     [
+      [
+       "According",
+       80.12,
+       80.4
+      ]
+     ]
+    ],
+    [
+     88.2,
+     89.3,
+     [
+      [
+       "behind",
+       89.05,
+       89.42
+      ]
+     ]
+    ],
+    [
+     128.3,
+     129.1,
+     [
+      [
+       "number",
+       129.02,
+       129.3
+      ]
+     ]
+    ],
+    [
+     143.0,
+     144.9,
+     [
+      [
+       "number",
+       144.85,
+       145.15
+      ]
+     ]
+    ],
+    [
+     159.9,
+     160.2,
+     [
+      [
+       "number",
+       160.12,
+       160.42
+      ]
+     ]
+    ],
+    [
+     242.8,
+     244.7,
+     [
+      [
+       "Today",
+       244.33,
+       244.75
+      ]
+     ]
+    ]
+   ]
+  }
+ ],
+ "gfx": "/home/user/valentine/episode-10/gfx_ep10.py",
+ "name": "Ep10_Season_Finale_Trade_Finance_Checklist_Kenneth_Togbo",
+ "cover": "/home/user/valentine/episode-10/assets/Cover_Ep10_1080x1920.png"
+}
