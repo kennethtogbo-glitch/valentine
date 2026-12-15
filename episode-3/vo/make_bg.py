@@ -14,7 +14,6 @@ def ctext(d, y, s, f, col):
 def base(ic):
     im = Image.new("RGBA", (W, H), RED + (255,)); d = ImageDraw.Draw(im)
     d.rectangle((0, 0, W, 26), fill=INK); d.rectangle((0, H - 26, W, H), fill=INK)
-    ctext(d, 70, "TRADE TALKS · AFRICA'S FINANCE", INTERB(30), CREAM)
     g = icon(ic, 260, WHITE); im.alpha_composite(g, ((W - 260) // 2, 330)); return im, d
 im, d = base("bank")
 ctext(d, 680, "ACCORDING TO THE", INTERB(56), CREAM); ctext(d, 760, "AFRICAN", ANTON(200), WHITE); ctext(d, 990, "DEVELOPMENT BANK", ANTON(130), WHITE)
