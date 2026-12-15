@@ -71,6 +71,7 @@ EV.append((t_shot - 0.05, t_back - 0.05, p_, "slide")); PAGES.append((t_shot, t_
 # 6. back to the exporter
 t_ep2 = ph("in episode 2"); t_died = ph("the deal died"); t_tdy = ph("today he has"); t_same = ph("same exporter"); t_every = ph("but now every"); t_rm = ph("so remember")
 route("rt0", ("EXPORTER", "Côte d'Ivoire"), None, ("EPISODE 2", "No finance"), None, t_back, t_tdy - 0.05, "a buyer, a product")
+T_DIE = t_died + 0.3
 stamp("dead", "DEAL DIED", t_died, t_tdy - 0.05, 400, 110)
 def have_list(n, t0, t1):
     items = ["Confirmed order", "Letter of credit", "Pre-shipment finance", "Clean documents", "Bankable file", "Insured invoices", "New market: Ghana"]
