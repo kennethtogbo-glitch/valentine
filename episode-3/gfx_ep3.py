@@ -42,7 +42,8 @@ d.text((110, 132), "THE PROBLEM", font=ANTON(64), fill=WHITE); add(ph("the probl
 chip("p_no", "Banks say NO to SMEs", 90, 270, ph("say no", t_prob), t_acc - 0.05, "x", dark=True, size=44, w=640)
 # 5. the gap figure (shown on screen; the cut skips the spoken range)
 t_three = ph("three players")
-stat("s_gap", "$74–92bn", "AFRICA'S TRADE FINANCE GAP", "in 2024", SRC_AFDB, t_acc, t_three - 0.05, ph("gap", t_acc))
+# (the AfDB line is now a voice-over insert over its own full-screen pages)
+PAGES.append((t_acc, t_three))
 # 6. three players
 t_p1 = ph("player one")
 for k, lab in enumerate(("Banks", "DFIs", "Fintechs")):
@@ -178,3 +179,4 @@ EPCUE = {"h_no": "stamp", "h_dead": "stamp", "fx_redflash": "nope", "h_notany": 
 EPROLL = {"h_title", "tips", "noyes"}
 # section transitions
 for t_, n_ in ((t_wel, "w0"), (t_p1, "w1"), (t_p2, "w2"), (t_p3, "w3"), (t_tips, "w4"), (t_back, "w5"), (t_rem, "w6")): trans(t_, n_)
+trans(t_acc, "wv")

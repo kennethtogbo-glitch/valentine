@@ -86,6 +86,23 @@ def crop_at(c, z):            # punch-in z on base crop c=[w,h,x,y], keeping the
 CH_D = 2.0                               # chapter card between parts
 AROLL = []; words = []; CHAPTERS = []; PART_START = []; off = 0.0
 for pi, p in enumerate(CFG["parts"]):
+    if p.get("vo"):                      # voice-over insert: a separately recorded line over full-screen graphic pages
+        PART_START.append(off); pp = os.path.join(OUT, f"part{pi}.mov")
+        a_, b_ = p["vo_in"], p["vo_out"]; dur = round((b_ - a_) * FPS) / FPS
+        if not (os.environ.get("REUSE") == "1" and os.path.exists(pp)) and not os.environ.get("GFXONLY"):
+            ins = []; fc = ""; last = "0:v"
+            for k, (png, t_) in enumerate(p["bg"]): ins += ["-loop", "1", "-framerate", str(FPS), "-t", f"{dur:.4f}", "-i", png]
+            for k, (png, t_) in enumerate(p["bg"][1:], 1):
+                fc += f"[{last}][{k}:v]overlay=enable='gte(t,{t_ - a_:.3f})'[o{k}];"; last = f"o{k}"
+            zx = f"(1+0.04*t/{dur:.3f})"
+            fc += (f"[{last}]scale=w='trunc({W}*{zx}/2)*2':h='trunc({H}*{zx}/2)*2':eval=frame:flags=bicubic,crop={W}:{H},fps={FPS},format=yuv420p,setsar=1[v];"
+                   f"[{len(p['bg'])}:a]aformat=sample_rates={SR}:channel_layouts=stereo,highpass=f=90,afftdn=nr=14:nf=-40:tn=1,{VOICE},volume={p.get('gain', 0)}dB,"
+                   f"apad,atrim=0:{dur:.5f},afade=t=in:d=0.03,afade=t=out:st={max(0, dur - 0.08):.3f}:d=0.08[a]")
+            subprocess.run(["ffmpeg", "-v", "error", "-y", *ins, "-ss", f"{a_:.3f}", "-t", f"{dur:.4f}", "-i", p["vo"], "-filter_complex", fc,
+                            "-map", "[v]", "-map", "[a]", "-frames:v", str(round(dur * FPS)), "-c:v", "libx264", "-crf", "14", "-preset", "medium",
+                            "-c:a", "pcm_s16le", pp], check=True)
+        for w in p["words"]: words.append([w[0], off + w[1] - a_, off + w[2] - a_])
+        AROLL.append(pp); off += dur; continue
     ws = load_words(p["json"])
     for f_ in p.get("fix", []):        # per-episode word fixes: [source time, new word(, old word)]
         for w in ws:

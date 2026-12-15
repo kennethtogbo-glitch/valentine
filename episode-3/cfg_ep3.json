@@ -40,6 +40,129 @@
    ]
   },
   {
+   "vo": "/home/user/valentine/episode-3/vo/afdb_line.m4a",
+   "vo_in": 0.6,
+   "vo_out": 8.45,
+   "gain": 1.5,
+   "chapter": false,
+   "bg": [
+    [
+     "/home/user/valentine/episode-3/vo/bg1.png",
+     0.6
+    ],
+    [
+     "/home/user/valentine/episode-3/vo/bg2.png",
+     3.1
+    ],
+    [
+     "/home/user/valentine/episode-3/vo/bg3.png",
+     5.4
+    ]
+   ],
+   "words": [
+    [
+     "According",
+     0.73,
+     0.98
+    ],
+    [
+     "to",
+     0.98,
+     1.24
+    ],
+    [
+     "the",
+     1.24,
+     1.36
+    ],
+    [
+     "African",
+     1.36,
+     1.62
+    ],
+    [
+     "Development",
+     1.62,
+     1.96
+    ],
+    [
+     "Bank",
+     1.96,
+     2.46
+    ],
+    [
+     "report,",
+     2.46,
+     2.9
+    ],
+    [
+     "the",
+     3.12,
+     3.2
+    ],
+    [
+     "trade",
+     3.2,
+     3.38
+    ],
+    [
+     "finance",
+     3.38,
+     3.68
+    ],
+    [
+     "gap",
+     3.68,
+     4.06
+    ],
+    [
+     "in",
+     4.48,
+     4.58
+    ],
+    [
+     "Africa",
+     4.58,
+     5.0
+    ],
+    [
+     "is",
+     5.0,
+     5.44
+    ],
+    [
+     "between",
+     5.44,
+     5.72
+    ],
+    [
+     "$80",
+     5.72,
+     6.34
+    ],
+    [
+     "billion",
+     6.34,
+     6.88
+    ],
+    [
+     "and",
+     6.88,
+     6.95
+    ],
+    [
+     "$100",
+     6.95,
+     7.32
+    ],
+    [
+     "billion.",
+     7.32,
+     7.7
+    ]
+   ]
+  },
+  {
    "src": "/tmp/claude-0/s/638033688727/scratchpad/ep3v/raw.mp4",
    "json": "/tmp/claude-0/s/638033688727/scratchpad/ep3v/a.json",
    "hlg": false,
@@ -56,11 +179,7 @@
    "drop": [
     [
      0,
-     148.3
-    ],
-    [
-     152.85,
-     156.5
+     156.6
     ],
     [
      204.0,
@@ -69,7 +188,7 @@
    ],
    "hard": [
     [
-     152.9,
+     0,
      156.85
     ]
    ],
