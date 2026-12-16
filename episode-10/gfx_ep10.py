@@ -24,7 +24,7 @@ add(t_ten, t_why - 0.05, save(im, "t_ten"))
 # 3. why it matters
 t_acc = ph("according"); t_beh = ph("behind that"); t_so = ph("so here is"); t_n1 = ph("number one")
 tag("m_tag", "WHY IT MATTERS", t_why, t_acc - 0.05)
-stat("s_gap", "$74–92bn", "AFRICA'S TRADE FINANCE GAP", "in 2024", SRC_AFDB, t_acc, t_beh - 0.05, ph("gap", t_acc) - 0.3)
+stat("s_gap", "$80–100bn", "AFRICA'S TRADE FINANCE GAP", "between $80 and $100 billion", "Source: African Development Bank", t_acc, t_beh - 0.05, ph("gap", t_acc) - 0.3)
 card("s_beh", ["Behind that number:", "real exporters like you"], t_beh, t_so - 0.05, 170, 46, "whose deals never move")
 # 4. the checklist
 Q = [("Do I have a confirmed order", "from a real buyer?", "EP 2"),
