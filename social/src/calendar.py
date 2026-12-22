@@ -32,7 +32,12 @@ def tags(service, L, n):
             seen.add(h.lower()); out.append(h)
     return ' '.join(out[:n])
 
+sys.path.insert(0, HERE)
+from hooks import HOOKS
+
 def hook(k, x, L):
+    if x['id'] in HOOKS:
+        return HOOKS[x['id']][0 if L == 'en' else 1]
     if k == 'Carousel':
         return plain(x['cover']['title'][L])
     if k == 'Video':
