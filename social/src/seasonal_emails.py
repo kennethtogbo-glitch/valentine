@@ -5,7 +5,7 @@ OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
 NAVY, GOLD, PAPER, GREY, INK = '#141C33', '#C9A24A', '#F3EEE4', '#5F6370', '#17181C'
 SITE = 'https://www.akouetepartners.com'
 IMG = {'X1-EN': 'https://static.wixstatic.com/media/ca7f08_3f6249bb76d1484fb78f45068be9970d~mv2.jpg', 'X1-FR': 'https://static.wixstatic.com/media/ca7f08_d84167fc5ca14c96b8badbfe672adf28~mv2.jpg',
-       'N1-EN': 'https://static.wixstatic.com/media/ca7f08_84998fe343b24f22b48f0e3972e8a0e5~mv2.jpg', 'N1-FR': 'https://static.wixstatic.com/media/ca7f08_42a54384f22b4ee7b478bdae3b67d12d~mv2.jpg'}
+       'N1-EN': 'https://static.wixstatic.com/media/ca7f08_6b5cc4b3777240599496a49c062a5234~mv2.jpg', 'N1-FR': 'https://static.wixstatic.com/media/ca7f08_f78f63fea2dd459a8327cc4c82adfb30~mv2.jpg'}
 def utm(path, camp): return f'{SITE}/{path}?utm_source=brevo&utm_medium=email&utm_campaign={camp}'
 FONT = "font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;"
 SERIF = "font-family:Georgia,'Times New Roman',serif;"
