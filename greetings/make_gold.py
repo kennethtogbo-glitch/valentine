@@ -4,15 +4,29 @@ S = "/tmp/claude-0/s/638033688727/scratchpad"; FD = "/root/.fonts/"; OUT = "/hom
 NAVY = (16, 30, 72); WHITE = (255, 255, 255)
 def F(n, s): return ImageFont.truetype(FD + n, s)
 
-def gold_bg(W, H):
-    img = Image.new("RGB", (W, H)); px = img.load()
-    cx, cy = W * 0.42, H * 0.42; R = math.hypot(W, H) * 0.62
-    for y in range(H):
-        for x in range(0, W):
-            t = min(1, math.hypot(x - cx, y - cy) / R)
-            c = (int(250 - 95 * t), int(214 - 105 * t), int(110 - 80 * t))
-            px[x, y] = c
-    return img.convert("RGBA")
+PAL = {"xmas": dict(inner=(196, 28, 40), outer=(70, 4, 12), wave=(110, 8, 20), line=(242, 205, 120)),
+       "ny": dict(inner=(36, 92, 200), outer=(4, 14, 52), wave=(8, 26, 80), line=(242, 205, 120))}
+def gold_bg(W, H, kind):
+    pal = PAL[kind]; a, b = pal["inner"], pal["outer"]
+    sw, sh = W // 4, H // 4; img = Image.new("RGB", (sw, sh)); px = img.load()
+    cx, cy = sw * 0.38, sh * 0.36; R = math.hypot(sw, sh) * 0.7
+    for y in range(sh):
+        for x in range(sw):
+            t = min(1, math.hypot(x - cx, y - cy) / R) ** 1.2
+            px[x, y] = tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
+    img = img.resize((W, H), Image.BICUBIC).convert("RGBA")
+    # light rays + gold bokeh
+    L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+    for k in range(9):
+        ang = math.radians(-60 + k * 15); x0, y0 = W * 0.38, H * 0.36
+        d.polygon([(x0, y0), (x0 + 2400 * math.cos(ang - 0.04), y0 + 2400 * math.sin(ang - 0.04)), (x0 + 2400 * math.cos(ang + 0.04), y0 + 2400 * math.sin(ang + 0.04))], fill=(255, 230, 170, 18))
+    img.alpha_composite(L.filter(ImageFilter.GaussianBlur(18)))
+    random.seed(21); L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+    for _ in range(45):
+        x, y, r = random.randint(0, W), random.randint(0, H), random.randint(14, 48)
+        d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 215, 130, random.randint(18, 55)))
+    img.alpha_composite(L.filter(ImageFilter.GaussianBlur(6)))
+    return img
 
 def sparkles(img, n, seed):
     W, H = img.size; random.seed(seed)
@@ -64,19 +78,19 @@ def pine(img, x0, y0, length, angle, seed):
     img.alpha_composite(L.filter(ImageFilter.GaussianBlur(0.6)))
 
 def port(img, y_base, W):
-    L = Image.new("RGBA", img.size, (0, 0, 0, 0)); d = ImageDraw.Draw(L); c = (120, 80, 20, 120)
+    L = Image.new("RGBA", img.size, (0, 0, 0, 0)); d = ImageDraw.Draw(L); c = (255, 235, 200, 45)
     for cx in (110, 300, 470):
         d.rectangle((cx, y_base - 330, cx + 14, y_base - 60), fill=c); d.rectangle((cx + 70, y_base - 330, cx + 84, y_base - 60), fill=c)
         d.rectangle((cx - 60, y_base - 340, cx + 210, y_base - 322), fill=c)
         d.line((cx, y_base - 330, cx + 84, y_base - 200), fill=c, width=6); d.line((cx + 84, y_base - 330, cx, y_base - 200), fill=c, width=6)
         d.line((cx + 210, y_base - 331, cx + 200, y_base - 250), fill=c, width=4)
-    d.polygon([(60, y_base - 120), (640, y_base - 120), (600, y_base - 20), (110, y_base - 20)], fill=(110, 70, 15, 140))
+    d.polygon([(60, y_base - 120), (640, y_base - 120), (600, y_base - 20), (110, y_base - 20)], fill=(255, 235, 200, 40))
     random.seed(5)
     for row in range(3):
         for k in range(14):
             x = 120 + k * 34; y = y_base - 150 - row * 26
-            d.rectangle((x, y, x + 30, y + 22), fill=(150 + random.randint(-20, 30), 95 + random.randint(-20, 20), 30, 120))
-    d.rectangle((520, y_base - 230, 600, y_base - 150), fill=(130, 85, 20, 120))
+            d.rectangle((x, y, x + 30, y + 22), fill=(255, 225 + random.randint(-25, 20), 170 + random.randint(-30, 30), 38))
+    d.rectangle((520, y_base - 230, 600, y_base - 150), fill=(255, 235, 200, 40))
     d.rectangle((0, y_base - 20, W, y_base + 40), fill=(255, 225, 150, 60))
     img.alpha_composite(L.filter(ImageFilter.GaussianBlur(2.2)))
 
@@ -108,7 +122,7 @@ def fit(name, text, maxw, start):
 
 def white_text(img, xy, text, font):
     d = ImageDraw.Draw(img); x, y = xy
-    sh = Image.new("RGBA", img.size, (0, 0, 0, 0)); ImageDraw.Draw(sh).text((x + 4, y + 6), text, font=font, fill=(90, 50, 0, 150))
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0)); ImageDraw.Draw(sh).text((x + 4, y + 6), text, font=font, fill=(0, 0, 0, 150))
     img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(5)))
     ImageDraw.Draw(img).text((x, y), text, font=font, fill=WHITE)
 
@@ -121,7 +135,7 @@ def person(img, path, h, right):
     cut = Image.merge("RGB", (r, g, b)).filter(ImageFilter.UnsharpMask(2, 60, 2)); cut.putalpha(al)
     w = int(cut.width * h / cut.height); cut = cut.resize((w, h), Image.LANCZOS)
     W, H = img.size; x = W - w + right; y = H - h
-    sh = Image.new("RGBA", cut.size, (70, 40, 0, 0)); sh.putalpha(cut.getchannel("A").point(lambda v: int(v * 0.5)))
+    sh = Image.new("RGBA", cut.size, (0, 0, 0, 0)); sh.putalpha(cut.getchannel("A").point(lambda v: int(v * 0.5)))
     img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(22)), (x - 22, y + 10))
     img.alpha_composite(cut, (x, y)); return x, w
 
@@ -147,7 +161,7 @@ def icon(img, x, y, s, kind):
 
 def card(kind, W, H):
     tall = H > 1500
-    img = gold_bg(W, H); sparkles(img, 120, 2 if kind == "ny" else 9)
+    img = gold_bg(W, H, kind); sparkles(img, 120, 2 if kind == "ny" else 9)
     # decorations
     pine(img, -40, -10, 330, 40, 1); pine(img, W + 30, 30, 260, 150, 2)
     bauble(img, W - 140, 120, 62, 0); bauble(img, 190, 40, 44, 0); star(img, W - 70, 250, 50)
@@ -180,17 +194,17 @@ def card(kind, W, H):
     # gold wave and bottom
     L = Image.new("RGBA", img.size, (0, 0, 0, 0)); d2 = ImageDraw.Draw(L)
     pts = [(x, wave_y + 30 * math.sin(x / W * math.pi * 1.3)) for x in range(0, W + 1, 8)]
-    d2.polygon(pts + [(W, H), (0, H)], fill=(170, 115, 30, 235))
-    d2.line(pts, fill=(255, 238, 170, 255), width=8)
+    d2.polygon(pts + [(W, H), (0, H)], fill=PAL[kind]["wave"] + (245,))
+    d2.line(pts, fill=PAL[kind]["line"] + (255,), width=8)
     img.alpha_composite(L); img.alpha_composite(L.filter(ImageFilter.GaussianBlur(10)).point(lambda v: v) if False else Image.new("RGBA", img.size, (0, 0, 0, 0)))
     d = ImageDraw.Draw(img)
     # name plate
     pwid, ph = 470, 120; nx = W - pwid - 30; ny = wave_y - ph - 20
-    pl = Image.new("RGBA", (pwid, ph), (0, 0, 0, 0)); ImageDraw.Draw(pl).rounded_rectangle((0, 0, pwid - 1, ph - 1), 22, fill=NAVY + (240,), outline=(255, 230, 160), width=3)
+    pl = Image.new("RGBA", (pwid, ph), (0, 0, 0, 0)); ImageDraw.Draw(pl).rounded_rectangle((0, 0, pwid - 1, ph - 1), 22, fill=((12, 22, 60) if kind == 'xmas' else (120, 10, 24)) + (245,), outline=(242, 205, 120), width=3)
     img.alpha_composite(pl, (nx, ny)); d = ImageDraw.Draw(img)
-    fn = F("Montserrat-ExtraBold.ttf", 46); fs = F("Inter-Bold2.ttf", 24)
+    fn = F("Montserrat-ExtraBold.ttf", 46); fs = F("Inter-Bold2.ttf", 22)
     t = "Kenneth TOGBO"; d.text((nx + (pwid - d.textlength(t, font=fn)) / 2, ny + 16), t, font=fn, fill=WHITE)
-    t = "Trade Talks · Africa's Finance"; d.text((nx + (pwid - d.textlength(t, font=fs)) / 2, ny + 76), t, font=fs, fill=(255, 225, 150))
+    t = "Africa's Talk · Development Finance"; d.text((nx + (pwid - d.textlength(t, font=fs)) / 2, ny + 76), t, font=fs, fill=(255, 225, 150))
     # tagline + icons
     tag = "May every good deal move in 2027!" if kind == "ny" else "Peace, joy and prosperity to you!"
     ft = F("Caveat-Bold.ttf", 64 if not tall else 76)
@@ -201,7 +215,7 @@ def card(kind, W, H):
     s = 64; iy = H - s - (26 if not tall else 90); gx = (W - (3 * s + 2 * 36)) // 2
     d.line((120, iy + s // 2, gx - 30, iy + s // 2), fill=(255, 235, 170), width=3); d.line((gx + 3 * s + 72 + 30, iy + s // 2, W - 120, iy + s // 2), fill=(255, 235, 170), width=3)
     for k, kd in enumerate(("in", "fb", "ig")): icon(img, gx + k * (s + 36), iy, s, kd)
-    name = f"{'Christmas_Gold' if kind == 'xmas' else 'NewYear_2027_Gold'}_Kenneth_Togbo_{W}x{H}.png"
+    name = f"{'Christmas_Red' if kind == 'xmas' else 'NewYear_2027_Blue'}_Kenneth_Togbo_{W}x{H}.png"
     img.convert("RGB").save(OUT + name); print(OUT + name)
 
 for k in ("xmas", "ny"):
