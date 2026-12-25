@@ -14,7 +14,7 @@ E = {
  ('christmas', 'en'): dict(camp='christmas-2026', img='X1-EN', lang='en',
    subject='Our gift to you: the 25 tasks to automate first 🎁', preview='Merry Christmas from Akouete & Partners, plus a free checklist to start January with a quick win.',
    kicker='Merry Christmas', title='This Christmas, give your team the gift of <i>time</i>.',
-   hello='Dear {{ contact.FIRSTNAME | default : "friend" }},',
+   hello='Dear {{ contact.FIRSTNAME | default:"friend" }},',
    paras=['As the year closes, all of us at Akouete & Partners want to thank you and wish you, your team and your families a peaceful Christmas.',
           'Our gift this year is practical: <b>the Quick-Win Automation Checklist</b>. It lists the 25 tasks we see eating the most time in businesses across Africa, from re-typing invoices to answering the same WhatsApp questions every day, with the effort each one takes to automate.'],
    btn1=('Download the free checklist', 'guide.html'),
@@ -25,7 +25,7 @@ E = {
  ('christmas', 'fr'): dict(camp='noel-2026', img='X1-FR', lang='fr',
    subject='Notre cadeau : les 25 tâches à automatiser en premier 🎁', preview='Joyeux Noël d\'Akouete & Partners, et une checklist gratuite pour démarrer janvier avec un gain rapide.',
    kicker='Joyeux Noël', title='Pour Noël, offrez à votre équipe du <i>temps</i>.',
-   hello='Bonjour {{ contact.FIRSTNAME | default : "Madame, Monsieur" }},',
+   hello='Bonjour {{ contact.FIRSTNAME | default:"Madame, Monsieur" }},',
    paras=['Alors que l\'année se termine, toute l\'équipe d\'Akouete & Partners vous remercie et vous souhaite, à vous, à votre équipe et à vos proches, un joyeux Noël.',
           'Notre cadeau cette année est concret : <b>la checklist Automatisation</b>. Elle réunit les 25 tâches qui prennent le plus de temps dans les entreprises africaines, de la ressaisie des factures aux mêmes questions WhatsApp chaque jour, avec l\'effort nécessaire pour automatiser chacune.'],
    btn1=('Télécharger la checklist gratuite', 'guide.html'),
@@ -36,7 +36,7 @@ E = {
  ('newyear', 'en'): dict(camp='new-year-2027', img='N1-EN', lang='en',
    subject='3 business resolutions you can actually keep in 2027', preview='Happy New Year from Akouete & Partners. Less manual work, starting this month.',
    kicker='Happy New Year 2027', title='New year. <i>Less</i> manual work.',
-   hello='Dear {{ contact.FIRSTNAME | default : "friend" }},',
+   hello='Dear {{ contact.FIRSTNAME | default:"friend" }},',
    paras=['Happy New Year from all of us at Akouete & Partners. May 2027 bring you growth, good health and more time for what matters.',
           'Most resolutions fail because they rely on willpower. Business resolutions work when a system keeps them for you. Here are three we can help you keep this year:'],
    btn1=None,
@@ -47,7 +47,7 @@ E = {
  ('newyear', 'fr'): dict(camp='bonne-annee-2027', img='N1-FR', lang='fr',
    subject='3 bonnes résolutions business à vraiment tenir en 2027', preview='Bonne année d\'Akouete & Partners. Moins de tâches manuelles, dès ce mois-ci.',
    kicker='Bonne année 2027', title='Nouvelle année. <i>Moins</i> de tâches manuelles.',
-   hello='Bonjour {{ contact.FIRSTNAME | default : "Madame, Monsieur" }},',
+   hello='Bonjour {{ contact.FIRSTNAME | default:"Madame, Monsieur" }},',
    paras=['Toute l\'équipe d\'Akouete & Partners vous souhaite une très bonne année. Que 2027 vous apporte croissance, santé et plus de temps pour l\'essentiel.',
           'La plupart des résolutions échouent parce qu\'elles reposent sur la volonté. En entreprise, elles tiennent quand un système les tient pour vous. En voici trois que nous pouvons vous aider à tenir cette année :'],
    btn1=None,
@@ -84,7 +84,7 @@ def build(e):
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{PAPER}"><tr><td align="center" style="padding:24px 10px">
 <table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;background:#FFFFFF;border-radius:10px;overflow:hidden">
 <tr><td bgcolor="{NAVY}" style="padding:22px 32px" class="pad"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-<td><a href="{utm('', e['camp'])}"><img src="{SITE}/img/email-logo.png" height="40" alt="Akouete &amp; Partners" style="display:block;border:0;height:40px"></a></td>
+<td><a href="{utm('', e['camp'])}"><img src="{SITE}/img/email-logo.png" height="40" width="75" alt="Akouete &amp; Partners" style="display:block;border:0;height:40px;width:auto"></a></td>
 <td align="right" style="{SERIF}font-style:italic;font-size:14px;color:{GOLD}">{f[0]}</td></tr></table></td></tr>
 <tr><td><a href="{utm('', e['camp'])}"><img src="{IMG[e['img']]}" width="600" alt="{html.escape(e['kicker'])}" style="display:block;width:100%;max-width:600px;height:auto;border:0"></a></td></tr>
 <tr><td class="pad" style="padding:34px 40px 8px">
