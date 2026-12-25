@@ -112,7 +112,7 @@ const D = {
   // Email headers: crop the top of proposal A designs at 1200x600 rendered wider
   for (const id of ['X1', 'N1']) for (const L of ['en', 'fr']) {
     await p.setViewportSize({ width: 1080, height: 1350 }); await p.setContent(page(1080, 1350, D[id](L)), { waitUntil: 'load' });
-    await p.screenshot({ path: path.join(OUT, `email-header-${id}-${L.toUpperCase()}.png`), clip: { x: 0, y: id === 'X1' ? 80 : 80, width: 1080, height: 600 } });
+    await p.screenshot({ path: path.join(OUT, `email-header-${id}-${L.toUpperCase()}.png`), clip: { x: 0, y: id === 'X1' ? 80 : 135, width: 1080, height: 600 } });
   }
   await b.close(); console.log('done', OUT);
 })();
