@@ -11,7 +11,7 @@ const OUT = path.resolve(process.argv[2] || 'social/out-reels');
 const VOICES = path.resolve(process.argv[3] || 'voices');
 const ONLY = (process.argv[4] || '').split(',').filter(Boolean);
 const FPS = 25, W = 1080, H = 1920;
-const VOICE = { f: 'en_US-lessac-high', m: 'en_US-ryan-high' };
+const VOICE = { f: 'af_heart', m: 'am_michael' };
 const FONTS = path.join(__dirname, '../../public/fonts');
 const b64 = f => fs.readFileSync(f).toString('base64');
 const LOGO = 'data:image/png;base64,' + b64(path.join(__dirname, 'logo-horizontal.png'));
@@ -25,8 +25,13 @@ const at = (a, o = {}) => ` data-a="${(+a).toFixed(3)}"${o.b != null ? ` data-b=
 const typed = (a, text, d) => `<span${at(a, { fx: 'type', d: d || Math.max(0.35, text.length * 0.03) })} data-text="${esc(text)}"></span>`;
 
 // ---------- voice-over ----------
+function ttsBatch(list) {
+  const jobs = [];
+  list.forEach(v => v.beats.forEach((b, i) => jobs.push({ text: b.say, voice: VOICE[v.voice], speed: 1.04, file: path.join(OUT, 'work', v.id, `b${i}-${v.voice}.wav`) })));
+  jobs.forEach(j => fs.mkdirSync(path.dirname(j.file), { recursive: true }));
+  execFileSync('python3', ['-I', path.join(__dirname, 'tts_kokoro.py'), VOICES], { input: JSON.stringify(jobs), stdio: ['pipe', 'inherit', 'inherit'] });
+}
 function tts(text, voice, file) {
-  if (!fs.existsSync(file)) execFileSync('python3', ['-m', 'piper', '-m', path.join(VOICES, VOICE[voice] + '.onnx'), '--length-scale', '0.9', '-f', file], { input: text, stdio: ['pipe', 'ignore', 'ignore'] });
   return +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file]).toString();
 }
 function wordTimes(say, start, dur) {
@@ -47,6 +52,7 @@ body{width:${W}px;height:${H}px;overflow:hidden;font-family:Sans,'Noto Color Emo
 .screen{position:relative;width:100%;height:100%;border-radius:64px;overflow:hidden;background:#fff}
 .notch{position:absolute;left:50%;top:14px;width:150px;height:40px;margin-left:-75px;border-radius:22px;background:#111;z-index:20}
 .status{height:62px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 44px 6px;font-size:21px;font-weight:700}
+.feedin{position:relative}
 .layer{position:absolute;left:0;right:0;top:0;bottom:0;background:#fff}
 .stk{position:absolute;background:#fff;border-radius:26px;padding:16px 20px;box-shadow:0 14px 34px rgba(20,28,51,.16);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:30;min-width:130px}
 .stk .e{font-size:54px;line-height:1}
@@ -62,13 +68,14 @@ body{width:${W}px;height:${H}px;overflow:hidden;font-family:Sans,'Noto Color Emo
 
 function buildPage(v, beats, T) {
   const R = (bi, anchor) => { // resolve a time inside beat bi
+    if (typeof anchor === 'string' && anchor.includes('|')) { const [k, rest] = anchor.split('|'); return R(+k, rest); }
     const b = beats[bi];
     if (anchor == null) return b.start + 0.1;
     if (typeof anchor === 'number') return b.start + anchor * (b.end - b.start);
     const [w, n] = anchor.slice(1).toLowerCase().split('#');
     let k = +(n || 1);
     for (const x of b.words) if (x.w.toLowerCase().replace(/[^\w']/g, '') === w && --k === 0) return x.a;
-    throw new Error(`${v.id}: anchor ${anchor} not found in beat ${bi}`);
+    console.log(`WARN ${v.id}: anchor ${anchor} not found in beat ${bi}`); return b.start + 0.5 * (b.end - b.start);
   };
   let titles = '', stickers = '', caps = '', layers = {}, over = '';
   beats.forEach((b, i) => {
@@ -126,6 +133,7 @@ function buildPage(v, beats, T) {
    const cl=x=>Math.max(0,Math.min(1,x)),ez=x=>1-Math.pow(1-cl(x),3),back=x=>{x=cl(x);const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
    window.seek=t=>{
     for(const e of E){const s=e.el.style;
+     if(e.fx==='mark'){s.visibility='visible';s.opacity=1;const k=ez((t-e.a)/0.3);s.background=t>=e.a?e.el.dataset.c:'transparent';s.boxShadow=t>=e.a?'0 0 0 3px '+e.el.dataset.c:'none';s.borderRadius='4px';continue}
      if(e.hl){s.visibility='visible';const on=t>=e.a&&t<e.b;s.background=on?'${C.gold}':'transparent';s.color=on?'${C.navy}':'${C.ink}';continue}
      if(t<e.a||t>e.b+0.3){s.visibility='hidden';s.opacity=0;continue}
      s.visibility='visible';const p=ez((t-e.a)/e.d),q=e.b<1e8?cl((e.b+0.3-t)/0.3):1,o=Math.min(p,q);
@@ -141,6 +149,7 @@ function buildPage(v, beats, T) {
       case 'dots':{s.opacity=q;[...e.el.children].forEach((d,i)=>d.style.opacity=0.3+0.7*Math.abs(Math.sin(t*5-i*0.8)));break}
       case 'scan':{s.opacity=q;s.top=(+e.el.dataset.y0+(+e.el.dataset.y1-+e.el.dataset.y0)*cl((t-e.a)/e.d))+'px';break}
       case 'press':{const k=cl((t-e.a)/0.25);s.opacity=1;s.transform='scale('+(1-0.08*Math.sin(k*Math.PI))+')';s.background=e.el.dataset.bg;s.color='#fff';break}
+      case 'grow':s.opacity=q;s.width=(+e.el.dataset.w*p)+'%';break;
       case 'count':{s.opacity=q;e.el.textContent=Math.round(e.to*p).toLocaleString('en-US');break}
       default:s.opacity=o;
      }}
@@ -177,7 +186,7 @@ async function renderOne(browser, v) {
   // 1) voice-over per beat
   let t = 0.35; const beats = [];
   v.beats.forEach((b, i) => {
-    const wav = path.join(dir, `b${i}.wav`);
+    const wav = path.join(dir, `b${i}-${v.voice}.wav`);
     const dur = tts(b.say, v.voice, wav);
     beats.push({ ...b, wav, start: t, dur, end: t + dur, words: wordTimes(b.say, t, dur) });
     t += dur + (b.pause != null ? b.pause : 0.3);
@@ -214,10 +223,12 @@ async function renderOne(browser, v) {
 async function preview(times) {
   const browser = await chromium.launch(); const pg = await browser.newPage({ viewport: { width: W, height: H } });
   pg.on('pageerror', e => console.log('PAGE ERROR', e.message));
-  for (const v of require('./reels_content').filter(x => !ONLY.length || ONLY.includes(x.id))) {
+  const LIST = require('./reels_content').filter(x => !ONLY.length || ONLY.includes(x.id));
+  ttsBatch(LIST);
+  for (const v of LIST) {
     const dir = path.join(OUT, 'work', v.id); fs.mkdirSync(dir, { recursive: true });
     let t = 0.35; const beats = [];
-    v.beats.forEach((b, i) => { const wav = path.join(dir, `b${i}.wav`); const dur = tts(b.say, v.voice, wav); beats.push({ ...b, start: t, dur, end: t + dur, words: wordTimes(b.say, t, dur) }); t += dur + (b.pause != null ? b.pause : 0.3); });
+    v.beats.forEach((b, i) => { const wav = path.join(dir, `b${i}-${v.voice}.wav`); const dur = tts(b.say, v.voice, wav); beats.push({ ...b, start: t, dur, end: t + dur, words: wordTimes(b.say, t, dur) }); t += dur + (b.pause != null ? b.pause : 0.3); });
     const T = t + 1.2;
     await pg.setContent(buildPage(v, beats, T)); await pg.evaluate(() => document.fonts.ready);
     const ts = beats.map(b => b.end - 0.3);
@@ -233,6 +244,7 @@ if (require.main === module) {
     fs.mkdirSync(OUT, { recursive: true });
     const browser = await chromium.launch();
     const queue = require('./reels_content').filter(x => !ONLY.length || ONLY.includes(x.id));
+    ttsBatch(queue);
     await Promise.all([0, 1, 2].map(async () => { while (queue.length) await renderOne(browser, queue.shift()); }));
     await browser.close();
   })().catch(e => { console.error(e); process.exit(1); });
