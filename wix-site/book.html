@@ -14,6 +14,9 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.akouetepartners.com/book.html">
 <meta property="og:site_name" content="Akouete &amp; Partners">
+<meta property="og:image" content="https://www.akouetepartners.com/img/og-image.png">
+<meta property="og:image:alt" content="Akouete &amp; Partners: Practical Solutions for Businesses">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#141C33">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="https://static.wixstatic.com/ufonts/6bded0_46474b2371044b268427ed5ed98a52ef/file.woff2" as="font" type="font/woff2" crossorigin>
@@ -25,7 +28,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
 <div class="wrap header-inner">
-<a class="brand" href="/" aria-label="Akouete &amp; Partners, home">
+<a class="brand" href="/">
 <svg class="brand-mark" viewBox="0 0 120 64" aria-hidden="true">
 <rect class="f" x="2" y="2" width="116" height="60"/><text class="o" x="60" y="45" text-anchor="middle">A<tspan class="i">&amp;</tspan>P</text></svg>
 <span class="word"><b>Akouete</b><span>&amp; Partners</span></span>
@@ -48,7 +51,9 @@
 <section class="section"><div class="wrap split-wide">
 <div>
 <div class="cal"><iframe src="https://cal.com/kenneth-togbo-tp8654/discovery-call?embed=true&amp;theme=light" title="Book a discovery call with Akouete &amp; Partners" loading="lazy"></iframe></div>
+<p class="small muted">The calendar is provided by Cal.com. By booking, you agree to our <a href="/privacy.html">privacy notice</a>. Trouble using it? Email <a href="mailto:clients@akouetepartners.com">clients@akouetepartners.com</a> and we will book the call for you.</p>
 <details class="alt-form"><summary>Can't see a time that suits you? Request one instead.</summary><form class="form card" data-endpoint="/api/appointments" data-kind="booking" novalidate>
+<p class="hint">Fields marked * are required.</p>
 <div class="grid-2">
 <div class="field"><label for="b-first">First name *</label><input id="b-first" name="first_name" required maxlength="60" autocomplete="given-name"></div>
 <div class="field"><label for="b-last">Last name *</label><input id="b-last" name="last_name" required maxlength="60" autocomplete="family-name"></div>
@@ -69,7 +74,7 @@
 <label><input type="radio" name="mode" value="in_person"> In person</label>
 </div></fieldset>
 <div class="field"><label for="b-notes">Which process would you like to discuss? *</label><textarea id="b-notes" name="notes" rows="4" required maxlength="3000"></textarea></div>
-<div class="field checkbox"><input id="b-consent" name="consent" type="checkbox" required><label for="b-consent">I agree to the <a href="/privacy.html">privacy notice</a>. *</label></div>
+<div class="field checkbox"><input id="b-consent" name="consent" type="checkbox" required><label for="b-consent">I agree to Akouete &amp; Partners using my details to arrange this call, as described in the <a href="/privacy.html">privacy notice</a>. *</label></div>
 <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 <button class="btn" type="submit">Request a call</button>
 <p class="form-status" role="status" aria-live="polite"></p>
@@ -88,7 +93,7 @@
 <p class="footer-brand"><svg class="footer-mark" viewBox="0 0 120 64" aria-hidden="true">
 <rect class="f" x="2" y="2" width="116" height="60"/><text class="o" x="60" y="45" text-anchor="middle">A<tspan class="i">&amp;</tspan>P</text></svg> Akouete &amp; Partners</p>
 <p class="footer-tag">Practical Solutions for Businesses</p>
-<p><a href="https://www.linkedin.com/company/akouete-partners" rel="noopener" target="_blank">LinkedIn</a> · <a href="https://www.instagram.com/akouete_partners" rel="noopener" target="_blank">Instagram</a> · <a href="https://www.facebook.com/profile.php?id=61597663192928" rel="noopener" target="_blank">Facebook</a></p>
+<p><a href="https://www.linkedin.com/company/akouete-partners" rel="noopener" target="_blank">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a> · <a href="https://www.instagram.com/akouete_partners" rel="noopener" target="_blank">Instagram<span class="sr-only"> (opens in a new tab)</span></a> · <a href="https://www.facebook.com/profile.php?id=61597663192928" rel="noopener" target="_blank">Facebook<span class="sr-only"> (opens in a new tab)</span></a></p>
 </div>
 <div>
 <h2>Office</h2>
@@ -105,14 +110,15 @@
 <p class="footer-small">Practical AI for businesses, every Monday. One idea, one real example, one tool.</p>
 <form class="subscribe-form" data-endpoint="/api/subscribe" novalidate>
 <div class="sub-names">
-<label for="sub-first" class="sr-only">First name</label><input id="sub-first" name="first_name" placeholder="First name" required maxlength="60" autocomplete="given-name">
-<label for="sub-last" class="sr-only">Last name</label><input id="sub-last" name="last_name" placeholder="Last name" required maxlength="60" autocomplete="family-name">
+<label for="sub-first" class="sub-label">First name</label><input id="sub-first" name="first_name" required maxlength="60" autocomplete="given-name">
+<label for="sub-last" class="sub-label">Last name</label><input id="sub-last" name="last_name" required maxlength="60" autocomplete="family-name">
 </div>
-<label for="sub-email" class="sr-only">Email address</label>
+<label for="sub-email" class="sub-label">Work email</label>
 <div class="inline-field">
 <input id="sub-email" name="email" type="email" placeholder="you@company.com" required autocomplete="email">
 <button class="btn btn-small btn-light" type="submit">Subscribe</button>
 </div>
+<div class="sub-consent"><input id="sub-consent" name="consent" type="checkbox" required><label for="sub-consent">I agree to receive The Monday Prompt by email and can unsubscribe at any time. See the <a href="/privacy.html">privacy notice</a>.</label></div>
 <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 <p class="form-status" role="status" aria-live="polite"></p>
 </form>
@@ -120,7 +126,7 @@
 </div>
 <div class="wrap footer-bottom">
 <p>© 2026 Akouete &amp; Partners, Lome, Republic of Togo</p>
-<p><a href="/privacy.html">Privacy</a></p>
+<nav aria-label="Legal"><ul class="legal-links"><li><a href="/privacy.html">Privacy</a></li><li><a href="/cookies.html">Cookies</a></li><li><a href="/terms.html">Terms</a></li><li><a href="/refunds.html">Refunds</a></li><li><a href="/accessibility.html">Accessibility</a></li></ul></nav>
 </div>
 </footer>
 </body>

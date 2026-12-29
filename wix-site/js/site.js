@@ -15,34 +15,6 @@
     window.addEventListener('scroll', onScroll, { passive: true });
   }
 
-  // Currency switch on pricing: show one currency at a time, remember the visitor's choice
-  var switches = document.querySelectorAll('.cur-switch');
-  if (switches.length) {
-    var showCurrency = function (code) {
-      var has = document.querySelector('.cur-switch button[data-cur="' + code + '"]');
-      if (!has) return;
-      document.querySelectorAll('.cur-switch button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-cur') === code)); });
-      document.querySelectorAll('.price').forEach(function (p) {
-        var spans = p.querySelectorAll('.amt');
-        if (!spans.length) return;
-        var match = p.querySelector('.amt[data-cur="' + code + '"]');
-        spans.forEach(function (sp) { sp.hidden = match ? sp !== match : sp !== spans[0]; });
-      });
-    };
-    var saved = null;
-    try { saved = localStorage.getItem('akouete-currency'); } catch (e) { /* storage unavailable */ }
-    if (saved) showCurrency(saved);
-    switches.forEach(function (sw) {
-      sw.addEventListener('click', function (ev) {
-        var b = ev.target.closest('button[data-cur]');
-        if (!b) return;
-        var code = b.getAttribute('data-cur');
-        showCurrency(code);
-        try { localStorage.setItem('akouete-currency', code); } catch (e) { /* ignore */ }
-      });
-    });
-  }
-
   // Mobile navigation
   var toggle = document.querySelector('.nav-toggle');
   var nav = document.getElementById('site-nav');
@@ -51,6 +23,9 @@
       var open = toggle.getAttribute('aria-expanded') === 'true';
       toggle.setAttribute('aria-expanded', String(!open));
       nav.classList.toggle('open', !open);
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') { toggle.setAttribute('aria-expanded', 'false'); nav.classList.remove('open'); toggle.focus(); }
     });
   }
 
@@ -119,7 +94,7 @@
       if (!value) return;
       var label = el.id && form.querySelector('label[for="' + el.id + '"]');
       var name = label ? label.textContent : (el.placeholder || el.name.replace(/_/g, ' '));
-      if (el.type === 'checkbox') name = 'Agreed to the privacy notice';
+      if (el.type === 'checkbox') name = el.name === 'consent' ? 'Agreed to the privacy notice' : name;
       lines.push(name.replace(/\s*\*$/, '').trim() + ': ' + value);
     });
     return lines;

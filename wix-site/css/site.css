@@ -312,3 +312,16 @@ textarea { resize: vertical; min-height: 130px; }
 .price .n { white-space: nowrap; }
 .price small { font-size: 16px; font-weight: 400; color: var(--muted); }
 .price .amt[hidden] { display: none; }
+/* Legal pages, accessibility and consent (Dec 2026) */
+.h3 { font-size: 22px; line-height: 1.25; }
+.sub-names { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; grid-auto-flow: column; column-gap: 8px; }
+.sub-label { display: block; font-size: 13px; color: #B9C0D6; margin: 0 0 4px; }
+.sub-consent { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; margin-top: 12px; font-size: 13px; line-height: 1.45; color: #B9C0D6; }
+.sub-consent input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--brass); }
+.sub-consent a, .legal-links a { text-decoration: underline; }
+.legal-links { display: flex; flex-wrap: wrap; gap: 4px 18px; list-style: none; margin: 0; padding: 0; }
+.form .hint { margin-top: 0; }
+.table-wrap { overflow-x: auto; margin: 1em 0 1.5em; }
+.prose table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid #D9DCE5; }
+.prose th { font-weight: 700; background: #F3F4F7; }
