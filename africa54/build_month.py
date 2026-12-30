@@ -1,7 +1,7 @@
 import sys, json, datetime, importlib, os, zipfile, hashlib, subprocess
 sys.path.insert(0, "months")
 mod, mnum, startday = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
-POSTS = importlib.import_module(mod).POSTS
+POSTS = importlib.import_module(mod).POSTS if mod != "rest" else importlib.import_module("rest").month(mnum)
 BLOCS = {"AfCFTA","ECOWAS","AES","WAEMU","CEMAC","ECCAS","EAC","SADC","SACU","COMESA","IGAD","AMU"}
 d0 = datetime.date(2027, mnum, 1); mname = d0.strftime("%m-%B")
 out = f"out/{mname}"; os.makedirs(out, exist_ok=True)
@@ -11,7 +11,7 @@ for k, (country, iso, hook, more, q, src) in enumerate(POSTS):
     tagc = "#" + "".join(ch for ch in country.replace("'", "") if ch.isalnum())
     tags = f"{tagc} #Africa #AfricanBusiness #TradeFinance #AfCFTA #TradeTalks" if country != "Africa" else "#Africa #AfricanBusiness #TradeFinance #AfCFTA #TradeTalks"
     cap = f"{hook.replace(chr(10), ' ')}\n\n{more}\n\n💬 {q}\n🔁 Share this with someone doing business in Africa.\n\n" + (f"{src}\n\n" if src else "") + tags
-    items.append(dict(country=country, iso=iso, hook=hook, src=src, day=day, date=d.isoformat(), caption=cap, file=f"{d.isoformat()}_Day{day:03d}_{iso}.png"))
+    items.append(dict(country=country, iso=iso, hook=hook, src=src, day=day, date=d.isoformat(), caption=cap, allblack=True, file=f"{d.isoformat()}_Day{day:03d}_{iso}.png"))
 json.dump(items, open(f"{out}/items.json", "w"), ensure_ascii=False, indent=1)
 subprocess.run([sys.executable, "make_posts.py", f"{out}/items.json", f"{out}/"], check=True)
 items = json.load(open(f"{out}/items.json"))
