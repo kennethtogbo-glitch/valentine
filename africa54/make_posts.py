@@ -4,14 +4,16 @@ FD = "/root/.fonts/"; S = "/tmp/claude-0/s/638033688727/scratchpad"; OUT = "/hom
 def F(n, s): return ImageFont.truetype(FD + n, s)
 RED = (200, 16, 46)
 def avatar(sz):
-    cut = Image.open(f"{S}/cov/c_p01.png").convert("RGBA"); cut = cut.crop(cut.getchannel("A").getbbox())
-    w = cut.width; face = cut.crop((int(w * 0.16), 0, int(w * 0.84), int(w * 0.68)))
-    bg = Image.new("RGBA", face.size, RED + (255,)); bg.alpha_composite(face); bg = bg.resize((sz, sz), Image.LANCZOS)
+    cut = Image.open(f"{S}/ep3img/cut_2935.png").convert("RGBA"); cut = cut.crop(cut.getchannel("A").getbbox())
+    w = cut.width; cx = int(w * 0.52); half = int(w * 0.30)
+    face = cut.crop((cx - half, 0, cx + half, 2 * half))
+    bg = Image.new("RGBA", face.size, (255, 255, 255, 255)); bg.alpha_composite(face); bg = bg.resize((sz, sz), Image.LANCZOS)
     m = Image.new("L", (sz, sz), 0); ImageDraw.Draw(m).ellipse((0, 0, sz - 1, sz - 1), fill=255); bg.putalpha(m)
     R = sz + 28; ring = Image.new("RGBA", (R, R), (0, 0, 0, 0)); g = Image.new("RGB", (R, R)); gd = ImageDraw.Draw(g)
     for y in range(R): t = y / R; gd.line((0, y, R, y), fill=(int(245 - 25 * t), int(185 - 140 * t), int(60 + 90 * t)))
     rm = Image.new("L", (R, R), 0); ImageDraw.Draw(rm).ellipse((0, 0, R - 1, R - 1), fill=255); ring.paste(g, (0, 0), rm)
     wm = Image.new("L", (R, R), 0); ImageDraw.Draw(wm).ellipse((7, 7, R - 8, R - 8), fill=255); ring.paste((255, 255, 255), (0, 0), wm)
+    ImageDraw.Draw(ring).ellipse((13, 13, R - 14, R - 14), outline=(225, 225, 228), width=2)
     ring.alpha_composite(bg, (14, 14)); return ring
 def tick(sz):
     import math
@@ -35,7 +37,7 @@ def wrap(d, text, font, maxw):
 def post(i, p, W=1080, H=1350):
     img = Image.new("RGBA", (W, H), (255, 255, 255, 255)); d = ImageDraw.Draw(img)
     img.alpha_composite(AV, (56, 150))
-    nmtxt = "Kenneth Togbo | The Trade & Finance Expert"; fsz = 40
+    nmtxt = "Kenneth Togbo | Trade & Finance"; fsz = 40
     while d.textlength(nmtxt, font=F("Inter-ExtraBold2.ttf", fsz)) > W - 296 - 80: fsz -= 1
     fn = F("Inter-ExtraBold2.ttf", fsz)
     d.text((296, 222), nmtxt, font=fn, fill=(10, 10, 10)); img.alpha_composite(TK, (int(296 + d.textlength(nmtxt, font=fn) + 12), 222))
