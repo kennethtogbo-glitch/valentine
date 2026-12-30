@@ -1,6 +1,6 @@
 import json, sys, datetime
 from PIL import Image, ImageDraw, ImageFont
-FD = "/root/.fonts/"; S = "/tmp/claude-0/s/638033688727/scratchpad"; OUT = "/home/user/valentine/africa54/posts/"
+FD = "/root/.fonts/"; S = "/tmp/claude-0/s/638033688727/scratchpad"; OUT = sys.argv[2] if len(sys.argv) > 2 else "/home/user/valentine/africa54/posts/"
 def F(n, s): return ImageFont.truetype(FD + n, s)
 RED = (200, 16, 46)
 def avatar(sz):
@@ -50,12 +50,12 @@ def post(i, p, W=1080, H=1350):
         if l:
             x = 64
             for w in l.split(" "):
-                col = RED if any(ch.isdigit() for ch in w) or w.startswith("$") else (0, 0, 0)
+                col = RED if (any(ch.isdigit() for ch in w) or w.startswith("$")) and not __import__("re").fullmatch(r"(19|20)\d\d[.,:]?", w) else (0, 0, 0)
                 d.text((x, y), w, font=fnt, fill=col); x += d.textlength(w + " ", font=fnt)
             y += lh
         else: y += gap
     fs = F("Inter-Bold2.ttf", 26)
-    name = f"Day{i:03d}_{p['iso']}.png"; img.convert("RGB").save(OUT + name, optimize=True); return name
+    name = p.get("file") or f"Day{i:03d}_{p['iso']}.png"; img.convert("RGB").save(OUT + name, optimize=True); return name
 P = json.load(open(sys.argv[1]))
 for i, p in enumerate(P, 1): p["file"] = post(i, p)
 json.dump(P, open(sys.argv[1], "w"), ensure_ascii=False, indent=1)
