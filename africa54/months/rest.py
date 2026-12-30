@@ -70,7 +70,7 @@ C = {
  ("The port of Douala serves Chad and the Central African Republic.\nLogistics to the north is a big business.", ""),
  ("Cameroon is a major producer of cocoa, coffee and bananas.\nProcessing them locally adds value before export.", ""),
  ("41% of Cameroonians are under 15.\nEducation, food and fashion for young people will keep growing.", W),
- ("Banks in Cameroon lend the equivalent of 14% of GDP.\nSMEs need trade finance, not just loans.", W)]),
+ ("Banks in Cameroon lend the equivalent of 14% of GDP.\nSMEs need trade finance, not just loans.", "Source: World Bank, 2019")]),
 "ZMB": ("Zambia", ["Zambia sits at the centre of Southern Africa and holds metals the world needs.", "Processing and logistics are its biggest opportunities."], [
  ("73% of Zambia's exports are metals, mostly copper.\nCables, wires and parts made in Zambia would earn far more.", W),
  ("Copper and cobalt are essential for electric cars and batteries.\nZambia and DR Congo want to build battery supply chains at home.", ""),
@@ -242,7 +242,7 @@ C = {
 "COM": ("Comoros", ["Comoros grows rare spices and perfume plants.", "Processing them at home is the opportunity."], [
  ("Comoros is one of the world's top producers of ylang-ylang, used in perfumes.\nDistilling it locally adds value.", ""),
  ("Comoros also grows vanilla and cloves.\nPremium spices sell well in Europe and Asia.", ""),
- ("Comorians abroad sent home $0.3 billion in 2024.\nThat's about a fifth of the economy.", W),
+ ("Comorians abroad sent home $0.3 billion in 2023.\nThat's about a fifth of the economy.", "Source: World Bank, 2023"),
  ("Comoros sits between Madagascar and Mozambique.\nIt's a natural stop for shipping and tourism.", ""),
  ("Comoros is a member of SADC, COMESA and the Arab League.\nIts businesses can reach several markets.", ""),
  ("Only 33% of people in Comoros use the internet.\nDigital services have lots of room to grow.", W)]),
@@ -270,9 +270,9 @@ C = {
 "SSD": ("South Sudan", ["South Sudan is Africa's newest country, with almost everything still to build.", "Farming and basic services are its biggest opportunities."], [
  ("South Sudan is Africa's newest country, independent since 2011.\nAlmost everything still needs to be built.", ""),
  ("South Sudan's economy depends almost entirely on oil.\nFarming could feed the country and its neighbours.", ""),
- ("Only 6% of adults in South Sudan have an account.\nMobile money has a massive market to reach.", "Source: World Bank (Global Findex), 2024"),
+ ("Only 6% of adults in South Sudan have an account.\nMobile money has a massive market to reach.", "Source: World Bank (Global Findex), 2021"),
  ("South Sudan is a member of the EAC.\nIts main trade route runs through Uganda and Kenya.", ""),
- ("South Sudanese abroad sent home $1.2 billion in 2024.\nThat's a big source of income for families and businesses.", W),
+ ("South Sudanese abroad sent home $1.2 billion in 2023.\nThat's a big source of income for families and businesses.", "Source: World Bank, 2023"),
  ("South Sudan has rich land along the Nile.\nAgriculture and food processing are long-term opportunities.", "")]),
 "BDI": ("Burundi", ["Burundi is small, young and densely populated.", "Premium coffee and regional trade are its opportunities."], [
  ("Burundi grows high-quality coffee and tea.\nSpecialty coffee buyers pay premium prices for it.", ""),
@@ -285,7 +285,7 @@ C = {
  ("The Central African Republic has gold, diamonds and timber.\nAlmost all of it leaves the country raw.", ""),
  ("49% of people in the Central African Republic are under 15.\nIt's one of the youngest countries in the world.", W),
  ("The Central African Republic is landlocked and depends on the port of Douala.\nThe road to Cameroon is its lifeline.", ""),
- ("Only 14% of adults in the Central African Republic have an account.\nMobile money could change daily life there.", "Source: World Bank (Global Findex), 2024"),
+ ("Only 14% of adults in the Central African Republic have an account.\nMobile money could change daily life there.", "Source: World Bank (Global Findex), 2017"),
  ("The country has huge forests and rivers.\nSustainable timber and hydropower are long-term opportunities.", ""),
  ("The Central African Republic uses the CFA franc and is in CEMAC.\nIt trades easily with Cameroon, Chad and Congo.", "")]),
 "LSO": ("Lesotho", ["Lesotho is surrounded by South Africa, its biggest market.", "Textiles, water and diamonds are its main exports."], [
