@@ -50,7 +50,7 @@ def post(i, p, W=1080, H=1350):
         if l:
             x = 64
             for w in l.split(" "):
-                col = RED if (any(ch.isdigit() for ch in w) or w.startswith("$")) and not __import__("re").fullmatch(r"(19|20)\d\d[.,:]?", w) else (0, 0, 0)
+                col = RED if not p.get("allblack") and (any(ch.isdigit() for ch in w) or w.startswith("$")) and not __import__("re").fullmatch(r"(19|20)\d\d[.,:]?", w) else (0, 0, 0)
                 d.text((x, y), w, font=fnt, fill=col); x += d.textlength(w + " ", font=fnt)
             y += lh
         else: y += gap
