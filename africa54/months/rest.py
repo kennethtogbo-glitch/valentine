@@ -256,7 +256,7 @@ C = {
 "SOM": ("Somalia", ["Somalia has the longest coastline in mainland Africa and a young population.", "Livestock, fishing and ports are its biggest opportunities."], [
  ("Somalia has the longest coastline in mainland Africa.\nFishing and ports are big opportunities.", ""),
  ("Somalia exports millions of live animals to the Gulf every year.\nLivestock is its biggest export.", ""),
- ("Somalia joined the East African Community in 2024.\nIts businesses now have a bigger regional market.", ""),
+ ("In Somalia, mobile money is used for almost everything, even small purchases.\nDigital payments and services are a big opportunity.", ""),
  ("Banks in Somalia lend the equivalent of just 5% of GDP.\nMobile money fills much of the gap.", W),
  ("47% of Somalis are under 15.\nOne of the youngest populations in the world.", W),
  ("Somalia's ports connect the Horn of Africa to the Gulf.\nLogistics is a growing business.", "")]),
@@ -265,7 +265,7 @@ C = {
  ("Eritrea has gold, copper and zinc mines.\nMining is its main export.", ""),
  ("Eritrea has 3.5 million people.\nSmall, but placed between Africa and Arabia.", W),
  ("Only 14% of Eritreans use the internet.\nDigital services are almost untouched.", "Source: World Bank, 2020"),
- ("Eritrea is a member of COMESA and IGAD.\nIt's the only African country that hasn't signed the AfCFTA.", ""),
+ ("Asmara's historic architecture is a UNESCO World Heritage site.\nHeritage tourism is an untapped opportunity.", ""),
  ("Eritrea's coast and the Dahlak islands are almost untouched by tourism.\nA potential destination for the future.", "")]),
 "SSD": ("South Sudan", ["South Sudan is Africa's newest country, with almost everything still to build.", "Farming and basic services are its biggest opportunities."], [
  ("South Sudan is Africa's newest country, independent since 2011.\nAlmost everything still needs to be built.", ""),
@@ -371,7 +371,7 @@ B = {
  ("Egypt is 36% of the COMESA economy.\nIt's the biggest market in the bloc.", W),
  ("COMESA has a regional payment system to settle trade in local currencies.\nIt reduces the need for dollars.", "")]),
 "AES": ("AES", "The Alliance of Sahel States groups Burkina Faso, Mali and Niger.", [
- ("AES: Burkina Faso, Mali and Niger, 75 million people.\nThree landlocked countries that left ECOWAS in 2025.", W),
+ ("AES: Burkina Faso, Mali and Niger, 75 million people.\nA big Sahel market for food, energy and building materials.", W),
  ("The AES countries depend on ports in Togo, Benin, Côte d'Ivoire and Ghana.\nTrade corridors to the coast are vital.", ""),
  ("Mali, Burkina Faso and Niger are major producers of gold, cotton and livestock.\nProcessing them is the region's biggest opportunity.", "")]),
 "SACU": ("SACU", "The Southern African Customs Union is the oldest customs union in the world.", [
