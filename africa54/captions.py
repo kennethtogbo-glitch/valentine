@@ -1,27 +1,31 @@
 import json, datetime, csv
 P = json.load(open("posts_360.json"))
 BODY = {
- "Market": "Every country in Africa is a market and a supplier at the same time. The question for business owners is simple: what can you sell there, and what can you buy and process at home?\n\nTrade finance (letters of credit, pre-shipment finance, factoring) is what turns that opportunity into a real deal.",
- "Paradox": "This is the paradox many African economies live with. The numbers are big, but the value stays small when we export raw and import finished.\n\nThe opportunity for SMEs: process locally, sell regionally under the AfCFTA, and finance each order properly.",
- "Finance": "When banks lend little to the private sector, good businesses stay small. Not because the idea is bad, but because the file is not bankable.\n\nTip: keep a business account, clean records and confirmed orders. Then ask your bank for trade finance, not a general loan.",
- "Trade": "Exports bring dollars, jobs and growth. But every export needs three things first: a buyer, the right documents and finance.\n\nIf you export or want to, start with one confirmed order and build from there.",
- "Income": "Income per person tells you how much room there is to grow. Trade is one of the fastest ways to raise it.",
- "Digital": "Internet access is the road for digital trade: online sales, mobile money, digital invoices and faster cross-border payments.\n\nThe businesses that go digital first will reach the regional market first.",
- "Bloc": "Regional blocs and the AfCFTA are designed to make trade between African countries cheaper and faster: lower tariffs, simpler rules, bigger markets.\n\nBut the rules only help the businesses that know how to use them: rules of origin, certificates and the right trade finance.",
+ "Market": ["Big market. Small reach.\n\nMost African businesses never sell beyond their own city, let alone their country. The ones that grow are the ones that think regional from day one.",
+            "Africa doesn't lack resources. It lacks the steps in between: processing, packaging, logistics and finance.\n\nWhoever builds those steps keeps the money."],
+ "Paradox": ["Read that again.\n\nThis is the paradox: the numbers are big, but the value stays small. The opportunity is in the gap, and that's where smart businesses are moving.",
+             "Nobody is coming to fix this for us.\n\nThe businesses that process, brand and sell across Africa will write the next chapter."],
+ "Finance": ["A bank doesn't say no to you. It says no to your file.\n\nBusiness account. Clean records. Confirmed orders. Then ask for trade finance, not a general loan. That's how you get a yes.",
+             "Good businesses don't die from bad ideas. They die from no cash at the wrong time.\n\nTrade finance exists for exactly that moment."],
+ "Trade": ["Exports are dollars, jobs and growth.\n\nBut every export needs 3 things first: a buyer, the right documents and finance. Start with one confirmed order.",
+           "Depending on one product is not a strategy. It's a gamble.\n\nThe winners will be the ones who add a second, third and fourth product to the list."],
+ "Digital": ["Online is not the future. It's the present.\n\nMobile money, digital invoices, WhatsApp catalogues. The first businesses to go digital reach the regional market first.",
+             "Every phone is a shop window.\n\nIf your customers are online and you're not, someone else is selling to them."],
+ "Bloc": ["Your market is bigger than your border.\n\nRegional blocs and the AfCFTA cut tariffs and paperwork. But they only help the businesses that learn the rules: rules of origin, certificates and trade finance.",
+          "The map has changed. Most business plans haven't.\n\nThink regional. Sell regional. Finance regional."],
 }
-Q = {"Market": "What would you sell to {c}?", "Paradox": "Do you agree? What should {c} process at home?",
-     "Finance": "Has a bank ever said no to your business? Why?", "Trade": "What does {c} export that you'd like to see processed locally?",
-     "Income": "What would raise incomes fastest in {c}?", "Digital": "Do you buy or sell online in {c}?",
-     "Bloc": "Have you ever used a regional trade agreement for your business?"}
+Q = {"Market": "What would you sell there?", "Paradox": "Agree or disagree? Tell me why 👇",
+     "Finance": "Has a bank ever said no to you? What reason did they give?", "Trade": "What should {c} sell more of?",
+     "Digital": "Do you sell online yet? Yes or no 👇", "Bloc": "Have you ever used a regional trade agreement? 👇"}
 TAGS = {"Market": "#AfricanBusiness #Export", "Paradox": "#ValueAddition #MadeInAfrica", "Finance": "#SMEFinance #TradeFinance",
-        "Trade": "#Export #TradeFinance", "Income": "#AfricanEconomy", "Digital": "#Fintech #DigitalTrade", "Bloc": "#RegionalIntegration #AfCFTA"}
+        "Trade": "#Export #TradeFinance", "Digital": "#Fintech #DigitalTrade", "Bloc": "#RegionalIntegration #AfCFTA"}
 BL = {"AfCFTA","ECOWAS","AES","WAEMU","CEMAC","ECCAS","EAC","SADC","SACU","COMESA","IGAD","AMU"}
 start = datetime.date(2027, 1, 1); rows = []
 for i, p in enumerate(P, 1):
     c = p["country"]; tagc = "#" + "".join(ch for ch in c.replace("'", "") if ch.isalnum())
-    cap = (p["hook"].replace("\n", " ") + "\n\n" + BODY[p["kind"]] + "\n\n" +
-           (f"🎥 Watch the 90-second episode on {c}: link in bio.\n" if p["iso"] not in BL else "") +
-           "💬 " + Q[p["kind"]].format(c=c) + "\n\n" + (p["src"] + "\n\n" if p["src"] else "") +
+    cap = (p["hook"].replace("\n", " ") + "\n\n" + BODY[p["kind"]][i % 2] + "\n\n" +
+           (f"🎥 Watch my 90-second episode on {c}: link in bio.\n" if p["iso"] not in BL else "") +
+           "💬 " + Q[p["kind"]].format(c=c) + "\n🔁 Share this with a business owner who needs it.\n\n" + (p["src"] + "\n\n" if p["src"] else "") +
            f"{tagc} {TAGS[p['kind']]} #Africa #TradeTalks #AfricaIn54")
     d = start + datetime.timedelta(days=i - 1)
     p.update(day=i, date=d.isoformat(), month=d.strftime("%m-%B"), caption=cap)

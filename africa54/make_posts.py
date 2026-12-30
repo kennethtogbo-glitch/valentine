@@ -35,7 +35,9 @@ def wrap(d, text, font, maxw):
 def post(i, p, W=1080, H=1350):
     img = Image.new("RGBA", (W, H), (255, 255, 255, 255)); d = ImageDraw.Draw(img)
     img.alpha_composite(AV, (56, 150))
-    fn = F("Inter-ExtraBold2.ttf", 40); nmtxt = "Kenneth Togbo - Trade Talks"
+    nmtxt = "Kenneth Togbo | The Trade & Finance Expert"; fsz = 40
+    while d.textlength(nmtxt, font=F("Inter-ExtraBold2.ttf", fsz)) > W - 296 - 80: fsz -= 1
+    fn = F("Inter-ExtraBold2.ttf", fsz)
     d.text((296, 222), nmtxt, font=fn, fill=(10, 10, 10)); img.alpha_composite(TK, (int(296 + d.textlength(nmtxt, font=fn) + 12), 222))
     d.text((296, 280), "@kenneth_togbo", font=F("Inter-Bold2.ttf", 32), fill=(110, 110, 115))
     size = 74; fnt = F("Inter-ExtraBold2.ttf", size); lines = wrap(d, p["hook"], fnt, W - 130)
@@ -43,11 +45,14 @@ def post(i, p, W=1080, H=1350):
     lh = int(size * 1.18); gap = int(size * 0.45); total = sum(lh if l else gap for l in lines)
     y = 470 + max(0, (640 - total) // 2)
     for l in lines:
-        if l: d.text((64, y), l, font=fnt, fill=(0, 0, 0)); y += lh
+        if l:
+            x = 64
+            for w in l.split(" "):
+                col = RED if any(ch.isdigit() for ch in w) or w.startswith("$") else (0, 0, 0)
+                d.text((x, y), w, font=fnt, fill=col); x += d.textlength(w + " ", font=fnt)
+            y += lh
         else: y += gap
     fs = F("Inter-Bold2.ttf", 26)
-    if p["src"]: d.text((64, H - 150), p["src"], font=fs, fill=(130, 130, 135))
-    d.text((64, H - 105), f"Africa in 54 · Day {i:03d} · {p['country']}", font=fs, fill=RED)
     name = f"Day{i:03d}_{p['iso']}.png"; img.convert("RGB").save(OUT + name, optimize=True); return name
 P = json.load(open(sys.argv[1]))
 for i, p in enumerate(P, 1): p["file"] = post(i, p)

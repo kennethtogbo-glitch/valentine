@@ -29,58 +29,69 @@ def people(x):
     return f"{x/1e3:.0f},000"
 def pct(x): return f"{x:.0f}%"
 
+
+import statistics
+def demo(c):
+    n = nm(c); return {"NGA":"Nigerians","EGY":"Egyptians","ZAF":"South Africans","KEN":"Kenyans","GHA":"Ghanaians","ETH":"Ethiopians","SEN":"Senegalese","MAR":"Moroccans"}.get(c, f"people in {n}")
+CRMED = statistics.median(data[c]["FS.AST.PRVT.GD.ZS"][0] for c in ORDER if "FS.AST.PRVT.GD.ZS" in data[c])
+
 def p1(c, k):
-    n = nm(c); pop, py = v(c, "SP.POP.TOTL"); gdp, gy = v(c, "NY.GDP.MKTP.CD")
-    l1 = f"{n}: {people(pop)} people" + (f", a {money(gdp)} economy." if gdp else ".")
-    hook = f"{l1}\nTop exports: {EXP[c]}. {OPP[k % len(OPP)]}"
-    yr = max(y for y in [py, gy] if y)
-    return dict(kind="Market", hook=hook, src=f"{SRC}, {yr}")
+    n = nm(c); pop, py = v(c, "SP.POP.TOTL"); gdp, gy = v(c, "NY.GDP.MKTP.CD"); e = EXP[c]
+    V = [f"{people(pop)} customers.\nMost businesses in {n} still sell to one city.",
+         f"{n} is not poor.\nIt ships out {e}, then buys the value back.",
+         f"{people(pop)} people. Top export: {e}.\nImagine what happens when they start processing it.",
+         f"Everyone talks about {e} in {n}.\nSmart money talks about what comes after."]
+    if gdp: V.append(f"{n} is a {money(gdp)} economy.\nAnd most of it never crosses a border.")
+    return dict(kind="Market", hook=V[k % len(V)], src=f"{SRC}, {max(y for y in [py, gy] if y)}")
 
 def p2(c, k):
     n = nm(c); cands = []
     u, uy = v(c, "SP.POP.0014.TO.ZS"); r, ry = v(c, "BX.TRF.PWKR.CD.DT"); gdp, _ = v(c, "NY.GDP.MKTP.CD")
     fu, fy = v(c, "TX.VAL.FUEL.ZS.UN"); mm, my = v(c, "TX.VAL.MMTL.ZS.UN"); fo, foy = v(c, "TX.VAL.FOOD.ZS.UN"); g, gy = v(c, "NY.GDP.MKTP.KD.ZG")
     ag, agy = v(c, "NV.AGR.TOTL.ZS")
-    if r and gdp and (r / gdp > 0.05 or r > 2e9): cands.append((3, f"{n}'s diaspora sends home {money(r)} a year.\nImagine if part of it financed trade, not just consumption.", ry))
-    if fu and fu >= 60: cands.append((3, f"{pct(fu)} of {n}'s goods exports are fuel.\nOne oil price crash away from a crisis.", fy))
-    if mm and mm >= 40: cands.append((3, f"{pct(mm)} of {n}'s goods exports are ores and metals.\nDig, ship, repeat. The value is made elsewhere.", my))
-    if fo and fo >= 50: cands.append((2, f"{pct(fo)} of {n}'s goods exports are food.\nThe farmer grows it. Someone else brands it.", foy))
-    if g and g >= 5: cands.append((2, f"{n}'s economy grew {g:.1f}% in {gy}.\nGrowth means nothing if small businesses can't get finance.", gy))
-    if u and u >= 40: cands.append((2, f"{pct(u)} of {n}'s people are under 15.\nThat's tomorrow's biggest consumer market.", uy))
-    if ag and ag >= 25: cands.append((1, f"Farming is {pct(ag)} of {n}'s economy.\nAgro-processing is the fastest way to create jobs.", agy))
-    if u: cands.append((0, f"{pct(u)} of {n}'s people are under 15.\nThe businesses that serve them will win the next 20 years.", uy))
+    if r and gdp and (r / gdp > 0.05 or r > 2e9): cands.append((3, f"The diaspora sends {n} {money(r)} a year.\nWe spend it. We could build with it.", ry))
+    if fu and fu >= 60: cands.append((3, f"{pct(fu)} of {n}'s exports are fuel.\nWhen oil sneezes, {n} catches a cold.", fy))
+    if mm and mm >= 40: cands.append((3, f"{n} digs it up. Ships it out. Buys it back.\n{pct(mm)} of its exports are raw ores and metals.", my))
+    if fo and fo >= 50: cands.append((2, f"{pct(fo)} of {n}'s exports are food.\nRaw. Unbranded. Someone else's logo makes the money.", foy))
+    if g and g >= 5: cands.append((2, f"{n} grew {g:.1f}% in {gy}.\nYour bank still asks you for a land title.", gy))
+    if u and u >= 40: cands.append((2, f"{pct(u)} of {demo(c)} are under 15.\nIn 10 years they're your customers. Are you ready?", uy))
+    if ag and ag >= 25: cands.append((1, f"Farming is {pct(ag)} of {n}'s economy.\nThe farmer works the hardest. And earns the least.", agy))
+    if u: cands.append((0, f"{pct(u)} of {demo(c)} are under 15.\nThe next big brand there hasn't been built yet.", uy))
     cands.sort(key=lambda t: -t[0]); pick = cands[k % min(2, len(cands))] if len(cands) > 1 else cands[0]
     return dict(kind="Paradox", hook=pick[1], src=f"{SRC}, {pick[2]}")
 
 def p3(c, k):
-    n = nm(c); cr, cy = v(c, "FS.AST.PRVT.GD.ZS"); ac, ay = v(c, "FX.OWN.TOTL.ZS"); ex, ey = v(c, "NE.EXP.GNFS.ZS"); gp, gpy = v(c, "NY.GDP.PCAP.CD")
-    if cr and cr < 35: return dict(kind="Finance", hook=f"In {n}, bank credit to the private sector is only {pct(cr)} of GDP.\nThat's why good businesses can't grow.", src=f"{SRC}, {cy}")
-    if ac and ac < 65: return dict(kind="Finance", hook=f"Only {pct(ac)} of adults in {n} have a bank or mobile money account.\nNo account, no history. No history, no loan.", src=f"{SRC} (Global Findex), {ay}")
-    if cr: return dict(kind="Finance", hook=f"In {n}, bank credit to the private sector is {pct(cr)} of GDP.\nThe money exists. The question is who gets it.", src=f"{SRC}, {cy}")
-    if ex: return dict(kind="Finance", hook=f"Exports are {pct(ex)} of {n}'s economy.\nEvery export needs one thing first: finance.", src=f"{SRC}, {ey}")
-    if gp: return dict(kind="Finance", hook=f"{n}'s income per person is ${gp:,.0f} a year.\nTrade is the fastest way to raise it.", src=f"{SRC}, {gpy}")
-    ag, agy = v(c, "NV.AGR.TOTL.ZS"); ur, uy = v(c, "SP.URB.TOTL.IN.ZS")
-    return dict(kind="Finance", hook=f"{pct(ur)} of {n}'s people live in cities.\nThe rest depend on farming, and farmers rarely get bank finance.", src=f"{SRC}, {uy}")
-
+    n = nm(c); cr, cy = v(c, "FS.AST.PRVT.GD.ZS"); ac, ay = v(c, "FX.OWN.TOTL.ZS")
+    if c != "ZAF" and cr and cr < 35:
+        V = [f"Bank credit in {n}: {pct(cr)} of GDP.\nIn South Africa: 85%. Same continent. Different game.",
+             f"Banks in {n} lend just {pct(cr)} of GDP to the private sector.\nYour idea isn't the problem. Your file is."]
+        return dict(kind="Finance", hook=V[k % 2], src=f"{SRC}, {cy}")
+    if ac and ac < 65:
+        no = 100 - ac
+        return dict(kind="Finance", hook=f"{pct(no)} of adults in {n} have no account.\nNo account. No history. No loan.", src=f"{SRC} (Global Findex), {ay}")
+    if cr:
+        return dict(kind="Finance", hook=f"Banks in {n} lend {pct(cr)} of GDP.\nThe money is there. So why can't you get it?", src=f"{SRC}, {cy}")
+    ur, uy = v(c, "SP.URB.TOTL.IN.ZS")
+    return dict(kind="Finance", hook=f"{100-ur:.0f}% of {demo(c)} live outside cities.\nThe bank rarely goes where the farmers are.", src=f"{SRC}, {uy}")
 
 def p4(c, k):
     n = nm(c); ex, ey = v(c, "NE.EXP.GNFS.ZS")
     if not ex:
-        gp, gy = v(c, "NY.GDP.PCAP.CD")
-        if not gp:
-            pop, py = v(c, "SP.POP.TOTL"); return dict(kind="Trade", hook=f"{people(pop)} people in {n}.\nAlmost no official data on its exports. That alone is a risk for traders.", src=f"{SRC}, {py}")
-        return dict(kind="Income", hook=f"{n}'s income per person: ${gp:,.0f} a year.\nTrade is the fastest way to raise it.", src=f"{SRC}, {gy}")
-    tail = ("Most of what it produces never leaves the country. Exporting is the next step." if ex < 20 else
-            "When world prices move, the whole economy feels it." if ex > 40 else "Every new exporter means more jobs and more dollars.")
-    return dict(kind="Trade", hook=f"Exports are {pct(ex)} of {n}'s economy.\n{tail}", src=f"{SRC}, {ey}")
+        fu, fy = v(c, "TX.VAL.FUEL.ZS.UN"); fo, foy = v(c, "TX.VAL.FOOD.ZS.UN")
+        if fu and fu > 30: return dict(kind="Trade", hook=f"{pct(fu)} of {n}'s goods exports are fuel.\nOne product. One price. One big risk.", src=f"{SRC}, {fy}")
+        if fo and fo > 30: return dict(kind="Trade", hook=f"{pct(fo)} of {n}'s goods exports are food.\nFeed the region before you feed the world.", src=f"{SRC}, {foy}")
+        pop, py = v(c, "SP.POP.TOTL")
+        return dict(kind="Trade", hook=f"{people(pop)} people in {n}.\nAlmost no data on what it exports. Risky? Or wide open?", src=f"{SRC}, {py}")
+    if ex < 20: h = f"Only {pct(ex)} of {n}'s economy is exports.\nThe world is a customer {n} barely serves."
+    elif ex > 40: h = f"{pct(ex)} of {n}'s economy is exports.\nOne price drop, and everything shakes."
+    else: h = f"Exports: {pct(ex)} of {n}'s economy.\nEvery new exporter is a new job factory."
+    return dict(kind="Trade", hook=h, src=f"{SRC}, {ey}")
 
 def p5(c, k):
     n = nm(c); it, iy = v(c, "IT.NET.USER.ZS"); ur, uy = v(c, "SP.URB.TOTL.IN.ZS")
-    if it:
-        tail = "Digital trade is still a blank page." if it < 40 else "Digital payments and e-commerce are the next frontier."
-        return dict(kind="Digital", hook=f"{pct(it)} of people in {n} use the internet.\n{tail}", src=f"{SRC}, {iy}")
-    return dict(kind="Cities", hook=f"{pct(ur)} of {n}'s people live in cities.\nCities are where new markets are born.", src=f"{SRC}, {uy}")
-
+    if it and it < 40: return dict(kind="Digital", hook=f"Only {pct(it)} of {demo(c)} are online.\nThat's not a problem. That's an empty market.", src=f"{SRC}, {iy}")
+    if it: return dict(kind="Digital", hook=f"{pct(it)} of {demo(c)} are online.\nIs your business?", src=f"{SRC}, {iy}")
+    return dict(kind="Digital", hook=f"{pct(ur)} of {demo(c)} live in cities.\nThe next market is being born there.", src=f"{SRC}, {uy}")
 BLOCS = {
  "AfCFTA": ("the African Continental Free Trade Area", ORDER, "The world's largest free trade area by number of countries."),
  "ECOWAS": ("the Economic Community of West African States", "BEN CPV CIV GMB GHA GIN GNB LBR NGA SEN SLE TGO".split(), "Free movement of people and goods across West Africa."),
@@ -95,24 +106,35 @@ BLOCS = {
  "IGAD": ("the Intergovernmental Authority on Development", "DJI ERI ETH KEN SOM SSD SDN UGA".split(), "The Horn of Africa's regional bloc."),
  "AMU": ("the Arab Maghreb Union", "DZA LBY MRT MAR TUN".split(), "North Africa's union, still one of the least integrated."),
 }
+
+BFACT = {"AfCFTA": "54 countries signed up to trade freely.\nMost small businesses have never used it.",
+ "ECOWAS": "Free movement across West Africa.\nOn paper. Ask any truck driver at the border.",
+ "AES": "Three landlocked countries walked out of ECOWAS.\nTrade doesn't stop at politics. Neither should you.",
+ "WAEMU": "8 countries. 1 currency.\nAnd they still trade more with Europe than with each other.",
+ "CEMAC": "6 countries share one currency.\nSo why is it still so hard to trade between them?",
+ "ECCAS": "Central Africa has forests, oil and minerals.\nWhat it's missing is roads between neighbours.",
+ "EAC": "East Africa built a common market.\nNow it needs businesses brave enough to use it.",
+ "SADC": "16 countries from Cape Town to Kinshasa.\nOne of the biggest opportunities nobody talks about.",
+ "SACU": "The world's oldest customs union is African.\nFounded in 1910. Still running.",
+ "COMESA": "21 countries, from Tunisia to Eswatini.\nMost exporters only know one of them.",
+ "IGAD": "The Horn of Africa sits on the world's busiest sea route.\nWho is capturing that trade?",
+ "AMU": "North Africa shares a language, a coast and a history.\nYet its countries barely trade with each other."}
 def bstats(m):
     pop = sum(data[c]["SP.POP.TOTL"][0] for c in m); gdp = sum(data[c]["NY.GDP.MKTP.CD"][0] for c in m if "NY.GDP.MKTP.CD" in data[c])
     big = max((c for c in m if "NY.GDP.MKTP.CD" in data[c]), key=lambda c: data[c]["NY.GDP.MKTP.CD"][0])
     return pop, gdp, big, data[big]["NY.GDP.MKTP.CD"][0] / gdp * 100
-def memberof(c):
-    return [b for b in BLOCS if b != "AfCFTA" and c in BLOCS[b][1]]
+def memberof(c): return [b for b in BLOCS if b != "AfCFTA" and c in BLOCS[b][1]]
 def p6(c, k):
-    n = nm(c); bl = memberof(c)
-    if not bl: return dict(kind="Bloc", hook=f"{n} is not in any big regional bloc.\nThe AfCFTA opens 53 other markets.", src="")
-    best = max(bl, key=lambda b: bstats(BLOCS[b][1])[0]); pop = bstats(BLOCS[best][1])[0]
-    names = " and ".join(bl[:2]) if len(bl) <= 2 else ", ".join(bl[:-1]) + " and " + bl[-1]
-    return dict(kind="Bloc", hook=f"{n} is a member of {names}.\nThat's a market of {people(pop)} people next door.", src="Source: World Bank population data, 2024")
-
+    n = nm(c); bl = memberof(c); pop, _ = v(c, "SP.POP.TOTL")
+    if not bl: return dict(kind="Bloc", hook=f"{n} sits outside the big regional blocs.\nThe AfCFTA just gave it 53 new doors.", src="")
+    best = max(bl, key=lambda b: bstats(BLOCS[b][1])[0]); bp = bstats(BLOCS[best][1])[0]
+    return dict(kind="Bloc", hook=f"{n}'s market isn't {people(pop)} people.\nThanks to {best}, it's {people(bp)}.", src="Source: World Bank population data, 2024")
 def bloc_posts(b):
     full, m, fact = BLOCS[b]; pop, gdp, big, share = bstats(m)
-    return [dict(kind="Bloc", hook=f"{b}: {len(m)} countries and {people(pop)} people.\nTogether, about {money(gdp)} in GDP.", src="Source: World Bank, 2024"),
-            dict(kind="Bloc", hook=f"{nm(big)} alone is {share:.0f}% of {b}'s economy.\nOne giant, many small markets.", src="Source: World Bank, 2024"),
-            dict(kind="Bloc", hook=f"{b} = {full}.\n{fact}", src="")]
+    return [dict(kind="Bloc", hook=f"{people(pop)} people. {len(m)} countries. One bloc: {b}.\nMost businesses still sell to one city.", src="Source: World Bank, 2024"),
+            dict(kind="Bloc", hook=(f"{nm(big)} is {share:.0f}% of {b}'s economy.\nEveryone else is fighting for the rest." if share >= 30 else
+                 f"Africa's biggest economy, {nm(big)}, is only {share:.0f}% of the {b}.\nNo single giant. Room for everyone."), src="Source: World Bank, 2024"),
+            dict(kind="Bloc", hook=BFACT[b], src="")]
 posts = []; bl = [p for b in BLOCS for p in bloc_posts(b)]
 for p, b in zip(bl, [b for b in BLOCS for _ in range(3)]): p.update(country=b, iso=b)
 bi = 0
@@ -123,5 +145,3 @@ for i, c in enumerate(ORDER):
 posts += bl[bi:]
 assert len(posts) == 360, len(posts)
 json.dump(posts, open("/home/user/valentine/africa54/posts_360.json", "w"), ensure_ascii=False, indent=1)
-for p in posts[:20]: print(p["country"], "|", p["hook"].replace("\n", " / "), "|", p["src"])
-for p in bl: print(p["country"], "|", p["hook"].replace("\n", " / "))
