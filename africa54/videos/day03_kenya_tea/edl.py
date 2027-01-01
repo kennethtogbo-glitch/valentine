@@ -9,7 +9,7 @@ FOOT = {k: os.path.join(HERE, v[0]) + "|" + str(v[1]) for k, v in
          "shelf": ("footage/mk_25438.mp4", 3.0), "port": ("footage/mk_4450.mp4", 5.0)}.items()}
 K = "Kenya"
 EDL = [
- dict(src="a", r=[(0.0, 8.4)], shot="A", sfx=["boom"], top=("#1 black tea exporter", "and 96% leaves in bulk sacks"), fix={"of": "of it"}),
+ dict(src="a", r=[(0.0, 8.4)], shot="A", sfx=["boom"], top=("#1 black tea exporter", "and 96% leaves in bulk sacks")),
  dict(src="a", r=[(10.56, 14.0)], shot="V", foot="pickers", label="KENYA", sfx=["paper_rip"], top=("652M kilos", "of tea exported last year")),
  dict(src="a", r=[(14.52, 18.78)], shot="A", sfx=["ka_ching"], top=("KSh 187B", "about $1.4B")),
  dict(src="a", r=[(19.24, 24.28)], shot="V", foot="port", label="SHIPPED IN BULK", sfx=["whoosh"], top=("Blended & branded abroad", "and sold for far more")),

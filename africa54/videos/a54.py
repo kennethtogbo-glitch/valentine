@@ -187,8 +187,11 @@ def card_docs(country, heading, items, footer):
         d.ellipse(z(80, cy - rr, 80 + 2 * rr, cy + rr), fill=INK)
         text(d, 80 + rr, cy, str(i + 1), F(NUM, rr * 1.2), YEL, anchor="mm")
         tx = 80 + 2 * rr + 30
-        text(d, tx, cy - 4 if b else cy, a, F(HEAVY, fa), INK, anchor="ls" if b else "lm")
-        if b: text(d, tx + 2, cy + 10, b, F(BODY, fb_), (100, 106, 118), anchor="lt")
+        room = W - 80 - tx; fa_i, fb_i = fa, fb_          # shrink long lines so nothing is cut off
+        while tsize(d, a, F(HEAVY, fa_i))[0] > room and fa_i > 24: fa_i -= 1
+        while b and tsize(d, b, F(BODY, fb_i))[0] > room and fb_i > 20: fb_i -= 1
+        text(d, tx, cy - 4 if b else cy, a, F(HEAVY, fa_i), INK, anchor="ls" if b else "lm")
+        if b: text(d, tx + 2, cy + 10, b, F(BODY, fb_i), (100, 106, 118), anchor="lt")
     d.rectangle(z(0, 1700, W, H), fill=YEL)
     text(d, W / 2, 1745, "SCREENSHOT THIS", F(HEAVY, 60), INK, anchor="ma")
     ff = 32

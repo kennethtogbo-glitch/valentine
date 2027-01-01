@@ -9,6 +9,7 @@ import importlib.util
 _sp = importlib.util.spec_from_file_location("edl", os.path.abspath(sys.argv[1])); C = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(C)
 RAW, OUT = os.path.abspath(sys.argv[2]), os.path.abspath(sys.argv[3]); os.makedirs(OUT, exist_ok=True)
 NAME, HDR, SHIFT, SRC, FOOT, EDL, FIX = C.NAME, C.HDR, C.SHIFT, C.SRC, C.FOOT, C.EDL, C.FIX
+ZOOM, ZOOM_Y = getattr(C, "ZOOM", 1.0), getattr(C, "ZOOM_Y", 0.0)   # optional punch-in for wide takes
 SPEED, FPS, SR, W, H = 1.10, 30, 48000, 1080, 1920
 TM = "zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p"
 GRADE = "eq=contrast=1.08:saturation=1.12:gamma=1.03:brightness=0.012,colortemperature=temperature=4700:mix=0.6,unsharp=5:5:0.5"
@@ -116,7 +117,7 @@ def wtime(e):
     if cur: chunks.append(cur)
     return [(c[0][0], " ".join(x[1] for x in c)) for c in chunks]
 
-BASEVF = (f"{TM + ',' if HDR else ''}{GRADE},scale=1080:1920:flags=lanczos,setsar=1,split[m][f];"
+BASEVF = (f"{TM + ',' if HDR else ''}{f'crop=iw/{ZOOM}:ih/{ZOOM}:(iw-iw/{ZOOM})/2:ih*{ZOOM_Y},' if ZOOM != 1.0 else ''}{GRADE},scale=1080:1920:flags=lanczos,setsar=1,split[m][f];"
           f"[f]crop=1080:{SHIFT}:0:0,vflip,gblur=sigma=30[top];[m]crop=1080:{1920-SHIFT}:0:0[body];"
           f"[top][body]vstack[st]")
 parts = []
@@ -139,7 +140,7 @@ for i, e in enumerate(tl):
     if e["shot"] == "A":
         clips = []
         for j, (p, q) in enumerate(e["subs"]):
-            z = 1.0 if (i + j) % 2 == 0 else 1.09; cp = os.path.join(OUT, f"clip_{SHIFT}_{e['src']}_{p:.3f}_{q:.3f}_{z}.mov")
+            z = 1.0 if (i + j) % 2 == 0 else 1.09; cp = os.path.join(OUT, f"clip_{SHIFT}_{ZOOM}_{e['src']}_{p:.3f}_{q:.3f}_{z}.mov")
             zf = f",scale={int(1080*z)//2*2}:{int(1920*z)//2*2},crop=1080:1920:(iw-1080)/2:0" if z > 1 else ""
             if not os.path.exists(cp): subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{p:.3f}", "-t", f"{q - p:.3f}", "-i", os.path.join(RAW, SRC[e['src']][0]),
                             "-filter_complex", f"[0:v]{BASEVF};[st]setpts=(PTS-STARTPTS)/{SPEED}{zf},fps={FPS}[v]", "-map", "[v]", "-an",
