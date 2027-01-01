@@ -33,11 +33,11 @@ EDL = [
  dict(src="a", r=[(72.4, 75.7)], shot="C", sfx=["pop", "whoosh"], progress=(3, 4),
       card=("way", N, 3, 4, "Starch for African factories", "Food, paper, textile and pharma factories across Africa need starch.", "factory", ("Food", "Paper", "Textiles", "Pharma"))),
  dict(src="a", r=[(80.6, 81.75), (83.45, 91.98)], shot="V", foot="factory", label="FACTORIES ACROSS AFRICA", progress=(3, 4), top=("Lower AfCFTA tariffs", "for trade inside Africa")),
- dict(src="a", r=[(92.25, 97.2), (98.75, 102.55)], shot="A", sfx=["boom"], progress=(4, 4), top=("4. Ethanol", "Nigeria imports most of it. Cassava can make it.")),
- dict(src="b", r=[(18.15, 29.1)], shot="A", sfx=["click"], top=("Step 1: NEPC", "take the export readiness check")),
+ dict(src="a", r=[(92.25, 102.55)], shot="A", sfx=["boom"], progress=(4, 4), top=("4. Ethanol", "Nigeria imports most of it. Cassava can make it.")),
+ dict(src="b", r=[(20.3, 29.1)], shot="A", sfx=["click"], top=("Step 1: NEPC", "take the export readiness check")),
  dict(src="b", r=[(29.5, 39.6)], shot="C", sfx=["click", "whoosh"],
       card=("list", N, "Where to start", [("NEPC", "Check if you are export-ready", "nepc.gov.ng"), ("NACCIMA", "Trade missions & exhibitions", "naccima.com")], None, "Full links in the caption")),
- dict(src="b", r=[(41.38, 44.5), (48.65, 50.55), (51.45, 53.95)], shot="C", sfx=["click", "ka_ching"],
+ dict(src="b", r=[(41.38, 53.95)], shot="C", sfx=["click", "ka_ching"],
       card=("list", N, "3 export banks", [("Fidelity Bank", "Export Management Programme", "fidelitybank.ng"),
             ("Wema Bank", "Export Processing Services", "wemabank.com"), ("NEXIM Bank", "Direct Lending Facility", "neximbank.com.ng")], "Ask for pre-shipment finance", "Full links in the caption")),
  dict(src="b", r=[(54.65, 60.25), (65.35, 68.35)], shot="C", sfx=["riser", "pop"],
@@ -50,7 +50,7 @@ EDL = [
         ("Bill of lading / airway bill", "from your shipping line")], "or comment EXPORT and I'll send you the list  ·  @kenneth_togbo")),
  dict(src="b", r=[(73.9, 76.95)], shot="A", sfx=["boom"], top=("Not more cassava", "")),
  dict(src="b", r=[(76.9, 83.98)], shot="B", card=("word", "Nigeria doesn't need more cassava.", "It needs more factories.")),
- dict(src="c", r=[(17.75, 21.05)], shot="A", sfx=["pop"], top=("Follow for all 54 countries", "Tomorrow: Egypt")),
+ dict(src="c", r=[(17.75, 21.3)], shot="A", sfx=["pop"], top=("Follow for all 54 countries", "Tomorrow: Egypt")),
  dict(src=None, r=[], shot="E", dur=2.0, sfx=["pop"], card=("end", 1, "Egypt")),
 ]
 FIX = {"ships": "chips", "stars": "starch", "Gary": "garri", "Gary's": "garri", "touch": "starch", "flower": "flour", "Nigeria's": "Nigerians",
@@ -66,20 +66,24 @@ for k, f in SRC.items():
     j = json.load(open(os.path.join(RAW, (f if f != "IMG_3503" else "a") + ".json")))
     words[k] = [(x["start"], x["end"], x["word"].strip()) for s in j["segments"] for x in s["words"]]
 
+def pad(src, a, b):
+    ws = words[src]
+    prev = max([e for s_, e, _ in ws if e <= a + 0.05] or [a - 0.3]); nxt = min([s_ for s_, e, _ in ws if s_ >= b - 0.05] or [b + 0.5])
+    return max(a - 0.12, prev + 0.03), min(b + 0.28, nxt - 0.05)
 def tighten(src, ranges):
     """Shrink internal pauses > 0.3 s to 0.12 s, using the audio energy."""
     x = aud[src]; out = []
-    for a, b in ranges:
+    for a, b in [pad(src, *r) for r in ranges]:
         hop = int(SR * 0.02); seg = x[int(a * SR):int(b * SR)]
         e = np.array([np.sqrt(np.mean(seg[i:i + hop] ** 2)) for i in range(0, len(seg) - hop, hop)])
-        thr = max(0.004, np.percentile(e, 60) * 0.12); quiet = e < thr
+        thr = max(0.0025, np.percentile(e, 60) * 0.06); quiet = e < thr
         cur = a; i = 0
         while i < len(quiet):
             if quiet[i]:
                 j = i
                 while j < len(quiet) and quiet[j]: j += 1
-                if (j - i) * 0.02 > 0.30 and i > 3 and j < len(quiet) - 3:
-                    s0, s1 = a + i * 0.02 + 0.06, a + j * 0.02 - 0.06
+                if (j - i) * 0.02 > 0.55 and i > 5 and j < len(quiet) - 5:
+                    s0, s1 = a + i * 0.02 + 0.14, a + j * 0.02 - 0.14
                     out.append((cur, s0)); cur = s1
                 i = j
             else: i += 1
@@ -99,7 +103,7 @@ json.dump([dict(shot=e["shot"], t0=round(e["t0"], 2), dur=round(e["dur"], 2)) fo
 vo = []
 for e in tl:
     for p, q in e["subs"]:
-        y = aud[e["src"]][int(p * SR):int(q * SR)].copy(); f = int(SR * 0.012); y[:f] *= np.linspace(0, 1, f); y[-f:] *= np.linspace(1, 0, f); vo.append(y)
+        y = aud[e["src"]][int(p * SR):int(q * SR)].copy(); f = int(SR * 0.025); y[:f] *= np.linspace(0, 1, f); y[-f:] *= np.linspace(1, 0, f); vo.append(y)
     if e["shot"] == "E": vo.append(np.zeros(int(SR * e["dur"] * SPEED)))
 a54.wav(os.path.join(OUT, "vo_raw.wav"), np.concatenate(vo))
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(OUT, "vo_raw.wav"), "-af", f"atempo={SPEED},{VOICE}", "-ar", str(SR), "-ac", "1", os.path.join(OUT, "vo.wav")], check=True)
