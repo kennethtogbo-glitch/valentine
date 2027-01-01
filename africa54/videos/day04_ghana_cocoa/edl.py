@@ -23,7 +23,7 @@ EDL = [
  dict(src="a", r=[(135.74, 141.82)], shot="V", foot="soap", label="BLACK SOAP", progress=(3, 3),
       top=("Pod husks: potash for black soap", "shells: animal feed & fertiliser")),
  dict(src="a", r=[(142.86, 144.5), (146.9, 150.14), (150.46, 153.02)], exact=True, shot="C", sfx=["click", "whoosh"],
-      card=("list", K, "Where to start", [("GEPA", "Ghana Export Promotion Authority: export support", "gepaghana.org"),
+      card=("list", K, "Where to start", [("GEPA", "Export support (Ghana Export Promotion Authority)", "gepaghana.org"),
                                           ("COCOBOD", "Ghana Cocoa Board: cocoa licences", "cocobod.gh")], None, "Full links in the caption")),
  dict(src="a", r=[(184.74, 188.66), (195.92, 201.48)], exact=True, shot="C", sfx=["ka_ching"],
       card=("list", K, "Export finance", [("Ghana EXIM Bank", "Pre-export finance & invoice discounting", "eximbankghana.com")], None, "Full links in the caption")),

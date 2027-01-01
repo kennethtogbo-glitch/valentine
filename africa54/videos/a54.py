@@ -163,8 +163,11 @@ def card_list(country, heading, items, cta=None, foot=None):
         glass(im, (70, yy, W - 70, yy + rh - 34), 36, fill=(255, 255, 255, 16), outline=(255, 255, 255, 60), width=2)
         cy = yy + (rh - 34) / 2
         d.ellipse(z(110, cy - 46, 202, cy + 46), fill=YEL); text(d, 156, cy, str(i + 1), F(NUM, 60), INK, anchor="mm")
-        text(d, 240, cy - 50, name, F(HEAVY, 58), WHT, anchor="ls")
-        text(d, 242, cy + 2, desc, F(BODY, 38), (200, 208, 222), anchor="lm")
+        room = W - 110 - 242; fn_, fd_ = 58, 38          # shrink long lines so nothing is cut off
+        while tsize(d, name, F(HEAVY, fn_))[0] > room and fn_ > 30: fn_ -= 1
+        while tsize(d, desc, F(BODY, fd_))[0] > room and fd_ > 24: fd_ -= 1
+        text(d, 240, cy - 50, name, F(HEAVY, fn_), WHT, anchor="ls")
+        text(d, 242, cy + 2, desc, F(BODY, fd_), (200, 208, 222), anchor="lm")
         if url: text(d, 242, cy + 66, url, F(BODYB, 36), YEL, anchor="ls")
         yy += rh
     if cta: yy += 20; pill(d, W / 2, yy, cta, F(HEAVY, 48), INK, YEL, h=100); yy += 140
