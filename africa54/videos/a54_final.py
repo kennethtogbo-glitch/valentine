@@ -1,79 +1,42 @@
-"""Day 1 Nigeria: final edit from Kenneth's takes (IMG_3499, IMG_3500, IMG_3503).
-Run: python3 final_build.py <raw_dir> <out_dir>"""
+"""Africa in 54: final edit from Kenneth's recorded takes.
+Run: python3 a54_final.py <edl.py> <raw_dir> <out_dir>
+The edl module gives NAME, HDR, SHIFT, SRC {key: (video, whisper json)}, FOOT, EDL and FIX."""
 import sys, os, json, subprocess, wave, numpy as np
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import a54
 from PIL import Image
-RAW, OUT = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]); os.makedirs(OUT, exist_ok=True)
-HERE = os.path.dirname(os.path.abspath(__file__))
+import importlib.util
+_sp = importlib.util.spec_from_file_location("edl", os.path.abspath(sys.argv[1])); C = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(C)
+RAW, OUT = os.path.abspath(sys.argv[2]), os.path.abspath(sys.argv[3]); os.makedirs(OUT, exist_ok=True)
+NAME, HDR, SHIFT, SRC, FOOT, EDL, FIX = C.NAME, C.HDR, C.SHIFT, C.SRC, C.FOOT, C.EDL, C.FIX
 SPEED, FPS, SR, W, H = 1.10, 30, 48000, 1080, 1920
-SHIFT = 340   # push the frame down to make room above the head for the yellow title
 TM = "zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p"
 GRADE = "eq=contrast=1.08:saturation=1.12:gamma=1.03:brightness=0.012,colortemperature=temperature=4700:mix=0.6,unsharp=5:5:0.5"
 VOICE = ("highpass=f=75,afftdn=nr=10:nf=-44:tn=1,equalizer=f=160:t=q:w=1.0:g=2,equalizer=f=330:t=q:w=1.2:g=-2.5,"
          "equalizer=f=3200:t=q:w=1.6:g=2.5,equalizer=f=9500:t=h:w=0.7:g=1.5,deesser=i=0.3,"
          "acompressor=threshold=-22dB:ratio=2.5:attack=12:release=220:knee=6:makeup=2.5")
-SRC = {"a": "IMG_3499", "b": "IMG_3500", "c": "IMG_3503"}
-FOOT = {k: os.path.join(HERE, v[0]) + "|" + str(v[1]) for k, v in
-        {"farm": ("footage/mk_35920.mp4", 3.0), "ship": ("footage/mk_35869.mp4", 6.0),
-         "shop": ("footage/mk_6029.mp4", 4.0), "factory": ("footage/mk_21795.mp4", 3.0)}.items()}
-N = "Nigeria"
-EDL = [
- dict(src="a", r=[(2.45, 9.35)], shot="A", sfx=["boom"], top=("#1 cassava producer on Earth", "and it exports almost none")),
- dict(src="a", r=[(9.85, 13.22)], shot="V", foot="farm", label="NIGERIA", sfx=["paper_rip"], top=("63M tonnes", "of cassava a year")),
- dict(src="a", r=[(13.6, 16.25)], shot="A", sfx=["boom"], top=("Only 1%", "is exported")),
- dict(src="a", r=[(16.22, 18.16), (20.08, 26.85)], shot="A", sfx=["paper_rip", "ka_ching"], top=("$3B+", "Thailand earns, with half the harvest")),
- dict(src="a", r=[(30.48, 34.64)], shot="A", sfx=["riser"], top=("4 ways to turn cassava into dollars", "#4 surprises most people")),
- dict(src="a", r=[(36.02, 40.06)], shot="A", sfx=["pop"], top=("+ 12 export documents", "stay for the checklist")),
- dict(src="a", r=[(45.7, 50.04)], shot="A", sfx=["pop", "whoosh"], progress=(1, 4), top=("1. Chips & starch for China", "")),
- dict(src="a", r=[(50.04, 56.4)], shot="V", foot="ship", label="LAGOS TO CHINA", progress=(1, 4), top=("$1.7B a year", "China's cassava imports")),
- dict(src="a", r=[(56.9, 57.5), (65.3, 69.42)], shot="C", sfx=["pop", "whoosh"], progress=(2, 4),
-      card=("way", N, 2, 4, "Garri & cassava flour", "For millions of Nigerians abroad who already buy it every week.", "people", ("UK", "US", "Canada"))),
- dict(src="a", r=[(69.6, 71.7)], shot="V", foot="shop", label="UK · US · CANADA", progress=(2, 4)),
- dict(src="a", r=[(72.4, 75.7)], shot="C", sfx=["pop", "whoosh"], progress=(3, 4),
-      card=("way", N, 3, 4, "Starch for African factories", "Food, paper, textile and pharma factories across Africa need starch.", "factory", ("Food", "Paper", "Textiles", "Pharma"))),
- dict(src="a", r=[(80.6, 81.75), (83.45, 91.98)], shot="V", foot="factory", label="FACTORIES ACROSS AFRICA", progress=(3, 4), top=("Lower AfCFTA tariffs", "for trade inside Africa")),
- dict(src="a", r=[(92.25, 102.55)], shot="A", sfx=["boom"], progress=(4, 4), top=("4. Ethanol", "Nigeria imports most of it. Cassava can make it.")),
- dict(src="b", r=[(20.3, 29.1)], shot="A", sfx=["click"], top=("Step 1: NEPC", "take the export readiness check")),
- dict(src="b", r=[(29.5, 39.6)], shot="C", sfx=["click", "whoosh"],
-      card=("list", N, "Where to start", [("NEPC", "Check if you are export-ready", "nepc.gov.ng"), ("NACCIMA", "Trade missions & exhibitions", "naccima.com")], None, "Full links in the caption")),
- dict(src="b", r=[(41.38, 53.95)], shot="C", sfx=["click", "ka_ching"],
-      card=("list", N, "3 export banks", [("Fidelity Bank", "Export Management Programme", "fidelitybank.ng"),
-            ("Wema Bank", "Export Processing Services", "wemabank.com"), ("NEXIM Bank", "Direct Lending Facility", "neximbank.com.ng")], "Ask for pre-shipment finance", "Full links in the caption")),
- dict(src="b", r=[(54.65, 60.25), (65.35, 68.35)], shot="C", sfx=["riser", "pop"],
-      card=("docs", N, "12 documents to export from Nigeria", [
-        ("CAC registration", "your company certificate"), ("TIN", "tax identification number"), ("NEPC exporter certificate", "nepc.gov.ng"),
-        ("Form NXP", "opened through your bank"), ("Buyer's order / proforma invoice", "what, how much, at what price"),
-        ("Commercial invoice", "the final bill to the buyer"), ("Packing list", "what is in each bag or carton"),
-        ("Certificate of origin", "NACCIMA or chamber of commerce"), ("Phytosanitary certificate", "NAQS, for farm products"),
-        ("NAFDAC export permit", "for garri, flour, starch"), ("Single Goods Declaration", "filed with Nigeria Customs"),
-        ("Bill of lading / airway bill", "from your shipping line")], "or comment EXPORT and I'll send you the list  ·  @kenneth_togbo")),
- dict(src="b", r=[(73.9, 76.95)], shot="A", sfx=["boom"], top=("Not more cassava", "")),
- dict(src="b", r=[(76.9, 83.98)], shot="B", card=("word", "Nigeria doesn't need more cassava.", "It needs more factories.")),
- dict(src="c", r=[(17.75, 21.3)], shot="A", sfx=["pop"], top=("Follow for all 54 countries", "Tomorrow: Egypt")),
- dict(src=None, r=[], shot="E", dur=2.0, sfx=["pop"], card=("end", 1, "Egypt")),
-]
-FIX = {"ships": "chips", "stars": "starch", "Gary": "garri", "Gary's": "garri", "touch": "starch", "flower": "flour", "Nigeria's": "Nigerians",
-       "Nigerian": "Nigerians", "AFCFTA": "AfCFTA", "NACIMA,": "NACCIMA,", "Wemer": "Wema", "Nexim": "NEXIM", "tons": "tonnes"}
-
 def load_wav(p):
     with wave.open(p) as w: return np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
 words, aud = {}, {}
 for k, f in SRC.items():
-    w48 = os.path.join(OUT, f + "_48k.wav")
-    if not os.path.exists(w48): subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(RAW, f + ".MOV"), "-vn", "-ac", "1", "-ar", str(SR), w48], check=True)
+    w48 = os.path.join(OUT, k + "_48k.wav")
+    if not os.path.exists(w48): subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(RAW, f[0]), "-vn", "-ac", "1", "-ar", str(SR), w48], check=True)
     aud[k] = load_wav(w48)
-    j = json.load(open(os.path.join(RAW, (f if f != "IMG_3503" else "a") + ".json")))
+    j = json.load(open(os.path.join(RAW, f[1])))
     words[k] = [(x["start"], x["end"], x["word"].strip()) for s in j["segments"] for x in s["words"]]
 
 def pad(src, a, b):
     ws = words[src]
-    prev = max([e for s_, e, _ in ws if e <= a + 0.05] or [a - 0.3]); nxt = min([s_ for s_, e, _ in ws if s_ >= b - 0.05] or [b + 0.5])
-    return max(a - 0.12, prev + 0.03), min(b + 0.28, nxt - 0.05)
-def tighten(src, ranges):
-    """Shrink internal pauses > 0.3 s to 0.12 s, using the audio energy."""
+    prev = max([e for s_, e, _ in ws if s_ < a - 0.02] or [a - 0.3]); nxt = min([s_ for s_, e, _ in ws if s_ >= b - 0.01 and e > b + 0.02] or [b + 0.5])
+    return max(0.0, a - 0.12, prev + 0.03), min(b + 0.28, nxt - 0.05)
+def tighten(src, ranges, exact=False):
+    """Shrink long internal pauses. exact: keep inner cut points as given, pad only the outer edges."""
     x = aud[src]; out = []
-    for a, b in [pad(src, *r) for r in ranges]:
+    if exact:
+        p0 = pad(src, *ranges[0]); p1 = pad(src, *ranges[-1])
+        rr = [list(r) for r in ranges]; rr[0][0] = p0[0]; rr[-1][1] = p1[1]; rr = [tuple(r) for r in rr]
+    else: rr = [pad(src, *r) for r in ranges]
+    for a, b in rr:
         hop = int(SR * 0.02); seg = x[int(a * SR):int(b * SR)]
         e = np.array([np.sqrt(np.mean(seg[i:i + hop] ** 2)) for i in range(0, len(seg) - hop, hop)])
         thr = max(0.0025, np.percentile(e, 60) * 0.06); quiet = e < thr
@@ -94,7 +57,7 @@ def tighten(src, ranges):
 T, tl = 0.0, []
 for e in EDL:
     if e["shot"] == "E": d = e["dur"]; tl.append(dict(e, t0=T, dur=d, subs=[])); T += d; continue
-    subs = tighten(e["src"], e["r"]); d = sum(q - p for p, q in subs) / SPEED
+    subs = tighten(e["src"], e["r"], e.get("exact", False)); d = sum(q - p for p, q in subs) / SPEED
     tl.append(dict(e, t0=T, dur=d, subs=subs)); T += d
 print("total", round(T, 1))
 json.dump([dict(shot=e["shot"], t0=round(e["t0"], 2), dur=round(e["dur"], 2)) for e in tl], open(os.path.join(OUT, "timeline.json"), "w"))
@@ -127,9 +90,11 @@ def wtime(e):
         for s, en, w in words[e["src"]]:
             c = (s + en) / 2
             if p <= c < q:
-                if res and w[:1] == ".": res[-1] = (res[-1][0], res[-1][1] + w)
-                else: res.append(((cum + max(0, s - p)) / SPEED, FIX.get(w, w)))
+                if res and w[:1] in ".-%,": res[-1] = (res[-1][0], res[-1][1] + w)
+                else: res.append(((cum + max(0, s - p)) / SPEED, w))
         cum += q - p
+    fx = {**FIX, **e.get("fix", {})}
+    res = [(t, fx.get(w, w)) for t, w in res]; res = [(t, w) for t, w in res if w]
     chunks, cur = [], []
     for t, w in res:
         cur.append((t, w))
@@ -138,7 +103,7 @@ def wtime(e):
     if cur: chunks.append(cur)
     return [(c[0][0], " ".join(x[1] for x in c)) for c in chunks]
 
-BASEVF = (f"{TM},{GRADE},scale=1080:1920:flags=lanczos,setsar=1,split[m][f];"
+BASEVF = (f"{TM + ',' if HDR else ''}{GRADE},scale=1080:1920:flags=lanczos,setsar=1,split[m][f];"
           f"[f]crop=1080:{SHIFT}:0:0,vflip,gblur=sigma=30[top];[m]crop=1080:{1920-SHIFT}:0:0[body];"
           f"[top][body]vstack[st]")
 parts = []
@@ -163,7 +128,7 @@ for i, e in enumerate(tl):
         for j, (p, q) in enumerate(e["subs"]):
             cp = os.path.join(OUT, f"seg{i:02d}_{j}.mov"); z = 1.0 if (i + j) % 2 == 0 else 1.09
             zf = f",scale={int(1080*z)//2*2}:{int(1920*z)//2*2},crop=1080:1920:(iw-1080)/2:0" if z > 1 else ""
-            if not os.path.exists(cp): subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{p:.3f}", "-t", f"{q - p:.3f}", "-i", os.path.join(RAW, SRC[e['src']] + ".MOV"),
+            if not os.path.exists(cp): subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{p:.3f}", "-t", f"{q - p:.3f}", "-i", os.path.join(RAW, SRC[e['src']][0]),
                             "-filter_complex", f"[0:v]{BASEVF};[st]setpts=(PTS-STARTPTS)/{SPEED}{zf},fps={FPS}[v]", "-map", "[v]", "-an",
                             "-c:v", "libx264", "-crf", "15", "-preset", "fast", "-pix_fmt", "yuv420p", cp], check=True)
             clips.append(cp)
@@ -200,7 +165,7 @@ LN = (f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={mm['input_i']}:measured_TP={mm
 X = ["-c:v", "libx264", "-preset", "slow", "-crf", "19", "-maxrate", "5500k", "-bufsize", "11000k", "-profile:v", "high", "-level", "4.2",
      "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-r", "30", "-g", "60",
      "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart"]
-IG = os.path.join(OUT, "Day01_Nigeria_Cassava_Instagram.mp4"); LI = os.path.join(OUT, "Day01_Nigeria_Cassava_LinkedIn.mp4")
+IG = os.path.join(OUT, NAME + "_Instagram.mp4"); LI = os.path.join(OUT, NAME + "_LinkedIn.mp4")
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", MASTER, "-af", LN, *X, IG], check=True)
 cover = os.path.join(OUT, "cover.png"); subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "1.2", "-i", parts[0], "-frames:v", "1", cover], check=True)
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-framerate", "30", "-t", "0.5", "-i", cover, "-i", MASTER,
