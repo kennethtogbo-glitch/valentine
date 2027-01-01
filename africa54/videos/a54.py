@@ -204,7 +204,8 @@ def card_docs(country, heading, items, footer):
 
 def card_word(small, big):
     im = canvas(INK); d = ImageDraw.Draw(im, "RGBA")
-    text(d, W / 2, 800, small, F(BODYB, 52), MUT, anchor="ma")
+    fs = F(BODYB, 52); sl = wrap(d, small, fs, 960); yy = 860 - 64 * len(sl)   # long lines wrap instead of running off screen
+    for l in sl: text(d, W / 2, yy, l, fs, MUT, anchor="ma"); yy += 64
     fb = F(HEAVY, 124); yy = 900
     for l in wrap(d, big.upper(), fb, 980): shadow_text(im, W / 2, yy, l, fb, YEL); yy += 136
     return im
