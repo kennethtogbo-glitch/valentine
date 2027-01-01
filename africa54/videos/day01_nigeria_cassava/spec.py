@@ -1,0 +1,42 @@
+NAME = "Day01_Nigeria_Cassava"
+TITLE = "Africa in 54 · Day 1 · Nigeria cassava"
+COUNTRY = "Nigeria"
+FOOT = {"farm": ("footage/mk_35920.mp4", 3.0), "ship": ("footage/mk_35869.mp4", 6.0),
+        "shop": ("footage/mk_6029.mp4", 4.0), "factory": ("footage/mk_21795.mp4", 3.0)}
+ROWS = [
+ dict(shot="A", dur=4.0, sfx=["boom"], say="Did you know? Nigeria grows the most cassava on Earth, and exports almost none.",
+      top=("#1 cassava producer on Earth", "and it exports almost none")),
+ dict(shot="V", dur=2.2, sfx=["paper_rip"], foot="farm", say="63 million tonnes a year.", top=("63M tonnes", "of cassava a year"), label="NIGERIA"),
+ dict(shot="A", dur=2.2, sfx=["boom"], say="Less than 1% is exported.", top=("Less than 1%", "is exported")),
+ dict(shot="A", dur=3.0, sfx=["paper_rip", "ka_ching"], say="Thailand grows half as much and earns over 3 billion dollars.",
+      top=("$3B+", "Thailand's cassava exports, with half the harvest")),
+ dict(shot="A", dur=4.6, sfx=["riser"], say="4 ways to cash in, number 4 surprises most people. Then the 12 documents you need.",
+      top=("4 ways to turn cassava into dollars", "#4 surprises most people")),
+ dict(shot="V", dur=2.0, sfx=["whoosh"], foot="ship", say="", label="LAGOS TO CHINA", song="DAVIDO · IF"),
+ dict(shot="A", dur=4.3, sfx=["pop", "paper_rip"], say="One: chips and starch for China. It imports about 1.7 billion dollars a year.",
+      top=("1. Chips & starch for China", "China imports about $1.7B of cassava a year"), progress=(1, 4)),
+ dict(shot="V", dur=2.0, sfx=["whoosh"], foot="shop", say="", label="UK · US · CANADA", song="IG AUDIO: \"GARRI\"", progress=(1, 4)),
+ dict(shot="C", dur=4.3, sfx=["pop", "whoosh"], say="Two: branded garri and flour for millions of Nigerians in the UK, US and Canada.", progress=(2, 4),
+      card=("way", "Nigeria", 2, 4, "Branded garri & flour", "For millions of Nigerians abroad who already buy it every week.", "people", ("UK", "US", "Canada"))),
+ dict(shot="V", dur=1.0, sfx=["whoosh", "container_clunk"], foot="factory", say="", label="FACTORIES ACROSS AFRICA", progress=(2, 4)),
+ dict(shot="C", dur=3.4, sfx=["pop", "whoosh"], say="Three: starch for African factories, with lower AfCFTA tariffs.", progress=(3, 4),
+      card=("way", "Nigeria", 3, 4, "Starch for African factories", "Food, paper, textile and pharma factories need starch, and the AfCFTA cuts the tariffs.", "factory", ("Food", "Paper", "Textiles", "Pharma"))),
+ dict(shot="C", dur=4.1, sfx=["boom", "pop"], say="Four, the surprise: ethanol. Nigeria imports most of it. We can make it from cassava.", progress=(4, 4),
+      card=("way", "Nigeria", 4, 4, "Ethanol", "The surprise: Nigeria imports most of its ethanol. Cassava can make it at home.", "chart", ("Fuel blending", "Sanitiser", "Drinks"))),
+ dict(shot="C", dur=3.6, sfx=["click", "click"], say="To start: take NEPC's export readiness check, then join NACCIMA trade missions.",
+      card=("list", "Nigeria", "Where to start", [("NEPC", "Check if you are export-ready", "nepc.gov.ng"), ("NACCIMA", "Trade missions & exhibitions", "naccima.com")], None, "Full links in the caption")),
+ dict(shot="C", dur=3.8, sfx=["click", "ka_ching"], say="Then an export bank: Fidelity, Wema or NEXIM. Links in the caption.",
+      card=("list", "Nigeria", "3 export banks", [("Fidelity Bank", "Export Management Programme", "fidelitybank.ng"),
+            ("Wema Bank", "Export Processing Services", "wemabank.com"), ("NEXIM Bank", "Direct Lending Facility", "neximbank.com.ng")], "Ask for pre-shipment finance", "Full links in the caption")),
+ dict(shot="C", dur=5.2, sfx=["riser", "pop"], say="Tip of the day: screenshot these 12 export documents. Or comment EXPORT and I'll send you the list.",
+      card=("docs", "Nigeria", "12 documents to export from Nigeria", [
+        ("CAC registration", "your company certificate"), ("TIN", "tax identification number"), ("NEPC exporter certificate", "nepc.gov.ng"),
+        ("Form NXP", "opened through your bank"), ("Buyer's order / proforma invoice", "what, how much, at what price"),
+        ("Commercial invoice", "the final bill to the buyer"), ("Packing list", "what is in each bag or carton"),
+        ("Certificate of origin", "NACCIMA or chamber of commerce"), ("Phytosanitary certificate", "NAQS, for farm products"),
+        ("NAFDAC export permit", "for garri, flour, starch"), ("Single Goods Declaration", "filed with Nigeria Customs"),
+        ("Bill of lading / airway bill", "from your shipping line")], "or comment EXPORT and I'll send you the list  ·  @kenneth_togbo")),
+ dict(shot="B", dur=2.8, sfx=["boom"], say="Nigeria doesn't need more cassava. It needs more factories.",
+      card=("word", "Nigeria doesn't need more cassava.", "It needs more factories.")),
+ dict(shot="E", dur=2.2, sfx=["pop"], say="Follow me. Tomorrow: Egypt.", card=("end", 1, "Egypt"), song="KIZZ DANIEL · BUGA", song_len=1.0, song_off=1.2),
+]
