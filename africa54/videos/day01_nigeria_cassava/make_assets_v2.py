@@ -57,8 +57,8 @@ def row_card(d, y, num, a, b, sub2=None, h=250):
     if sub2: d.text((252, y + 178), sub2, font=F(BIG, 40), fill=GRN)
 def start_here():
     im, d = panel("WHERE TO START")
-    row_card(d, 330, 1, "NEPC", "register as an exporter", "nepc.gov.ng")
-    row_card(d, 640, 2, "NACCIMA", "buyers · partners · trade missions", "naccima.com")
+    row_card(d, 330, 1, "NEPC", "check if you are export-ready", "nepc.gov.ng")
+    row_card(d, 640, 2, "NACCIMA", "trade missions · exhibitions", "naccima.com")
     im.convert("RGB").save("illustrations/start_here.png")
 def banks():
     im, d = panel("EXPORT FINANCE · 3 BANKS")

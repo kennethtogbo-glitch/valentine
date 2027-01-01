@@ -14,7 +14,7 @@ ROWS = [
 ("V", "broll_factory", "", ["whoosh", "container_clunk"], 1.0),
 ("C", "illus_factory+badge_3", "Three: starch for African factories, with lower AfCFTA tariffs.", ["pop", "whoosh"], 3.4),
 ("C", "illus_ethanol+badge_4", "Four, the surprise: ethanol. Nigeria imports most of it. We can make it from cassava.", ["boom", "pop"], 4.1),
-("C", "start_here", "To start: register with the NEPC, and join NACCIMA to meet buyers.", ["click", "click"], 3.6),
+("C", "start_here", "To start: take NEPC's export readiness check, then join NACCIMA trade missions.", ["click", "click"], 3.6),
 ("C", "banks", "Then an export bank: Fidelity, Wema or NEXIM. Links in the caption.", ["click", "ka_ching"], 3.8),
 ("C", "docs12", "Tip of the day: screenshot these 12 export documents. Or comment EXPORT and I'll send you the list.", ["riser", "pop"], 5.2),
 ("B", "black_factories", "Nigeria doesn't need more cassava. It needs more factories.", ["boom"], 2.8),
@@ -44,7 +44,7 @@ DOCS12 = [
 ]
 BANKS = [
 ("Fidelity Bank", "Export Management Programme", "fidelitybank.ng"),
-("Wema Bank", "Wema Export Trade Academy", "wemabank.com"),
+("Wema Bank", "Export Processing Services", "wemabank.com"),
 ("NEXIM Bank", "Direct Lending Facility", "neximbank.com.ng"),
 ]
 

@@ -13,7 +13,7 @@ One: chips and starch for China. It imports about 1.7 billion dollars a year.
 Two: branded garri and flour for millions of Nigerians in the UK, US and Canada.
 Three: starch for African factories, with lower AfCFTA tariffs.
 Four, the surprise: ethanol. Nigeria imports most of it. We can make it from cassava.
-To start: register with the NEPC, and join NACCIMA to meet buyers.
+To start: take NEPC's export readiness check, then join NACCIMA trade missions.
 Then an export bank: Fidelity, Wema or NEXIM. Links in the caption.
 Tip of the day: screenshot these 12 export documents. Or comment EXPORT and I'll send you the list.
 Nigeria doesn't need more cassava. It needs more factories.
@@ -46,7 +46,7 @@ Follow me. Tomorrow: Egypt.
 | 10 | 28.6–29.6s | Real footage | *(no voice: song sting)* | footage: Workers in a food or starch factory, sacks of flour on a production line · label "TO FACTORIES ACROSS AFRICA" | whoosh, container_clunk |
 | 11 | 29.6–33.0s | Illustration card | Three: starch for African factories, with lower AfCFTA tariffs. | illus_factory + badge_3 | pop, whoosh |
 | 12 | 33.0–37.1s | Illustration card | Four, the surprise: ethanol. Nigeria imports most of it. We can make it from cassava. | illus_ethanol + badge_4 | boom, pop |
-| 13 | 37.1–40.7s | Illustration card | To start: register with the NEPC, and join NACCIMA to meet buyers. | start_here | click, click |
+| 13 | 37.1–40.7s | Illustration card | To start: take NEPC's export readiness check, then join NACCIMA trade missions. | start_here | click, click |
 | 14 | 40.7–44.5s | Illustration card | Then an export bank: Fidelity, Wema or NEXIM. Links in the caption. | banks | click, ka_ching |
 | 15 | 44.5–49.7s | Illustration card | Tip of the day: screenshot these 12 export documents. Or comment EXPORT and I'll send you the list. | docs12 | riser, pop |
 | 16 | 49.7–52.5s | Black word card | Nigeria doesn't need more cassava. It needs more factories. | black_factories | boom |
@@ -96,10 +96,11 @@ Which ones you need depends on the product. The phytosanitary certificate is for
 
 ## Where to start and which bank to ask (on screen at 0:37 and 0:40)
 
+- **NEPC: export readiness checker.** [nepc.gov.ng/get-started/export-readiness-checker](https://nepc.gov.ng/get-started/export-readiness-checker/)
 - **NEPC: register as an exporter.** [nepc.gov.ng/get-started/e-registration](https://nepc.gov.ng/get-started/e-registration/)
-- **NACCIMA: buyers, partners, trade missions.** naccima.com *(I didn't open this site. Check the address before posting.)*
+- **NACCIMA: trade missions and exhibition opportunities.** [naccima.com/servicess](https://naccima.com/servicess/)
 - **Fidelity Bank · Export Management Programme:** [fidelitybank.ng/agriculture-and-export/export-management-programme](https://fidelitybank.ng/agriculture-and-export/export-management-programme)
-- **Wema Bank · Wema Export Trade Academy:** [wemabank.com](https://wemabank.com). This is an export training programme that includes help with financing. I didn't find a dedicated Wema export-loan page, so link the academy page once you have it, or the homepage.
+- **Wema Bank · Export Processing Services:** [wemabank.com/business/trade-services/export-processing](https://www.wemabank.com/business/trade-services/export-processing/)
 - **NEXIM Bank · Direct Lending Facility:** [neximbank.com.ng/direct-lending-facility](https://neximbank.com.ng/direct-lending-facility/). NEXIM asks that you are a registered Nigerian company and registered with the NEPC.
 
 ## Caption (Instagram)
@@ -113,10 +114,10 @@ Nigeria grows the most cassava on Earth, and exports less than 1% of it. 🇳�
 4️⃣ Ethanol. Nigeria still imports most of it.
 
 Where to start:
-✅ NEPC: nepc.gov.ng
-✅ NACCIMA: naccima.com
+✅ NEPC export readiness checker: nepc.gov.ng/get-started/export-readiness-checker
+✅ NACCIMA trade missions & exhibitions: naccima.com/servicess
 🏦 Fidelity Bank Export Management Programme: fidelitybank.ng/agriculture-and-export/export-management-programme
-🏦 Wema Bank Export Trade Academy: wemabank.com
+🏦 Wema Bank Export Processing: wemabank.com/business/trade-services/export-processing
 🏦 NEXIM Bank Direct Lending: neximbank.com.ng/direct-lending-facility
 
 📸 Screenshot the 12 documents in the video, or comment EXPORT and I'll send you the list.
