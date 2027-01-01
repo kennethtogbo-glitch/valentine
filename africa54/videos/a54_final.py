@@ -29,13 +29,17 @@ def pad(src, a, b):
     ws = words[src]
     prev = max([e for s_, e, _ in ws if s_ < a - 0.02] or [a - 0.3]); nxt = min([s_ for s_, e, _ in ws if s_ >= b - 0.01 and e > b + 0.02] or [b + 0.5])
     return max(0.0, a - 0.12, prev + 0.03), min(b + 0.28, nxt - 0.05)
-def tighten(src, ranges, exact=False):
+def tighten(src, ranges, exact=False, ps=True, pe=True):
     """Shrink long internal pauses. exact: keep inner cut points as given, pad only the outer edges."""
     x = aud[src]; out = []
     if exact:
         p0 = pad(src, *ranges[0]); p1 = pad(src, *ranges[-1])
         rr = [list(r) for r in ranges]; rr[0][0] = p0[0]; rr[-1][1] = p1[1]; rr = [tuple(r) for r in rr]
     else: rr = [pad(src, *r) for r in ranges]
+    rr = [list(r) for r in rr]
+    if not ps: rr[0][0] = ranges[0][0]
+    if not pe: rr[-1][1] = ranges[-1][1]
+    rr = [tuple(r) for r in rr]
     for a, b in rr:
         hop = int(SR * 0.02); seg = x[int(a * SR):int(b * SR)]
         e = np.array([np.sqrt(np.mean(seg[i:i + hop] ** 2)) for i in range(0, len(seg) - hop, hop)])
@@ -54,10 +58,17 @@ def tighten(src, ranges, exact=False):
     return [(p, q) for p, q in out if q - p > 0.05]
 
 # ---------- timeline ----------
+SUBS = [None if e["shot"] == "E" else [list(x) for x in tighten(e["src"], e["r"], e.get("exact", False), e.get("pad_start", True), e.get("pad_end", True))] for e in EDL]
+for k in range(len(EDL) - 1):   # clips that follow each other in the same take must not share audio (no doubled words)
+    a_, b_ = EDL[k], EDL[k + 1]
+    if SUBS[k] and SUBS[k + 1] and a_["src"] == b_["src"] and SUBS[k][-1][1] > SUBS[k + 1][0][0] and a_["r"][-1][1] <= b_["r"][0][0] + 0.05:
+        cut = (a_["r"][-1][1] + b_["r"][0][0]) / 2
+        SUBS[k][-1][1] = cut; SUBS[k + 1][0][0] = cut
+        print("join", k, round(cut, 2))
 T, tl = 0.0, []
-for e in EDL:
+for e, subs in zip(EDL, SUBS):
     if e["shot"] == "E": d = e["dur"]; tl.append(dict(e, t0=T, dur=d, subs=[])); T += d; continue
-    subs = tighten(e["src"], e["r"], e.get("exact", False)); d = sum(q - p for p, q in subs) / SPEED
+    subs = [tuple(x) for x in subs]; d = sum(q - p for p, q in subs) / SPEED
     tl.append(dict(e, t0=T, dur=d, subs=subs)); T += d
 print("total", round(T, 1))
 json.dump([dict(shot=e["shot"], t0=round(e["t0"], 2), dur=round(e["dur"], 2)) for e in tl], open(os.path.join(OUT, "timeline.json"), "w"))
@@ -93,6 +104,8 @@ def wtime(e):
                 if res and w[:1] in ".-%,": res[-1] = (res[-1][0], res[-1][1] + w)
                 else: res.append(((cum + max(0, s - p)) / SPEED, w))
         cum += q - p
+    if e.get("caption"):
+        ws = e["caption"].split(); res = [(k * e["dur"] * 0.92 / len(ws), w) for k, w in enumerate(ws)]
     fx = {**FIX, **e.get("fix", {})}
     res = [(t, fx.get(w, w)) for t, w in res]; res = [(t, w) for t, w in res if w]
     chunks, cur = [], []
@@ -126,7 +139,7 @@ for i, e in enumerate(tl):
     if e["shot"] == "A":
         clips = []
         for j, (p, q) in enumerate(e["subs"]):
-            cp = os.path.join(OUT, f"seg{i:02d}_{j}.mov"); z = 1.0 if (i + j) % 2 == 0 else 1.09
+            z = 1.0 if (i + j) % 2 == 0 else 1.09; cp = os.path.join(OUT, f"clip_{SHIFT}_{e['src']}_{p:.3f}_{q:.3f}_{z}.mov")
             zf = f",scale={int(1080*z)//2*2}:{int(1920*z)//2*2},crop=1080:1920:(iw-1080)/2:0" if z > 1 else ""
             if not os.path.exists(cp): subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{p:.3f}", "-t", f"{q - p:.3f}", "-i", os.path.join(RAW, SRC[e['src']][0]),
                             "-filter_complex", f"[0:v]{BASEVF};[st]setpts=(PTS-STARTPTS)/{SPEED}{zf},fps={FPS}[v]", "-map", "[v]", "-an",
