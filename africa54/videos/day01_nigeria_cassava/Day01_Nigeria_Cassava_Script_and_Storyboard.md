@@ -54,28 +54,30 @@ Follow me. Tomorrow: Egypt.
 
 Total: **54.7 s**
 
-## Song stings (add in Instagram's editor)
+## Songs (add them in Instagram's editor)
 
-Commercial songs are not in the video file. If they were baked in, Instagram and LinkedIn would mute or block the video. Add them in Instagram's editor (Add audio → search the song), which licenses them, and trim each to the length below. The music bed already drops out at these points.
+The preview video has a short original Afrobeats sting (log drum, then a cash-register "ka-ching") at each song spot, so it's never silent. To use the real songs, open the Reel in Instagram's editor, tap Add audio, search the song, and trim it to the times below. Instagram licenses songs added this way. If the songs were baked into the video file, Instagram and LinkedIn would mute or block it.
 
-- **16.0–18.0 s (2 s):** money / flex song as the ship sails to China.
-- **22.3–24.3 s (2 s):** garri song or sound over the diaspora shop shelves.
-- **53.7–54.7 s (1 s):** money song hit on the last second, after 'Tomorrow: Egypt'.
-
-Pick songs that are well known in Nigeria, with a lyric about money, or about garri or cassava for the diaspora shelf, where a Nigerian abroad buying garri is the joke. Check that each one is in Instagram's library for your account. Business accounts get a smaller library, so if a song is missing, use a trending Nigerian sound from the Reels audio page. On LinkedIn, post the version without stings.
-
-## Real footage shot list
-
-Film it yourself where you can, because your own footage performs best. Otherwise download free clips from Pexels or Pixabay (free for commercial use, no credit needed) and put them in the Drive folder. I'll cut them in.
-
-| Shot | Label on screen | What to show | Search terms |
+| When | Length | Song | Why it's funny |
 |---|---|---|---|
-| broll_farm | NIGERIA · 63M TONNES | Farmers harvesting cassava, pulling roots from the soil; piles of roots on a farm | cassava harvest Nigeria / cassava farmers Africa |
-| broll_china | LAGOS TO CHINA | Container ship leaving port, cranes loading containers (Lagos / Apapa if possible) | container ship port Africa / cargo ship loading |
-| broll_diaspora | TO UK · US · CANADA | African food shop shelves; a shopper picking up a bag of garri or flour | african grocery store / food shelves supermarket |
-| broll_factory | TO FACTORIES ACROSS AFRICA | Workers in a food or starch factory, sacks of flour on a production line | food factory workers Africa / flour sacks production line |
+| 16.0–18.0 s, ship leaves for China | 2 s | **Davido, "IF"**: the "30 billion for the account o" line | Cassava money heading to the account |
+| 22.3–24.3 s, garri on shelves abroad | 2 s | **Search "garri" in Instagram audio** and pick a trending sound | A Nigerian abroad paying pounds for garri is the joke. I couldn't confirm a famous garri song, so a trending sound is safer. |
+| 53.7–54.7 s, after "Tomorrow: Egypt" | 1 s | **Kizz Daniel, "Buga"**: the "buga won" hook | A flex to end on |
 
-Also film yourself: holding a cassava root (0:00), holding a bag of garri (0:24), and walking past containers or trucks if you are near a port.
+Check that each song is in Instagram's library for your account. Business accounts get a smaller library, so switch to a Creator account if a song is missing. On LinkedIn, post the version with the original stings.
+
+## Real footage (already cut in)
+
+The clips are from Mixkit, which is free for commercial use with no credit needed. They're in the `footage/` folder and are cropped to vertical, warmed up and slowly panned.
+
+| Time | Label on screen | Clip |
+|---|---|---|
+| 4.0–6.2 s | NIGERIA · 63M TONNES | Hands pulling roots from the soil (Mixkit 35920) |
+| 16.0–18.0 s | LAGOS TO CHINA | Aerial shot of a cargo ship leaving port (Mixkit 35869) |
+| 22.3–24.3 s | TO UK · US · CANADA | Shop worker stocking fresh produce (Mixkit 6029) |
+| 28.6–29.6 s | TO FACTORIES ACROSS AFRICA | Workers in a food factory (Mixkit 21795) |
+
+None of the free libraries I could reach had real cassava or Nigerian port footage. If you film a cassava farm, a garri stall or Apapa port, send the clips and I'll swap them in: real local footage will perform better.
 
 ## Tip of the day: 12 documents to export from Nigeria (on screen at 0:44)
 

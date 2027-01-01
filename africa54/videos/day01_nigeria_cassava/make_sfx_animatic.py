@@ -79,6 +79,19 @@ def layered(key, prog):
     for o in parts_[1:]: im.alpha_composite(Image.open(f"illustrations/{o}.png").convert("RGBA"))
     if prog: im.alpha_composite(Image.open(f"illustrations/progress_{prog}.png").convert("RGBA"))
     return im.convert("RGB")
+FOOT = {"broll_farm": ("footage/mk_35920.mp4", 3.0), "broll_china": ("footage/mk_35869.mp4", 6.0),
+        "broll_diaspora": ("footage/mk_6029.mp4", 4.0), "broll_factory": ("footage/mk_21795.mp4", 3.0)}
+SONGS = {5: "DAVIDO · IF", 7: "IG AUDIO: \"GARRI\"", 16: "KIZZ DANIEL · BUGA"}
+def sting(d):
+    n = int(SR * d); x = np.zeros(n); bpm = 112; b = 60 / bpm / 2
+    for k in range(int(d / b)):
+        j = int(k * b * SR); m = int(SR * 0.35); tt = np.arange(m) / SR
+        f = [55, 55, 82, 73][k % 4]
+        y = np.sin(2 * np.pi * np.cumsum(f * (1 + 0.8 * np.exp(-tt * 28))) / SR) * env(m, 0.002, 0.14) * 0.8
+        if k % 2: y += np.diff(np.concatenate([[0], np.random.randn(m)])) * env(m, 0.001, 0.02) * 0.35
+        x[j:j + m] += y[:n - j]
+    c = ka_ching(); x[-len(c):] += c[:n] * 0.9
+    return x * 0.9
 prog = 0
 duck = []; parts = []; fx = np.zeros(int(SR * (TOT + 2))); t = 0.0
 for i, (shot, key, words, sfx, dur) in enumerate(ROWS):
@@ -87,14 +100,34 @@ for i, (shot, key, words, sfx, dur) in enumerate(ROWS):
         if f"badge_{k_}" in key: prog = k_
     if key.split("+")[0] in ("start_here", "banks", "docs12", "black_factories", "endcard"): prog = 0
     shown = prog if prog else 0
-    if shot == "T":
+    if shot == "V":
+        src, ss = FOOT[key.split("+")[0]]
+        ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        for o in [key.split("+")[0] + "_label"] + key.split("+")[1:] + ([f"progress_{shown}"] if shown else []):
+            ov.alpha_composite(Image.open(f"illustrations/{o}.png").convert("RGBA"))
+        if i in SONGS:
+            dd = ImageDraw.Draw(ov); ff = F("Montserrat-ExtraBold.ttf", 40); lab = "SONG: " + SONGS[i]
+            bb = dd.textbbox((0, 0), lab, font=ff); wv = bb[2] + 60
+            dd.rounded_rectangle(((W - wv) // 2, 1760, (W + wv) // 2, 1846), 26, fill=(200, 30, 20)); dd.text(((W - bb[2]) // 2, 1780), lab, font=ff, fill=(255, 255, 255))
+        ov.save(f"_anim/{i:02d}_ov.png")
+        vf = ("[0:v]crop=ih*9/16:ih,scale=1188:2112,crop=1080:1920:'(iw-1080)/2+t*18':'(ih-1920)/2',"
+              "eq=contrast=1.06:saturation=1.12,colorbalance=rs=0.04:bs=-0.04,fps=30[b];[b][1:v]overlay=0:0,format=yuv420p")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(ss), "-i", src, "-loop", "1", "-i", f"_anim/{i:02d}_ov.png", "-t", str(dur),
+                        "-filter_complex", vf, "-an", "-c:v", "libx264", "-crf", "18", "-r", "30", out], check=True)
+        img = Image.open(f"_anim/{i:02d}_ov.png")
+        fr = subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(dur / 2), "-i", out, "-frames:v", "1", f"_anim/{i:02d}.png"])
+    elif shot == "T":
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"transitions/{key}.mp4", "-t", str(dur), "-r", "30", "-c:v", "libx264", "-pix_fmt", "yuv420p", out], check=True)
     else:
         if shot == "A":
             img = aroll(words, key + (f"+progress_{shown}" if shown else ""))
         else:
             img = layered(key, shown if shot in ("C", "V") else 0)
-        if i in STINGS:
+        if i in STINGS and i in SONGS:
+            dd = ImageDraw.Draw(img); ff = F("Montserrat-ExtraBold.ttf", 40); lab = "SONG: " + SONGS[i]
+            bb = dd.textbbox((0, 0), lab, font=ff); wv = bb[2] + 60
+            dd.rounded_rectangle(((W - wv) // 2, 1760, (W + wv) // 2, 1846), 26, fill=(200, 30, 20)); dd.text(((W - bb[2]) // 2, 1780), lab, font=ff, fill=(255, 255, 255))
+        elif i in STINGS:
             dd = ImageDraw.Draw(img); ff = F("Montserrat-ExtraBold.ttf", 44); lab = f"SONG STING {STINGS[i][0]:.0f}s"
             dd.rounded_rectangle((260, 1760, 820, 1850), 26, fill=(200, 30, 20)); bb = dd.textbbox((0, 0), lab, font=ff); dd.text(((W - bb[2]) // 2, 1778), lab, font=ff, fill=(255, 255, 255))
         img.save(f"_anim/{i:02d}.png")
@@ -106,7 +139,9 @@ for i, (shot, key, words, sfx, dur) in enumerate(ROWS):
         L_, off_, _ = STINGS[i]; duck.append((t + off_, t + off_ + L_))
     for s in sfx:
         name = s.replace(" ", "_")
-        if name.startswith("song"): continue
+        if name.startswith("song"):
+            L_, off_, _ = STINGS[i]; x = sting(L_); j = int((t + off_) * SR); fx[j:j + len(x)] += x
+            continue
         if name.startswith("tick"):
             for k in range(6): x = tick(); j = int((t + 0.4 + k * 0.45) * SR); fx[j:j + len(x)] += x
             continue
