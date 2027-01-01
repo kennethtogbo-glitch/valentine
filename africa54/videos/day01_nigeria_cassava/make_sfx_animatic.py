@@ -1,7 +1,7 @@
 import os, wave, subprocess, textwrap
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-from rows import ROWS
+from rows import ROWS, STINGS
 SR = 48000; np.random.seed(11)
 def env(n, a=0.002, r=0.2): t = np.arange(n) / SR; return np.minimum(1, t / a) * np.exp(-t / r)
 def lp(x, k): return np.convolve(x, np.ones(k) / k, "same")
@@ -59,7 +59,7 @@ def music(total):
     out = out[:int(SR * total)]; fade = int(SR * 2); out[-fade:] *= np.linspace(1, 0, fade)
     return out / np.max(np.abs(out)) * 0.7
 TOT = sum(r[4] for r in ROWS)
-bed = music(TOT); wav("sfx/music_bed_afropulse_90s.wav", bed)
+bed = music(TOT); wav("sfx/music_bed_afropulse_55s.wav", bed)
 
 # ---- animatic: placeholder A-roll + overlays, illustration cards, transitions, timed SFX
 W, H = 1080, 1920; FD = "/home/user/valentine/tools/fonts"
@@ -72,22 +72,41 @@ def aroll(words, overlay):
     f = F("Montserrat-ExtraBold.ttf", 52); lines = textwrap.wrap(words, 24)[:4]
     for i, l in enumerate(lines):
         b = d.textbbox((0, 0), l, font=f); d.text(((W - b[2]) // 2, 880 + i * 70), l, font=f, fill=(255, 255, 255), stroke_width=6, stroke_fill=(0, 0, 0))
-    if overlay: im.alpha_composite(Image.open(f"illustrations/{overlay}.png").convert("RGBA"))
+    for o in [x for x in overlay.split("+") if x]: im.alpha_composite(Image.open(f"illustrations/{o}.png").convert("RGBA"))
     return im.convert("RGB")
-parts = []; fx = np.zeros(int(SR * (TOT + 2))); t = 0.0
+def layered(key, prog):
+    parts_ = key.split("+"); im = Image.open(f"illustrations/{parts_[0]}.png").convert("RGBA")
+    for o in parts_[1:]: im.alpha_composite(Image.open(f"illustrations/{o}.png").convert("RGBA"))
+    if prog: im.alpha_composite(Image.open(f"illustrations/progress_{prog}.png").convert("RGBA"))
+    return im.convert("RGB")
+prog = 0
+duck = []; parts = []; fx = np.zeros(int(SR * (TOT + 2))); t = 0.0
 for i, (shot, key, words, sfx, dur) in enumerate(ROWS):
     out = f"_anim/{i:02d}.mp4"
+    for k_ in range(1, 5):
+        if f"badge_{k_}" in key: prog = k_
+    if key.split("+")[0] in ("start_here", "banks", "docs12", "black_factories", "endcard"): prog = 0
+    shown = prog if prog else 0
     if shot == "T":
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"transitions/{key}.mp4", "-t", str(dur), "-r", "30", "-c:v", "libx264", "-pix_fmt", "yuv420p", out], check=True)
     else:
-        img = aroll(words, key) if shot == "A" else Image.open(f"illustrations/{key}.png").convert("RGB")
+        if shot == "A":
+            img = aroll(words, key + (f"+progress_{shown}" if shown else ""))
+        else:
+            img = layered(key, shown if shot in ("C", "V") else 0)
+        if i in STINGS:
+            dd = ImageDraw.Draw(img); ff = F("Montserrat-ExtraBold.ttf", 44); lab = f"SONG STING {STINGS[i][0]:.0f}s"
+            dd.rounded_rectangle((260, 1760, 820, 1850), 26, fill=(200, 30, 20)); bb = dd.textbbox((0, 0), lab, font=ff); dd.text(((W - bb[2]) // 2, 1778), lab, font=ff, fill=(255, 255, 255))
         img.save(f"_anim/{i:02d}.png")
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-i", f"_anim/{i:02d}.png", "-t", str(dur), "-r", "30",
                         "-vf", "scale=1080:1920,zoompan=z='min(1.0+0.0008*on,1.05)':d=1:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=30",
                         "-c:v", "libx264", "-pix_fmt", "yuv420p", out], check=True)
     parts.append(out)
+    if i in STINGS:
+        L_, off_, _ = STINGS[i]; duck.append((t + off_, t + off_ + L_))
     for s in sfx:
         name = s.replace(" ", "_")
+        if name.startswith("song"): continue
         if name.startswith("tick"):
             for k in range(6): x = tick(); j = int((t + 0.4 + k * 0.45) * SR); fx[j:j + len(x)] += x
             continue
@@ -96,6 +115,8 @@ for i, (shot, key, words, sfx, dur) in enumerate(ROWS):
     t += dur
 open("_anim/list.txt", "w").write("".join(f"file '{os.path.basename(p)}'\n" for p in parts))
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", "_anim/list.txt", "-c", "copy", "_anim/video.mp4"], check=True)
+bed = bed.copy()
+for a0, a1 in duck: bed[int(a0 * SR):int(a1 * SR)] *= 0.08   # music drops out: the song sting goes here
 mix = bed[:len(fx)] * 0.35; mix = np.pad(mix, (0, len(fx) - len(mix))) + fx * 0.6; mix = mix / np.max(np.abs(mix)) * 0.9
 wav("_anim/mix.wav", mix[:int(SR * TOT)])
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "_anim/video.mp4", "-i", "_anim/mix.wav", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest",

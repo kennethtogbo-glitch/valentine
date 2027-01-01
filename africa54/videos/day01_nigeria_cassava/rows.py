@@ -1,30 +1,57 @@
-# (shot, overlay/illustration key, words Kenneth says, sfx list, duration s)
-# shot: A = Kenneth on camera (white wall), B = black word card, C = illustration card, T = export-route transition, E = end card
+# (shot, overlay/card key(s) joined by "+", words, sfx, duration s)
+# A = Kenneth on camera (+ overlay), B = black word card, C = illustration card,
+# V = real B-roll footage (stock or own clip, see BROLL) with a label overlay, E = end card
 ROWS = [
-("A", None,            "Did you know? Nigeria grows more cassava than any country on Earth.", ["riser", "pop"], 3.0),
-("A", "band_63M",      "About 63 million tonnes a year.", ["paper_rip"], 3.0),
-("B", "black_export",  "And that is a huge opportunity to export.", ["whoosh"], 2.5),
-("A", "band_3B",       "Thailand grows half as much, but sells over 3 billion dollars of cassava products a year.", ["paper_rip", "ka_ching"], 4.0),
-("A", "band_1pct",     "Nigeria? Less than 1% of what it grows.", ["boom"], 3.0),
-("C", "ladder",        "The money isn't in the raw root. It's in what you make from it. Every step up, the price goes up.", ["tick x6"], 4.5),
-("T", "route_china",   "", ["whoosh", "ship_horn"], 1.5),
-("A", "badge_1",       "Number one: chips and starch for China.", ["pop"], 3.5),
-("A", "band_17B",      "China is the world's biggest cassava importer, about 1.7 billion dollars a year.", ["paper_rip"], 4.0),
-("C", "illus_chips",   "It buys mostly from Thailand and Vietnam. The opportunity: dry it, process it, ship it.", ["whoosh", "container_clunk"], 4.0),
-("T", "route_diaspora","", ["whoosh", "ship_horn"], 1.5),
-("A", "badge_2",       "Number two: garri and cassava flour for Africans abroad.", ["pop"], 4.0),
-("C", "illus_garri",   "In the UK, the US and Canada, millions of Nigerians buy them every week. The opportunity: branded, export-ready packs.", ["whoosh"], 5.0),
-("T", "route_africa",  "", ["whoosh", "ship_horn"], 1.5),
-("A", "badge_3",       "Number three: starch and quality flour for African factories.", ["pop"], 4.0),
-("C", "illus_factory", "Bakeries, breweries, textile and pharma companies all need it.", ["whoosh"], 4.5),
-("B", "black_afcfta",  "And with the AfCFTA, tariffs between African countries are coming down.", ["boom"], 3.5),
-("A", "badge_4",       "Number four: ethanol.", ["pop"], 3.0),
-("C", "illus_ethanol", "Nigeria still imports most of its ethanol. We can make it from our own cassava.", ["whoosh"], 4.5),
-("A", None,            "So where do you start? Three places.", ["riser"], 2.5),
-("C", "checklist_1",   "One: NACCIMA, for buyers, partners and trade missions.", ["click"], 3.5),
-("C", "checklist_2",   "Two: the Nigerian Export Promotion Council, the NEPC, for registration and market data.", ["click"], 3.5),
-("C", "checklist_3",   "Three: a bank with an export programme, like Fidelity Bank or NEXIM Bank. Ask for pre-shipment finance on your first order.", ["click", "ka_ching"], 4.0),
-("A", None,            "Buyers will say no to bad quality. Start small, get certified, keep showing up.", [], 5.0),
-("B", "black_factories","Nigeria doesn't need more cassava. It needs more factories.", ["boom"], 3.5),
-("E", "endcard",       "Follow me. Tomorrow: Egypt.", ["pop", "final chord"], 3.5),
+("A", "hook_title", "Did you know? Nigeria grows the most cassava on Earth, and exports almost none.", ["boom"], 4.0),
+("V", "broll_farm+band_63M", "63 million tonnes a year.", ["paper_rip"], 2.2),
+("A", "band_1pct", "Less than 1% is exported.", ["boom"], 2.2),
+("A", "band_3B", "Thailand grows half as much and earns over 3 billion dollars.", ["paper_rip", "ka_ching"], 3.0),
+("A", "open_loop", "4 ways to cash in, number 4 surprises most people. Then the 12 documents you need.", ["riser"], 4.6),
+("V", "broll_china", "", ["whoosh", "song_2s"], 2.0),
+("A", "badge_1+band_17B", "One: chips and starch for China. It imports about 1.7 billion dollars a year.", ["pop", "paper_rip"], 4.3),
+("V", "broll_diaspora", "", ["whoosh", "song_2s"], 2.0),
+("C", "illus_garri+badge_2", "Two: branded garri and flour for millions of Nigerians in the UK, US and Canada.", ["pop", "whoosh"], 4.3),
+("V", "broll_factory", "", ["whoosh", "container_clunk"], 1.0),
+("C", "illus_factory+badge_3", "Three: starch for African factories, with lower AfCFTA tariffs.", ["pop", "whoosh"], 3.4),
+("C", "illus_ethanol+badge_4", "Four, the surprise: ethanol. Nigeria imports most of it. We can make it from cassava.", ["boom", "pop"], 4.1),
+("C", "start_here", "To start: register with the NEPC, and join NACCIMA to meet buyers.", ["click", "click"], 3.6),
+("C", "banks", "Then an export bank: Fidelity, Wema or NEXIM. Links in the caption.", ["click", "ka_ching"], 3.8),
+("C", "docs12", "Tip of the day: screenshot these 12 export documents. Or comment EXPORT and I'll send you the list.", ["riser", "pop"], 5.2),
+("B", "black_factories", "Nigeria doesn't need more cassava. It needs more factories.", ["boom"], 2.8),
+("E", "endcard", "Follow me. Tomorrow: Egypt.", ["pop", "song_1s"], 2.2),
 ]
+# Real footage for each V shot: label on screen, what to film or download, stock search terms
+BROLL = {
+"broll_farm":     ("NIGERIA · 63M TONNES", "Farmers harvesting cassava, pulling roots from the soil; piles of roots on a farm", "cassava harvest Nigeria / cassava farmers Africa"),
+"broll_china":    ("LAGOS TO CHINA", "Container ship leaving port, cranes loading containers (Lagos / Apapa if possible)", "container ship port Africa / cargo ship loading"),
+"broll_diaspora": ("TO UK · US · CANADA", "African food shop shelves; a shopper picking up a bag of garri or flour", "african grocery store / food shelves supermarket"),
+"broll_factory":  ("TO FACTORIES ACROSS AFRICA", "Workers in a food or starch factory, sacks of flour on a production line", "food factory workers Africa / flour sacks production line"),
+}
+# Tip of the day: the 12 documents (on screen, screenshot-able)
+DOCS12 = [
+("CAC registration", "your company certificate"),
+("TIN", "tax identification number"),
+("NEPC exporter certificate", "nepc.gov.ng"),
+("Form NXP", "opened through your bank"),
+("Buyer's order / proforma invoice", "what, how much, at what price"),
+("Commercial invoice", "the final bill to the buyer"),
+("Packing list", "what is in each bag or carton"),
+("Certificate of origin", "NACCIMA or chamber of commerce"),
+("Phytosanitary certificate", "NAQS, for farm products"),
+("NAFDAC export permit", "for garri, flour, starch"),
+("Single Goods Declaration", "filed with Nigeria Customs"),
+("Bill of lading / airway bill", "from your shipping line"),
+]
+BANKS = [
+("Fidelity Bank", "Export Management Programme", "fidelitybank.ng"),
+("Wema Bank", "Wema Export Trade Academy", "wemabank.com"),
+("NEXIM Bank", "Direct Lending Facility", "neximbank.com.ng"),
+]
+
+# Song stings: added in Instagram's editor from its licensed music library (not baked into the file).
+# key = ROWS index, value = (length s, start offset in the shot s, what it is for)
+STINGS = {
+5:  (2.0, 0.0, "money / flex song as the ship sails to China"),
+7:  (2.0, 0.0, "garri song or sound over the diaspora shop shelves"),
+16: (1.0, 1.2, "money song hit on the last second, after 'Tomorrow: Egypt'"),
+}
