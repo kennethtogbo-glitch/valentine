@@ -3,3 +3,4 @@ episode-3/out/*.mp4
 __pycache__/
 africa54/zips/
 africa54/out/
+africa54/videos/*/footage/mk_*.mp4
