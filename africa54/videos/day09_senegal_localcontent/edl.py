@@ -18,7 +18,7 @@ EDL = [
  dict(src="a", r=[(33.58, 36.02)], shot="A", sfx=["pop", "whoosh"], progress=(1, 3), top=("1. Supply oil & gas", "")),
  dict(src="a", r=[(36.5, 44.56)], shot="V", foot="truck", label="NO DRILLING NEEDED", progress=(1, 3),
       top=("Catering, transport, safety gear", "cleaning & maintenance")),
- dict(src="a", r=[(45.1, 51.6)], shot="V", foot="mango", label="THE REGION · EUROPE", sfx=["pop", "whoosh"], progress=(2, 3),
+ dict(src="a", r=[(45.1, 51.95)], shot="V", foot="mango", label="THE REGION · EUROPE", sfx=["pop", "whoosh"], progress=(2, 3),
       top=("2. Processing", "cashew, mango & groundnuts, packed")),
  dict(src="a", r=[(58.5, 65.86)], shot="V", foot="boat", label="FISH", sfx=["pop", "whoosh"], progress=(3, 3),
       top=("3. Fish", "one of West Africa's big fish exporters")),
