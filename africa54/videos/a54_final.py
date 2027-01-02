@@ -28,7 +28,7 @@ for k, f in SRC.items():
 
 def pad(src, a, b):
     ws = words[src]
-    prev = max([e for s_, e, _ in ws if s_ < a - 0.02] or [a - 0.3]); nxt = min([s_ for s_, e, _ in ws if s_ >= b - 0.01 and e > b + 0.02] or [b + 0.5])
+    prev = max([e for s_, e, _ in ws if s_ < a - 0.02 and e <= a + 0.05] or [a - 0.3]); nxt = min([s_ for s_, e, _ in ws if s_ >= b - 0.01 and e > b + 0.02] or [b + 0.5])
     return max(0.0, a - 0.12, prev + 0.03), min(b + 0.28, nxt - 0.05)
 def tighten(src, ranges, exact=False, ps=True, pe=True):
     """Shrink long internal pauses. exact: keep inner cut points as given, pad only the outer edges."""
