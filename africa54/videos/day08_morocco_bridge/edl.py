@@ -9,7 +9,7 @@ FOOT = {k: os.path.join(HERE, v[0]) + "|" + str(v[1]) for k, v in
         {"port": ("footage/mk_4450.mp4", 5.0), "parts": ("footage/mk_49346.mp4", 1.0), "farm": ("footage/mk_8176.mp4", 1.0)}.items()}
 K = "Morocco"
 EDL = [
- dict(src="a", r=[(0.0, 7.98)], shot="A", sfx=["boom"], top=("14 km from Europe", "one of Africa's biggest car exporters")),
+ dict(src="a", r=[(0.0, 8.3)], shot="A", sfx=["boom"], top=("14 km from Europe", "one of Africa's biggest car exporters")),
  dict(src="a", r=[(22.94, 28.4)], shot="V", foot="port", label="TANGER MED", sfx=["paper_rip"], top=("Tanger Med", "one of Africa's largest ports")),
  dict(src="a", r=[(29.24, 35.38)], shot="A", sfx=["ka_ching"], top=("~70%", "of the world's phosphate reserves")),
  dict(src="a", r=[(36.38, 41.66)], shot="A", sfx=["pop"], top=("Factories, fertiliser & freight", "all in one country")),
@@ -32,7 +32,7 @@ EDL = [
         ("Ask about the free zone regime", "before you build anything"), ("Check the rules of origin", "for EU & AfCFTA duty-free entry"),
         ("Keep your customs records", "every input in, every product out"), ("Ask your bank", "about trade finance for the zone")],
         "Screenshot this, or comment ZONE for the list  ·  @kenneth_togbo")),
- dict(src="a", r=[(131.46, 132.35), (133.85, 138.46)], exact=True, shot="B", card=("word", "Morocco is not on the edge of Africa.", "It is the bridge.")),
+ dict(src="a", r=[(133.85, 138.46)], exact=True, shot="B", card=("word", "Morocco is not on the edge of Africa.", "It is the bridge.")),
  dict(src="a", r=[(138.72, 140.8)], shot="A", sfx=["pop"], top=("Follow for all 54 countries", "Tomorrow: Senegal")),
  dict(src=None, r=[], shot="E", dur=2.0, sfx=["pop"], card=("end", 8, "Senegal", "ZONE", "Comment", "and I'll send you the checklist")),
 ]
