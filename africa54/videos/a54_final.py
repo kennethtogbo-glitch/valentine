@@ -26,17 +26,37 @@ for k, f in SRC.items():
     j = json.load(open(os.path.join(RAW, f[1])))
     words[k] = [(x["start"], x["end"], x["word"].strip()) for s in j["segments"] for x in s["words"]]
 
-def pad(src, a, b):
+def pad(src, a, b, onset=False):
     ws = words[src]
     prev = max([e for s_, e, _ in ws if s_ < a - 0.02 and e <= a + 0.05] or [a - 0.3]); nxt = min([s_ for s_, e, _ in ws if s_ >= b - 0.01 and e > b + 0.02] or [b + 0.5])
-    return max(0.0, a - 0.12, prev + 0.03), min(b + 0.28, nxt - 0.05)
-def tighten(src, ranges, exact=False, ps=True, pe=True):
+    s0, e0 = max(0.0, a - 0.12, prev + 0.03), min(b + 0.28, nxt - 0.05)
+    # whisper often puts the first word after a pause too late: walk back to the real voice onset
+    x = aud[src]; hop = int(SR * 0.02)
+    def lv(t): i = int(t * SR); seg = x[max(0, i - hop // 2):i + hop // 2]; return np.sqrt(np.mean(seg ** 2)) if len(seg) else 0.0
+    t, quiet = s0, 0
+    while onset and t - 0.02 > max(0.0, prev + 0.03, a - 1.5):
+        if lv(t - 0.02) > 0.01: quiet = 0
+        else:
+            quiet += 1
+            if quiet >= 5: break
+        t -= 0.02
+    s0 = min(s0, t + quiet * 0.02 - 0.06) if t < s0 else s0
+    t, quiet = e0, 0
+    while onset and t + 0.02 < min(nxt - 0.05, b + 1.0):
+        if lv(t + 0.02) > 0.01: quiet = 0
+        else:
+            quiet += 1
+            if quiet >= 5: break
+        t += 0.02
+    e0 = max(e0, t - quiet * 0.02 + 0.08) if t > e0 else e0
+    return max(0.0, s0, prev + 0.03), min(e0, nxt - 0.05)
+def tighten(src, ranges, exact=False, ps=True, pe=True, on=False):
     """Shrink long internal pauses. exact: keep inner cut points as given, pad only the outer edges."""
     x = aud[src]; out = []
     if exact:
-        p0 = pad(src, *ranges[0]); p1 = pad(src, *ranges[-1])
+        p0 = pad(src, *ranges[0], onset=on); p1 = pad(src, *ranges[-1], onset=on)
         rr = [list(r) for r in ranges]; rr[0][0] = p0[0]; rr[-1][1] = p1[1]; rr = [tuple(r) for r in rr]
-    else: rr = [pad(src, *r) for r in ranges]
+    else: rr = [pad(src, *r, onset=on) for r in ranges]
     rr = [list(r) for r in rr]
     if not ps: rr[0][0] = ranges[0][0]
     if not pe: rr[-1][1] = ranges[-1][1]
@@ -59,7 +79,7 @@ def tighten(src, ranges, exact=False, ps=True, pe=True):
     return [(p, q) for p, q in out if q - p > 0.05]
 
 # ---------- timeline ----------
-SUBS = [None if e["shot"] == "E" else [list(x) for x in tighten(e["src"], e["r"], e.get("exact", False), e.get("pad_start", True), e.get("pad_end", True))] for e in EDL]
+SUBS = [None if e["shot"] == "E" else [list(x) for x in tighten(e["src"], e["r"], e.get("exact", False), e.get("pad_start", True), e.get("pad_end", True), e.get("onset", False))] for e in EDL]
 for k in range(len(EDL) - 1):   # clips that follow each other in the same take must not share audio (no doubled words)
     a_, b_ = EDL[k], EDL[k + 1]
     if SUBS[k] and SUBS[k + 1] and a_["src"] == b_["src"] and SUBS[k][-1][1] > SUBS[k + 1][0][0] and a_["r"][-1][1] <= b_["r"][0][0] + 0.05:

@@ -11,7 +11,7 @@ FOOT = {k: os.path.join(HERE, v[0]) + "|" + str(v[1]) for k, v in
 K = "Ghana"
 EDL = [
  dict(src="a", r=[(11.66, 16.92)], shot="A", sfx=["boom"], top=("#2 cocoa producer on Earth", "but the chocolate money is made in Europe")),
- dict(src="a", r=[(18.42, 20.9)], shot="V", foot="beans", label="GHANA", sfx=["paper_rip"], top=("771,000 tonnes", "of cocoa this season")),
+ dict(src="a", r=[(18.42, 20.9)], onset=True, shot="V", foot="beans", label="GHANA", sfx=["paper_rip"], top=("771,000 tonnes", "of cocoa this season")),
  dict(src="a", r=[(21.54, 24.62)], shot="A", sfx=["pop"], top=("Only about 1/3", "is processed at home")),
  dict(src="a", r=[(25.31, 29.38)], shot="V", foot="port", label="NEW TARGET", sfx=["ka_ching"], top=("50% processed locally", "starting this season")),
  dict(src="a", r=[(33.54, 43.02)], shot="A", sfx=["riser"], top=("3 ways to ride the wave", "#3 is already in your bathroom")),
