@@ -11,7 +11,7 @@ FOOT = {k: os.path.join(HERE, v[0]) + "|" + str(v[1]) for k, v in
 K = "Ethiopia"
 EDL = [
  dict(src="a", r=[(0.92, 6.96)], shot="A", sfx=["boom"], top=("Coffee was born in Ethiopia", "still Africa's biggest producer")),
- dict(src="a", r=[(7.76, 10.84)], shot="A", sfx=["pop"], top=("130M+ people", "")),
+ dict(src="a", r=[(7.44, 10.84)], shot="A", sfx=["pop"], top=("130M+ people", "")),
  dict(src="a", r=[(14.54, 18.96)], shot="V", foot="beans", label="ETHIOPIA", sfx=["ka_ching"], top=("~$1.4B", "of coffee exports a year")),
  dict(src="a", r=[(20.58, 25.74)], shot="A", sfx=["whoosh"], top=("Shipped as green beans", "the roasting money is made elsewhere")),
  dict(src="a", r=[(26.3, 33.3)], shot="A", sfx=["riser"], top=("3 ways in", "#3 walks on four legs")),
@@ -24,7 +24,7 @@ EDL = [
       top=("One of Africa's biggest herds", "shoes, bags & gloves")),
  dict(src="a", r=[(62.82, 78.46)], shot="C", sfx=["click", "whoosh"],
       card=("list", K, "Where to start", [("Ethiopian Coffee & Tea Authority", "Export licence, before anything else", "ecta.gov.et"),
-                                          ("Ethiopian Investment Commission", "Support to set up and export", "eic.gov.et")], None, "Full links in the caption")),
+                                          ("Ethiopian Investment Commission", "Support to set up and export", "invest-ethiopia.com")], None, "Full links in the caption")),
  dict(src="a", r=[(86.8, 97.36)], shot="C", sfx=["ka_ching"],
       card=("list", K, "Export finance", [("Development Bank of Ethiopia", "Export & manufacturing finance", "dbe.com.et"),
                                           ("Commercial Bank of Ethiopia", "Pre-export finance", "combanketh.et")], None, "Ask your bank what they offer")),

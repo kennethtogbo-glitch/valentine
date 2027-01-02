@@ -14,7 +14,7 @@ Where to build: the Suez Canal Economic Zone.
 
 Where to start 👇
 ✅ SCZONE: sczone.eg
-✅ GAFI (licences & free zones): investinegypt.gov.eg
+✅ GAFI (licences & free zones): portal.gafi.gov.eg
 🏦 Export Development Bank of Egypt (pre-export finance): ebank.com.eg
 
 📌 Tip of the day: the certificate of origin unlocks duty-free. EUR.1 for Europe, GAFTA for Arab markets, COMESA or AfCFTA for Africa. Comment ORIGIN and I'll send you the checklist.
@@ -36,7 +36,7 @@ Where to build: the Suez Canal Economic Zone (SCZONE), with industrial zones and
 
 How to start:
 • SCZONE: https://sczone.eg/
-• GAFI, for licences and free zones: https://www.investinegypt.gov.eg/
+• GAFI, for licences and free zones: https://portal.gafi.gov.eg
 • Export Development Bank of Egypt, for pre-export finance: https://www.ebank.com.eg/
 
 The document that unlocks all three doors is the certificate of origin: EUR.1 for Europe, GAFTA for Arab markets, COMESA or AfCFTA for Africa. Comment ORIGIN and I'll send you the checklist.
@@ -46,7 +46,7 @@ The document that unlocks all three doors is the certificate of origin: EUR.1 fo
 ## First comment (pin it)
 🔗 Links from the video:
 SCZONE → https://sczone.eg/
-GAFI → https://www.investinegypt.gov.eg/
+GAFI → https://portal.gafi.gov.eg
 Export Development Bank of Egypt → https://www.ebank.com.eg/
 Comment ORIGIN for the certificate-of-origin checklist 📄
 

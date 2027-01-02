@@ -24,7 +24,7 @@ EDL = [
       top=("3. Fish", "one of West Africa's big fish exporters")),
  dict(src="a", r=[(72.1, 84.6)], shot="C", sfx=["click", "whoosh"],
       card=("list", K, "Where to start", [("ASEPEX", "Export support (Senegal's export promotion agency)", "asepex.sn"),
-                                          ("APIX", "Set up your company", "apix.sn"),
+                                          ("APIX", "Set up your company", "investinsenegal.sn"),
                                           ("Local content committee (CNSCL)", "Register as a supplier", "cnscl.sn")], None, "Full links in the caption")),
  dict(src="a", r=[(107.64, 113.9)], shot="C", sfx=["ka_ching"],
       card=("list", K, "Finance", [("FONGIP", "Guarantees for small businesses", "fongip.sn"),

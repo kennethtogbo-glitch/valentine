@@ -12,7 +12,7 @@ Oil from Sangomar, gas on the Mauritania border, and by law a share of that busi
 
 Where to start 👇
 ✅ ASEPEX (export support): asepex.sn
-✅ APIX (set up your company): apix.sn
+✅ APIX (set up your company): investinsenegal.sn
 ✅ Local content committee, CNSCL (register as a supplier): cnscl.sn
 🏦 FONGIP (guarantees for small businesses): fongip.sn
 🏦 BNDE (loans): bnde.sn
@@ -34,7 +34,7 @@ Three opportunities:
 
 How to start:
 • Export support: ASEPEX, https://www.asepex.sn/
-• Company setup: APIX, https://www.apix.sn/
+• Company setup: APIX, https://investinsenegal.sn
 • Supplier registration: the local content committee (CNSCL), https://www.cnscl.sn/
 • Finance: FONGIP guarantees (https://www.fongip.sn/) and loans from banks such as BNDE (https://www.bnde.sn/)
 
@@ -47,7 +47,7 @@ Comment LOCAL and I'll send you the checklist.
 ## First comment (pin it)
 🔗 Links from the video:
 ASEPEX → https://www.asepex.sn/
-APIX → https://www.apix.sn/
+APIX → https://investinsenegal.sn
 Local content committee (CNSCL) → https://www.cnscl.sn/
 FONGIP → https://www.fongip.sn/
 BNDE → https://www.bnde.sn/

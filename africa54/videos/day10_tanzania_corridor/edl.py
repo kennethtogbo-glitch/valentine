@@ -12,7 +12,7 @@ K = "Tanzania"
 EDL = [
  dict(src="a", r=[(0.92, 6.04)], shot="A", sfx=["boom"], top=("Dar es Salaam port", "serves 6 landlocked neighbours")),
  dict(src="a", r=[(6.56, 11.2)], shot="A", sfx=["pop"], top=("Zambia · Malawi · Rwanda", "Burundi · Uganda · DR Congo")),
- dict(src="a", r=[(11.9, 13.1), (16.6, 20.16)], exact=True, shot="V", foot="port", label="DAR ES SALAAM", sfx=["paper_rip"],
+ dict(src="a", r=[(11.7, 13.1), (16.6, 20.16)], exact=True, shot="V", foot="port", label="DAR ES SALAAM", sfx=["paper_rip"],
       top=("Millions of tonnes", "of their trade, every year")),
  dict(src="a", r=[(20.74, 25.32)], shot="A", sfx=["ka_ching"], top=("Move it, store it, finance it", "and you win")),
  dict(src="a", r=[(25.82, 33.72)], shot="A", sfx=["riser"], top=("3 ways in", "#3 is green & very popular in India")),

@@ -21,7 +21,7 @@ EDL = [
       card=("way", E, 3, 3, "Africa", "Egypt is in COMESA and the AfCFTA: lower tariffs into COMESA partners and a continent of 1.5 billion people.", "truck", ("Kenya", "Ethiopia", "Nigeria"))),
  dict(src="a", r=[(56.86, 62.54)], shot="V", foot="industry", label="SUEZ CANAL ECONOMIC ZONE", sfx=["whoosh"], top=("Where to build: SCZONE", "this is where the gold mine is"), fix={"4.": ""}),
  dict(src="a", r=[(74.66, 82.1)], shot="C", sfx=["click", "whoosh"], fix={"GAFTA": "GAFI"},
-      card=("list", E, "Where to start", [("SCZONE", "Land, incentives and ports on the canal", "sczone.eg"), ("GAFI", "Licences, free zones, investor services", "investinegypt.gov.eg")], None, "Full links in the caption")),
+      card=("list", E, "Where to start", [("SCZONE", "Land, incentives and ports on the canal", "sczone.eg"), ("GAFI", "Licences, free zones, investor services", "portal.gafi.gov.eg")], None, "Full links in the caption")),
  dict(src="a", r=[(90.46, 98.22)], shot="C", sfx=["click", "ka_ching"],
       card=("list", E, "Export finance", [("EBank", "Export Development Bank of Egypt", "ebank.com.eg")], "Ask for pre-export finance", "Or the trade finance desk of your own bank")),
  dict(src="a", r=[(106.58, 118.48)], shot="C", sfx=["riser", "pop"],

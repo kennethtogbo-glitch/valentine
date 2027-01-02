@@ -12,7 +12,7 @@ Over 130 million people, and about $1.4 billion a year in coffee exports. But mo
 
 Where to start 👇
 ✅ Ethiopian Coffee & Tea Authority (export licence first): ecta.gov.et
-✅ Ethiopian Investment Commission (set up & export): eic.gov.et
+✅ Ethiopian Investment Commission (set up & export): invest-ethiopia.com
 🏦 Development Bank of Ethiopia: dbe.com.et
 🏦 Commercial Bank of Ethiopia: combanketh.et (ask about pre-export finance)
 
@@ -33,7 +33,7 @@ Three opportunities:
 
 How to start:
 • Get your export licence from the Ethiopian Coffee & Tea Authority: https://ecta.gov.et/
-• Set up and export with support from the Ethiopian Investment Commission: https://www.eic.gov.et/
+• Set up and export with support from the Ethiopian Investment Commission: https://www.invest-ethiopia.com/
 • Ask the Development Bank of Ethiopia (https://www.dbe.com.et/) or the Commercial Bank of Ethiopia (https://www.combanketh.et/) about pre-export finance.
 
 Tip of the day: the EU Deforestation Regulation requires coffee sold in the EU to be traced to the plot where it was grown. Keep farm GPS data for every lot.
@@ -45,7 +45,7 @@ Comment GPS and I'll send you the checklist.
 ## First comment (pin it)
 🔗 Links from the video:
 Ethiopian Coffee & Tea Authority → https://ecta.gov.et/
-Ethiopian Investment Commission → https://www.eic.gov.et/
+Ethiopian Investment Commission → https://www.invest-ethiopia.com/
 Development Bank of Ethiopia → https://www.dbe.com.et/
 Commercial Bank of Ethiopia → https://www.combanketh.et/
 Comment GPS for the EU coffee checklist 📄

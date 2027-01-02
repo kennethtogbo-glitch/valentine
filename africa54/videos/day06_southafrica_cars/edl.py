@@ -12,7 +12,7 @@ K = "South Africa"
 EDL = [
  dict(src="a", r=[(0.62, 8.7)], shot="A", sfx=["boom"], top=("Africa's #1 car maker", "and most are shipped abroad")),
  dict(src="a", r=[(9.28, 13.06)], shot="V", foot="port", label="SOUTH AFRICA", sfx=["paper_rip"], top=("~600,000 vehicles", "every single year")),
- dict(src="a", r=[(13.64, 19.06)], shot="A", sfx=["pop"], top=("Thousands of parts per car", "and many are still imported")),
+ dict(src="a", r=[(13.42, 19.06)], shot="A", sfx=["pop"], top=("Thousands of parts per car", "and many are still imported")),
  dict(src="a", r=[(19.66, 29.0)], shot="A", sfx=["riser"], top=("3 ways into the gap", "#3 is in your fruit bowl")),
  dict(src="a", r=[(29.0, 37.0)], shot="V", foot="parts", label="GAUTENG · EASTERN CAPE", sfx=["pop", "whoosh"], progress=(1, 3),
       top=("1. Car parts", "seats, wiring, rubber, plastics")),
