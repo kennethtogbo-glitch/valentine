@@ -32,7 +32,7 @@ EDL = [
         ("Ask about the free zone regime", "before you build anything"), ("Check the rules of origin", "for EU & AfCFTA duty-free entry"),
         ("Keep your customs records", "every input in, every product out"), ("Ask your bank", "about trade finance for the zone")],
         "Screenshot this, or comment ZONE for the list  ·  @kenneth_togbo")),
- dict(src="a", r=[(133.85, 138.46)], exact=True, shot="B", card=("word", "Morocco is not on the edge of Africa.", "It is the bridge.")),
+ dict(src="a", r=[(134.25, 138.46)], exact=True, shot="B", card=("word", "Morocco is not on the edge of Africa.", "It is the bridge.")),
  dict(src="a", r=[(138.72, 140.8)], shot="A", sfx=["pop"], top=("Follow for all 54 countries", "Tomorrow: Senegal")),
  dict(src=None, r=[], shot="E", dur=2.0, sfx=["pop"], card=("end", 8, "Senegal", "ZONE", "Comment", "and I'll send you the checklist")),
 ]
