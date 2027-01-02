@@ -27,8 +27,8 @@ EDL = [
                                           ("APIX", "Set up your company", "investinsenegal.sn"),
                                           ("Local content committee (CNSCL)", "Register as a supplier", "cnscl.sn")], None, "Full links in the caption")),
  dict(src="a", r=[(107.64, 113.9)], shot="C", sfx=["ka_ching"],
-      card=("list", K, "Finance", [("FONGIP", "Guarantees for small businesses", "fongip.sn"),
-                                   ("BNDE", "Loans for Senegalese businesses", "bnde.sn")], None, "Full links in the caption")),
+      card=("list", K, "Finance", [("FONGIP", "Guarantees for small businesses", ""),
+                                   ("BNDE", "Loans for Senegalese businesses", "")], None, "Full links in the caption")),
  dict(src="a", r=[(114.54, 122.32)], shot="C", sfx=["riser", "pop"],
       card=("docs", K, "Tip of the day: get on the list early", [
         ("Register on the local content supplier list", "do it early, not when a tender opens"), ("Big contracts only go to", "registered companies"),

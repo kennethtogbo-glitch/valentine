@@ -23,7 +23,7 @@ EDL = [
  dict(src="a", r=[(74.66, 82.1)], shot="C", sfx=["click", "whoosh"], fix={"GAFTA": "GAFI"},
       card=("list", E, "Where to start", [("SCZONE", "Land, incentives and ports on the canal", "sczone.eg"), ("GAFI", "Licences, free zones, investor services", "portal.gafi.gov.eg")], None, "Full links in the caption")),
  dict(src="a", r=[(90.46, 98.22)], shot="C", sfx=["click", "ka_ching"],
-      card=("list", E, "Export finance", [("EBank", "Export Development Bank of Egypt", "ebank.com.eg")], "Ask for pre-export finance", "Or the trade finance desk of your own bank")),
+      card=("list", E, "Export finance", [("EBank", "Export Development Bank of Egypt", "")], "Ask for pre-export finance", "Or the trade finance desk of your own bank")),
  dict(src="a", r=[(106.58, 118.48)], shot="C", sfx=["riser", "pop"],
       card=("docs", E, "The document that unlocks duty-free", [
         ("EUR.1 movement certificate", "for the EU: duty-free industrial goods"), ("GAFTA certificate of origin", "for Arab markets"),

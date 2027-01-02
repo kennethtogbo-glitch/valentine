@@ -23,11 +23,11 @@ EDL = [
  dict(src="a", r=[(52.8, 62.52)], shot="V", foot="cattle", label="SHOES · BAGS · GLOVES", progress=(3, 3),
       top=("One of Africa's biggest herds", "shoes, bags & gloves")),
  dict(src="a", r=[(62.82, 78.46)], shot="C", sfx=["click", "whoosh"],
-      card=("list", K, "Where to start", [("Ethiopian Coffee & Tea Authority", "Export licence, before anything else", "ecta.gov.et"),
+      card=("list", K, "Where to start", [("Ethiopian Coffee & Tea Authority", "Export licence, before anything else", ""),
                                           ("Ethiopian Investment Commission", "Support to set up and export", "invest-ethiopia.com")], None, "Full links in the caption")),
  dict(src="a", r=[(86.8, 97.36)], shot="C", sfx=["ka_ching"],
       card=("list", K, "Export finance", [("Development Bank of Ethiopia", "Export & manufacturing finance", "dbe.com.et"),
-                                          ("Commercial Bank of Ethiopia", "Pre-export finance", "combanketh.et")], None, "Ask your bank what they offer")),
+                                          ("Commercial Bank of Ethiopia", "Pre-export finance", "")], None, "Ask your bank what they offer")),
  dict(src="a", r=[(102.7, 119.5)], shot="C", sfx=["riser", "pop"],
       caption="The tip of the day: selling coffee to Europe? The EU deforestation rule means you must prove where every bag was grown. Keep your farm GPS data. That GPS data is a gold mine when you ship from Ethiopia to Europe.",
       card=("docs", K, "Tip of the day: selling coffee to Europe", [

@@ -14,8 +14,8 @@ Where to start 👇
 ✅ ASEPEX (export support): asepex.sn
 ✅ APIX (set up your company): investinsenegal.sn
 ✅ Local content committee, CNSCL (register as a supplier): cnscl.sn
-🏦 FONGIP (guarantees for small businesses): fongip.sn
-🏦 BNDE (loans): bnde.sn
+🏦 FONGIP (guarantees for small businesses)
+🏦 BNDE (loans)
 
 📌 Tip of the day: register on the local content supplier list early. Big contracts only go to registered companies. Comment LOCAL and I'll send you the list.
 
@@ -36,7 +36,7 @@ How to start:
 • Export support: ASEPEX, https://www.asepex.sn/
 • Company setup: APIX, https://investinsenegal.sn
 • Supplier registration: the local content committee (CNSCL), https://www.cnscl.sn/
-• Finance: FONGIP guarantees (https://www.fongip.sn/) and loans from banks such as BNDE (https://www.bnde.sn/)
+• Finance: FONGIP guarantees and loans from banks such as BNDE
 
 Tip of the day: register on the local content supplier list early. Large contracts only go to registered companies.
 
@@ -49,8 +49,6 @@ Comment LOCAL and I'll send you the checklist.
 ASEPEX → https://www.asepex.sn/
 APIX → https://investinsenegal.sn
 Local content committee (CNSCL) → https://www.cnscl.sn/
-FONGIP → https://www.fongip.sn/
-BNDE → https://www.bnde.sn/
 Comment LOCAL for the supplier checklist 📄
 
 ## Reply to send people who comment LOCAL
