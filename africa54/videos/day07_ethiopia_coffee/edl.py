@@ -32,7 +32,7 @@ EDL = [
       caption="The tip of the day: selling coffee to Europe? The EU deforestation rule means you must prove where every bag was grown. Keep your farm GPS data. That GPS data is a gold mine when you ship from Ethiopia to Europe.",
       card=("docs", K, "Tip of the day: selling coffee to Europe", [
         ("EU deforestation rule (EUDR)", "covers coffee sold in the EU"), ("Prove where every bag was grown", "farm location for every lot"),
-        ("Keep farm GPS data", "plot coordinates for every farm"), ("Keep the paper trail", "farm → washing station → exporter"),
+        ("Keep farm GPS data", "plot coordinates for every farm"), ("Keep the paper trail", "farm, washing station, exporter"),
         ("Share it with your EU buyer", "they file the due-diligence statement"), ("Ask ECTA and your buyer", "what proof they need")],
         "Screenshot this, or comment GPS for the list  ·  @kenneth_togbo")),
  dict(src="a", r=[(120.02, 127.16)], shot="B", card=("word", "Ethiopia doesn't need more beans.", "It needs more roasters.")),
